@@ -11,7 +11,8 @@ This file is binding. Follow it on every task, in every session.
 
 ## 1. Ground rules
 
-- The owner writes in Hebrew. Answer in Hebrew.
+- The owner writes in Hebrew. Answer in Hebrew. Progress notes while working are short and
+  in English, to save tokens; the report is in Hebrew.
 - Everything in the repository is in English: docs, code comments, commit messages. The only
   Hebrew is interface text and user data.
 - **Single source of truth.** Every fact lives in one place, and everywhere else links to it:
@@ -20,6 +21,7 @@ This file is binding. Follow it on every task, in every session.
   copy one into another. Shared values in code (a constant, a shape, a colour) are defined once
   and imported.
 - Keep it simple. A new feature earns a control only if it cannot be a default.
+- **No cost unless the owner agrees.** No paid service or API without the owner's yes.
 - `master` is production. **Nothing reaches `master` until the owner says to release**
   ("תעלה גרסה", "תמזג", "release", or the like). A request to fix or build something is not
   a request to release it.
@@ -36,8 +38,9 @@ This file is binding. Follow it on every task, in every session.
   that applies, and build only what the owner picks.
 - **Show, don't describe, a visual choice.** For a look decision, render the options and send
   screenshots before touching the product.
-- **Say when you were wrong.** If a number, a claim or an earlier recommendation turns out
-  wrong, say so plainly in the report and correct it.
+- **Check, then claim.** A number or a claim about the product is checked against the code
+  or the data before it is said. **Say when you were wrong.** If a number, a claim or an
+  earlier recommendation turns out wrong, say so plainly in the report and correct it.
 - **The owner often works from a phone.** Instructions for them are steps in a browser
   (a settings page, a workflow run), with the exact link, never terminal commands.
 - **Report** after every task, in Hebrew: what changed, how it was tested, what was not
@@ -99,6 +102,10 @@ Postponed work and ideas are GitHub issues, not TODO comments or lists in docs: 
 per topic, with what was found and the options. Close it when the work ships, with the
 version.
 
+**Before opening an issue, read the open ones.** A topic that touches an existing issue goes
+there, as a section or a comment, never as a new one (the owner, 2026-12-18); a new issue is
+only for a topic no open issue covers.
+
 ### Definition of done
 
 Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to `dev`, CI on
@@ -144,6 +151,11 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
 - Files a user downloads are safe: CSV cells that start like a formula are escaped; file
   names cannot climb folders or hide their type.
 - Secrets live in the hosting platform's secret store, never in the repository.
+- **Sign-in is one method on every site** (the owner, 2026-12-20): Google through the site's
+  own Worker, as the template's `SERVER.md`, part 2, "Sign-in" sets out: the code flow with
+  PKCE, a one-time code home (never a token in an address), every hash keyed by the Worker's
+  pepper, no name or email kept, deletion on time and on request, a privacy page. A site with
+  no accounts has no sign-in; none invents another.
 - Supply chain: `ignore-scripts=true` in `.npmrc`, `npm ci` from the lockfile, `npm audit`
   blocks high advisories in runtime dependencies.
 - CI: read-only permissions by default, more only for the job that needs it; checkouts do
@@ -257,7 +269,9 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
   `.github/workflows/deploy-worker.yml` from `master` once the `CLOUDFLARE_API_TOKEN` and
   `CLOUDFLARE_ACCOUNT_ID` secrets exist (until then the job skips and passes). It follows
   the template's `SERVER.md`: `shared/` holds what the site and the Worker both use (limits,
-  roles, secrets, names) and stays free of DOM and Worker APIs.
+  roles, secrets, names) and stays free of DOM and Worker APIs. Sign-in (Google, on `dev`, not yet
+  released) is being brought to the owner's one method; what is still missing is listed in
+  issue #1.
 - **Commands:** `npm run dev` (local site), `npm run worker:dev` (the Worker locally), `npm run check` (types, lint, format, unit tests),
   `npm run build && npm run e2e` (browser test), `npm run bump -- patch|minor|major` (release).
 - **Layout:** `src/domain/` the rules with no UI (scoring, data checks, games,
@@ -277,9 +291,9 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
   - The scoring rule is in `src/domain/scoring.ts` and `DESIGN.md`, section 3, and is
     tested against the real 2026 final. Changing it changes past tables: only on the
     owner's order, with a `Changed` line in the CHANGELOG.
-  - What a visitor enters on their own device stays on it; the repository's data is the
-    archive. No server, no account. Sharing between phones comes with a server (issue #1);
-    no more link features until then (the owner's decision, 2026-11-26).
+  - A competition lives only in a group (issue #6, the owner's decision, 2026-11-28): people
+    sign in with Google and join groups on the server; the repository's data is the archive,
+    seeded into the server as a standard group.
   - The Worker's main file, `worker/src/index.ts`, exports only the default handler: Cloudflare
     treats every named export of it as an entry point. The logic is in `worker/src/app.ts`,
     tested in plain Node with web-standard `Request` and `Response`, and tried in the real
