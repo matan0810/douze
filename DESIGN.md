@@ -211,8 +211,10 @@ order is published.
   their archive id; players added on a device, by name.
 - **New final**: a year and its countries from the catalogue.
 - **Groups** (only when the build has a server): a group is the people who play together,
-  each signed in with their own Google account, from any device (level 3 of `SERVER.md`; the
-  site keeps no password, and the Worker keeps the account's Google id, email and name).
+  each signed in with their own Google account, from any device (the template's `SERVER.md`,
+  "Sign-in"; the site keeps no password, and the Worker keeps no name and no email, only a
+  keyed hash of Google's id). The footer's _Privacy_ says what is kept; _Delete my account_ on
+  the groups page removes it (an owner of a group others are in deletes that first).
   _Sign in with Google_ is the first step of everything here: the site only sends the person
   to Google and back. _My groups_ lists the groups the account is in, on any device, and opens
   a new one with a name for it and one's own. The opener is its _owner_ and gets the group's
@@ -256,8 +258,8 @@ order is published.
     every deploy, ignoring whatever exists): its members are the archive's players, every
     archived year is closed with its result and everyone's prediction, and the owner is the
     archive's owner. It has no special mechanics. The owner's name is given to the Google
-    account with the owner's email (a deploy secret, never in the repository) the first time
-    it signs in; the owner then sends the invitation like any group's, and each of the others
+    account with the owner's email (a deploy secret, never in the repository, kept in the
+    database only as a hash) the first time it signs in; the owner then sends the invitation like any group's, and each of the others
     signs in and picks their own name. The group then plays 2027 and beyond, with its history
     in place.
   - Publishing again updates the stages. A stage's countries can change until it closes;

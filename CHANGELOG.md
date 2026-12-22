@@ -21,7 +21,11 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 - Sign in with Google: people are their Google accounts, on any device, instead of phones.
   Your groups follow you; to join one you sign in, then pick your name (or claim the one the
-  group already has for you). No password is kept, and nothing from Google runs on the site.
+  group already has for you). No password is kept, nothing from Google runs on the site, and
+  the server keeps no name and no email, only a keyed hash of Google's id.
+- A privacy page (in the footer) saying what is kept, for how long and how to delete it, and
+  "Delete my account" on the groups page. The server deletes expired sign-ins, sessions and
+  counters every ten minutes, and an account unused for 24 months.
 - The archive as a group: the server seeds a standard group with 2024 to 2026, every
   prediction and result in place, applied on deploy. Its owner is the Google account with the
   owner's email, who makes the invitation link; the others sign in and take their own names;

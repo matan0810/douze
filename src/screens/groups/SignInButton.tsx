@@ -1,6 +1,6 @@
 import { signInUrl } from '../../net/api';
 import { useI18n } from '../../i18n/context';
-import { rememberAfterSignIn } from '../../state/session';
+import { isBack } from '../../../shared/accounts';
 import { Icon } from '../../ui/Icon';
 
 /**
@@ -10,10 +10,10 @@ import { Icon } from '../../ui/Icon';
 export function SignInButton() {
   const { t } = useI18n();
   const go = () => {
-    const url = signInUrl(`${location.origin}${location.pathname}`);
-    if (!url) return;
-    rememberAfterSignIn(location.hash);
-    location.assign(url);
+    // Back to the screen the person is on: its path, which the Worker checks again.
+    const here = location.hash.replace(/^#/, '');
+    const url = signInUrl(isBack(here) ? here : '/groups');
+    if (url) location.assign(url);
   };
   return (
     <button type="button" className="btn btn-primary" onClick={go}>

@@ -1,0 +1,32 @@
+.page {
+  max-width: 760px;
+  margin-inline: auto;
+  padding: 48px var(--gutter);
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.section p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.contact {
+  margin: 0;
+}
+
+.contact a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

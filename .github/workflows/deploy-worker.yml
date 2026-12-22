@@ -67,8 +67,9 @@ jobs:
 
       # The archive as a standard group (worker/seed/archive.sql, from src/data/). Every
       # statement is INSERT OR IGNORE, so this changes nothing that exists. The owner's name in
-      # it is given to the Google account with the email in the secret ARCHIVE_OWNER_EMAIL, the
-      # first time that account signs in; without the secret, the seed waits.
+      # it waits for the Google account whose verified email is in the secret
+      # ARCHIVE_OWNER_EMAIL: only its SHA-256 goes into the database, and it is deleted the
+      # first time that account signs in. Without the secret, the seed waits.
       - name: Seed the archive group
         if: steps.ready.outputs.ok == 'true'
         env:
@@ -79,7 +80,8 @@ jobs:
             echo "::notice::ARCHIVE_OWNER_EMAIL is not set; the archive group is not seeded."
             exit 0
           fi
-          sed "s/__OWNER_EMAIL__/$email/" worker/seed/archive.sql > "$RUNNER_TEMP/archive.sql"
+          hash=$(printf '%s' "$email" | sha256sum | cut -d' ' -f1)
+          sed "s/__OWNER_EMAIL_HASH__/$hash/" worker/seed/archive.sql > "$RUNNER_TEMP/archive.sql"
           npx wrangler d1 execute DB --remote --file "$RUNNER_TEMP/archive.sql" --config worker/wrangler.jsonc
 
       - name: Deploy
@@ -100,6 +102,27 @@ jobs:
           fi
           printf '%s' "$GOOGLE_CLIENT_ID" | npx wrangler secret put GOOGLE_CLIENT_ID --config worker/wrangler.jsonc
           printf '%s' "$GOOGLE_CLIENT_SECRET" | npx wrangler secret put GOOGLE_CLIENT_SECRET --config worker/wrangler.jsonc
+
+      # The key every stored hash of an id, a token or an address is an HMAC under. Created
+      # once, here, and never replaced: a new one would orphan every account. If the list of
+      # secrets cannot be read, the step fails rather than guess that the key is missing.
+      - name: Create the hashing key once, if the Worker has none
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          npx wrangler secret list --format json --config worker/wrangler.jsonc > "$RUNNER_TEMP/secrets.json"
+          has=$(node -e '
+            const list = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+            if (!Array.isArray(list)) throw new Error("Unexpected secret list");
+            console.log(list.some((s) => s && s.name === "ACCOUNT_PEPPER") ? "yes" : "no");
+          ' "$RUNNER_TEMP/secrets.json")
+          if [ "$has" = "yes" ]; then
+            echo "ACCOUNT_PEPPER exists; left as it is."
+          else
+            openssl rand -base64 48 | tr -d '\n' \
+              | npx wrangler secret put ACCOUNT_PEPPER --config worker/wrangler.jsonc
+            echo "::notice::Created ACCOUNT_PEPPER."
+          fi
 
       # The Worker answers on its health address: a deploy that does not is a failed deploy.
       - name: Check the Worker answers

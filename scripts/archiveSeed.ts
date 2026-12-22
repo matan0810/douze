@@ -15,8 +15,11 @@ export const ARCHIVE_GROUP_ID = 'douze_archive_group_01';
 export const ARCHIVE_GROUP_NAME = 'החברים';
 /** The archive player who owns the group. */
 const OWNER = 'matan';
-/** Replaced by the owner's email when the seed is applied (it is never in the repository). */
-export const OWNER_EMAIL_PLACEHOLDER = '__OWNER_EMAIL__';
+/**
+ * Replaced by the SHA-256 of the owner's email when the seed is applied: neither the email
+ * nor its hash is in the repository, and the database never holds the email itself.
+ */
+export const OWNER_EMAIL_HASH_PLACEHOLDER = '__OWNER_EMAIL_HASH__';
 /** An archived stage is said to have closed at the end of May of its year. */
 const closedAt = (year: number) => Date.UTC(year, 4, 31, 23, 59);
 const CREATED_AT = Date.UTC(2026, 10, 28);
@@ -68,7 +71,7 @@ export function archiveSeedSql(players: readonly Player[], editions: readonly Ed
   for (const id of [...used].sort()) {
     const owner = id === OWNER;
     lines.push(
-      `INSERT OR IGNORE INTO members (id, group_id, name, role, joined_at, claim_email) VALUES (${quote(memberId(id))}, ${quote(ARCHIVE_GROUP_ID)}, ${quote(name.get(id) ?? id)}, ${quote(owner ? 'owner' : 'member')}, ${CREATED_AT}, ${owner ? quote(OWNER_EMAIL_PLACEHOLDER) : 'NULL'});`,
+      `INSERT OR IGNORE INTO members (id, group_id, name, role, joined_at, claim_email) VALUES (${quote(memberId(id))}, ${quote(ARCHIVE_GROUP_ID)}, ${quote(name.get(id) ?? id)}, ${quote(owner ? 'owner' : 'member')}, ${CREATED_AT}, ${owner ? quote(OWNER_EMAIL_HASH_PLACEHOLDER) : 'NULL'});`,
     );
   }
   const stage = (

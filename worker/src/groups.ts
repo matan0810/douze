@@ -10,6 +10,7 @@ import {
 } from '../../shared/groups';
 import { isSecret, newId } from '../../shared/ids';
 import { hashToken, newToken, tokenMatches } from '../../shared/tokens';
+import { accountCode } from './account';
 import { allow, caller, signedIn, type Caller } from './auth';
 import type { Env } from './env';
 import { HttpError, json, readJson } from './http';
@@ -79,9 +80,9 @@ async function view(
 
 export async function createGroup(request: Request, env: Env): Promise<Response> {
   const sql = env.DB;
-  const who = await signedIn(request, sql);
-  await hit(sql, 'create', address(request), LIMITS.groupsPerAddressPerDay, DAY);
-  await hit(sql, 'write', who.tokenHash, LIMITS.writesPerMinute, 60);
+  const who = await signedIn(request, env);
+  await hit(env, 'create', address(request), LIMITS.groupsPerAddressPerDay, DAY);
+  await hit(env, 'write', who.tokenHash, LIMITS.writesPerMinute, 60);
   const wanted = await body(request, parseCreateGroup);
   const count = await first(sql.prepare('SELECT COUNT(*) AS n FROM groups'));
   if (count && int(count, 'n') >= LIMITS.groupsTotal)
@@ -113,14 +114,17 @@ export async function createGroup(request: Request, env: Env): Promise<Response>
 }
 
 export async function readGroup(request: Request, env: Env, groupId: string): Promise<Response> {
-  const who = await caller(request, env.DB, groupId);
+  const who = await caller(request, env, groupId);
   allow(who, 'group.read');
   return json(await view(env.DB, groupId, who.group.name, who.member.id));
 }
 
 /** Every group the signed-in account is in, and who it is in each. */
 export async function myGroups(request: Request, env: Env): Promise<Response> {
-  const who = await signedIn(request, env.DB);
+  const who = await signedIn(request, env);
+  const account = await first(
+    env.DB.prepare('SELECT google_sub FROM accounts WHERE id = ?1').bind(who.account.id),
+  );
   const rows = await all(
     env.DB.prepare(
       `SELECT g.id AS group_id, g.name AS group_name, m.id AS member_id, m.name AS member_name, m.role
@@ -129,7 +133,7 @@ export async function myGroups(request: Request, env: Env): Promise<Response> {
     ).bind(who.account.id),
   );
   return json({
-    name: who.account.name,
+    code: account ? accountCode(text(account, 'google_sub')) : null,
     groups: rows.map((row) => {
       const role = row.role;
       if (!isRole(role)) throw new HttpError(500, 'Bad stored data');
@@ -143,20 +147,21 @@ export async function myGroups(request: Request, env: Env): Promise<Response> {
 }
 
 /** The group behind an invite: 403 for a wrong secret, counted against the address. */
-async function invited(request: Request, sql: Sql, groupId: string) {
+async function invited(request: Request, env: Env, groupId: string) {
+  const sql = env.DB;
   const secret = request.headers.get('X-Invite') ?? '';
   const row = await first(
     sql.prepare('SELECT name, invite_hash FROM groups WHERE id = ?1').bind(groupId),
   );
   if (!row || !isSecret(secret) || !(await tokenMatches(secret, text(row, 'invite_hash')))) {
-    await hit(sql, 'join', address(request), LIMITS.joinsPerHour, 60 * 60);
+    await hit(env, 'join', address(request), LIMITS.joinsPerHour, 60 * 60);
     throw new HttpError(403, 'This invitation is not valid', 'invite-wrong');
   }
   return { id: groupId, name: text(row, 'name') };
 }
 
 export async function preview(request: Request, env: Env, groupId: string): Promise<Response> {
-  const group = await invited(request, env.DB, groupId);
+  const group = await invited(request, env, groupId);
   const rows = await all(
     env.DB.prepare(
       `SELECT name, role, (account_id IS NOT NULL) AS held
@@ -175,9 +180,9 @@ export async function preview(request: Request, env: Env, groupId: string): Prom
 
 export async function join(request: Request, env: Env, groupId: string): Promise<Response> {
   const sql = env.DB;
-  const who = await signedIn(request, sql);
-  const group = await invited(request, sql, groupId);
-  await hit(sql, 'join', address(request), LIMITS.joinsPerHour, 60 * 60);
+  const who = await signedIn(request, env);
+  const group = await invited(request, env, groupId);
+  await hit(env, 'join', address(request), LIMITS.joinsPerHour, 60 * 60);
   const wanted = await body(request, parseJoin);
   // Already in: joining again is just reading the group.
   const mine = await first(
@@ -223,15 +228,15 @@ export async function join(request: Request, env: Env, groupId: string): Promise
 }
 
 /** A write by a signed-in member: its caller, counted against the write limit. */
-export async function writer(request: Request, sql: Sql, groupId: string): Promise<Caller> {
-  const who = await caller(request, sql, groupId);
-  await hit(sql, 'write', who.tokenHash, LIMITS.writesPerMinute, 60);
+export async function writer(request: Request, env: Env, groupId: string): Promise<Caller> {
+  const who = await caller(request, env, groupId);
+  await hit(env, 'write', who.tokenHash, LIMITS.writesPerMinute, 60);
   return who;
 }
 
 export async function rotateInvite(request: Request, env: Env, groupId: string): Promise<Response> {
   const sql = env.DB;
-  const who = await writer(request, sql, groupId);
+  const who = await writer(request, env, groupId);
   allow(who, 'invite.rotate');
   const invite = newToken();
   await sql.batch([
@@ -262,7 +267,7 @@ export async function setRole(
   memberId: string,
 ): Promise<Response> {
   const sql = env.DB;
-  const who = await writer(request, sql, groupId);
+  const who = await writer(request, env, groupId);
   allow(who, 'admin.manage');
   const wanted = await body(request, parseSetRole);
   const member = await target(sql, groupId, memberId);
@@ -282,7 +287,7 @@ export async function release(
   memberId: string,
 ): Promise<Response> {
   const sql = env.DB;
-  const who = await writer(request, sql, groupId);
+  const who = await writer(request, env, groupId);
   allow(who, 'member.release');
   const member = await target(sql, groupId, memberId);
   // The owner is freed by nobody; an admin only by the owner.
@@ -302,7 +307,7 @@ export async function release(
 
 export async function leave(request: Request, env: Env, groupId: string): Promise<Response> {
   const sql = env.DB;
-  const who = await writer(request, sql, groupId);
+  const who = await writer(request, env, groupId);
   if (who.member.role === 'owner')
     throw new HttpError(409, 'The owner cannot leave; delete the group instead', 'owner-stays');
   await sql.batch([
@@ -314,7 +319,7 @@ export async function leave(request: Request, env: Env, groupId: string): Promis
 
 export async function deleteGroup(request: Request, env: Env, groupId: string): Promise<Response> {
   const sql = env.DB;
-  const who = await writer(request, sql, groupId);
+  const who = await writer(request, env, groupId);
   allow(who, 'group.delete');
   const { confirm } = await body(request, parseDeleteGroup);
   if (confirm.toLocaleLowerCase() !== who.group.name.toLocaleLowerCase())
@@ -324,7 +329,7 @@ export async function deleteGroup(request: Request, env: Env, groupId: string): 
 }
 
 export async function auditLog(request: Request, env: Env, groupId: string): Promise<Response> {
-  const who = await caller(request, env.DB, groupId);
+  const who = await caller(request, env, groupId);
   allow(who, 'audit.read');
   const rows = await all(
     env.DB.prepare(

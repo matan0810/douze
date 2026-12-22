@@ -25,6 +25,9 @@ export function semiIndex(view: FinalView): number | undefined {
   return view === 'semi-1' ? 0 : view === 'semi-2' ? 1 : undefined;
 }
 
+/** How a sign-in that did not finish ends, in place of a code. */
+export const SIGN_IN_ENDS = ['failed', 'expired', 'unavailable'];
+
 export type Route =
   | { name: 'home' }
   | { name: 'final'; year: number; view: FinalView }
@@ -38,7 +41,9 @@ export type Route =
   /** An invitation: the secret rides in the hash, which never reaches a server's log. */
   | { name: 'join'; id: string; secret: string }
   /** Back from Google: the one-time code to collect a session with, or `failed`. */
-  | { name: 'signed'; code: string };
+  | { name: 'signedIn'; code: string }
+  /** What is kept about a person, and how to delete it. */
+  | { name: 'privacy' };
 
 const isView = (v: unknown): v is FinalView => FINAL_VIEWS.some((view) => view === v);
 
@@ -58,8 +63,9 @@ export function parseRoute(hash: string): Route {
   }
   if (first === 'join' && isId(second) && isSecret(third))
     return { name: 'join', id: second, secret: third };
-  if (first === 'signed' && (second === 'failed' || isSecret(second)))
-    return { name: 'signed', code: second };
+  if (first === 'privacy') return { name: 'privacy' };
+  if (first === 'signed-in' && second && (SIGN_IN_ENDS.includes(second) || isSecret(second)))
+    return { name: 'signedIn', code: second };
   const year = /^\d{4}$/.test(first ?? '') ? Number(first) : NaN;
   if (!isYear(year)) return { name: 'home' };
   if (second === 'player' && third && /^[\w-]{1,60}$/.test(third))
@@ -87,7 +93,9 @@ export function routeHash(route: Route): string {
       return `#/group/${route.id}/${route.year}${route.stage === 'final' ? '' : `/${route.stage}`}`;
     case 'join':
       return `#/join/${route.id}/${route.secret}`;
-    case 'signed':
-      return `#/signed/${route.code}`;
+    case 'signedIn':
+      return `#/signed-in/${route.code}`;
+    case 'privacy':
+      return '#/privacy';
   }
 }

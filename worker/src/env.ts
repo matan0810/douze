@@ -12,4 +12,8 @@ export interface Env {
   /** Google's two addresses, overridable so tests and the browser test can stand in for it. */
   GOOGLE_AUTH_URL?: string;
   GOOGLE_TOKEN_URL?: string;
+  /** The key every stored hash about a person is an HMAC under: made by the deploy, once. */
+  ACCOUNT_PEPPER?: string;
+  /** The site's address, where sign-in sends people home (and only there). */
+  SITE_URL?: string;
 }

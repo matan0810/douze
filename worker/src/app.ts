@@ -1,6 +1,7 @@
 import { isId } from '../../shared/ids';
 import { isStage, isYear, type Stage } from '../../shared/years';
 import type { Env } from './env';
+import { deleteMe } from './account';
 import { collectSession, finishSignIn, signOut, startSignIn } from './google';
 import {
   auditLog,
@@ -44,11 +45,12 @@ function yearStage(year = '', stage = ''): [number, Stage] {
  */
 const ROUTES: [method: string, path: string, run: Handler][] = [
   ['GET', '/health', async () => json({ ok: true, service: SERVICE })],
-  ['GET', '/auth/google/start', (r, e) => startSignIn(r, e)],
+  ['GET', '/auth/google', (r, e) => startSignIn(r, e)],
   ['GET', '/auth/google/callback', (r, e) => finishSignIn(r, e)],
   ['POST', '/auth/session', (r, e) => collectSession(r, e)],
   ['DELETE', '/auth/session', (r, e) => signOut(r, e)],
   ['GET', '/me', (r, e) => myGroups(r, e)],
+  ['DELETE', '/me', (r, e) => deleteMe(r, e)],
   ['POST', '/groups', (r, e) => createGroup(r, e)],
   ['GET', '/groups/:id', (r, e, [g = '']) => readGroup(r, e, g)],
   ['DELETE', '/groups/:id', (r, e, [g = '']) => deleteGroup(r, e, g)],

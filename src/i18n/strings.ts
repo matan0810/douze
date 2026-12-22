@@ -29,6 +29,7 @@ const he = {
     settings: (year: number) => `SETTINGS · ${year}`,
     groups: 'GROUPS',
     group: 'THE GROUP',
+    privacy: 'PRIVACY',
     join: 'INVITATION',
   },
   badge: {
@@ -276,8 +277,47 @@ const he = {
     titleStart: 'התחברות',
     titleEnd: ' עם Google',
     failed: 'ההתחברות לא הצליחה. נסו שוב.',
+    unavailable: 'ההתחברות עוד לא מוגדרת באתר הזה.',
+    code: (code: string) => `קוד חשבון: ${code}`,
+    delete: 'מחיקת החשבון שלי',
+    deleteConfirm:
+      'למחוק את החשבון, ההתחברויות, קבוצות שאתם לבד בהן ואת מקומכם בשאר הקבוצות, כולל החיזויים? אי אפשר לבטל.',
+    deleted: 'החשבון נמחק',
     as: (name: string) => `מחוברים בתור ${name}`,
     out: 'התנתקות',
+  },
+  privacy: {
+    link: 'פרטיות',
+    titleStart: 'מדיניות',
+    titleEnd: ' פרטיות',
+    lead: 'מה נשמר עליכם, למה, לכמה זמן, ואיך מוחקים.',
+    contact: 'שאלות על פרטיות: פתחו פנייה באתר הפרויקט',
+    sections: [
+      {
+        title: 'מה נשמר במכשיר שלכם',
+        text: 'השפה שבחרתם, משחקים שערכתם במכשיר הזה, קישורי הזמנה שיצרתם, וההתחברות שלכם (אסימון ושם פרטי). מחיקת נתוני האתר בדפדפן מוחקת הכול.',
+      },
+      {
+        title: 'מה נשמר בשרת',
+        text: 'חשבון: מזהה מוצפן של חשבון ה-Google שלכם, ומתי נוצר ומתי נעשה בו שימוש לאחרונה. אנחנו לא שומרים שם, כתובת מייל או תמונה מ-Google. בכל קבוצה: השם שבחרתם בה, התפקיד שלכם, החיזויים שהזנתם ויומן הפעולות של הקבוצה. בנוסף: אסימון התחברות מוצפן לכל מכשיר, ומוני הגבלה שאינם מכילים כתובת אלא גיבוב מוצפן שלה.',
+      },
+      {
+        title: 'מה מבקשים מ-Google',
+        text: 'ההתחברות מבקשת את הפרופיל הבסיסי ואת כתובת המייל, רק כדי לזהות אתכם. השם הפרטי נשאר במכשיר שלכם לצורך ברכה. המייל משמש פעם אחת, כדי להתאים שם שמחכה לכם בקבוצה, ולא נשמר.',
+      },
+      {
+        title: 'לכמה זמן',
+        text: 'התחברות נשארת שנה, או עד שמתנתקים. חשבון שלא נעשה בו שימוש 24 חודשים נמחק, ונתונים שזמנם עבר נמחקים אוטומטית כל כמה דקות.',
+      },
+      {
+        title: 'איך מוחקים',
+        text: 'בעמוד הקבוצות, "מחיקת החשבון שלי" מוחקת את החשבון, את ההתחברויות, קבוצות שאתם לבד בהן, ואת מקומכם בשאר הקבוצות, כולל החיזויים שלכם. בעלים של קבוצה שיש בה אחרים צריכים קודם למחוק אותה.',
+      },
+      {
+        title: 'מי רואה ומי מקבל',
+        text: 'חברי הקבוצה רואים את השם שבחרתם בה, ואת החיזויים שלכם כשהשלב נסגר. אנחנו לא מוכרים ולא מעבירים נתונים, ואין פרסומות או מעקב. השרת רץ ב-Cloudflare וההתחברות דרך Google, והם מעבדים את הבקשות בשמנו.',
+      },
+    ],
   },
   join: {
     titleStart: 'הצטרפות',
@@ -547,6 +587,7 @@ const en: Strings = {
     settings: (year) => `SETTINGS · ${year}`,
     groups: 'GROUPS',
     group: 'THE GROUP',
+    privacy: 'PRIVACY',
     join: 'INVITATION',
   },
   badge: {
@@ -800,8 +841,47 @@ const en: Strings = {
     titleStart: 'Signing',
     titleEnd: ' in with Google',
     failed: 'Signing in did not work. Try again.',
+    unavailable: 'Sign-in is not set up on this site yet.',
+    code: (code) => `Account code: ${code}`,
+    delete: 'Delete my account',
+    deleteConfirm:
+      'Delete the account, its sign-ins, groups you are alone in and your place in the other groups, with your predictions? This cannot be undone.',
+    deleted: 'The account was deleted',
     as: (name) => `Signed in as ${name}`,
     out: 'Sign out',
+  },
+  privacy: {
+    link: 'Privacy',
+    titleStart: 'Privacy',
+    titleEnd: ' policy',
+    lead: 'What is kept about you, why, for how long, and how to delete it.',
+    contact: 'Questions about privacy: open an issue on the project',
+    sections: [
+      {
+        title: 'What is kept on your device',
+        text: 'The language you chose, games you edited on this device, invitation links you made, and your sign-in (a token and your first name). Clearing the site’s data in the browser removes all of it.',
+      },
+      {
+        title: 'What is kept on the server',
+        text: 'An account: a keyed hash of your Google account’s id, when it was made and when it was last used. We keep no name, email address or picture from Google. In each group: the name you chose there, your role, the predictions you entered and the group’s log. Besides: a hashed sign-in token for each device, and rate-limit counters that hold a keyed hash of an address, never the address.',
+      },
+      {
+        title: 'What is asked of Google',
+        text: 'Signing in asks for the basic profile and the email address, only to know who you are. Your first name stays on your device for the greeting. The email is used once, to match a name waiting for you in a group, and is not kept.',
+      },
+      {
+        title: 'For how long',
+        text: 'A sign-in lasts a year, or until you sign out. An account not used for 24 months is deleted, and data whose time is up is deleted automatically every few minutes.',
+      },
+      {
+        title: 'How to delete',
+        text: 'On the groups page, “Delete my account” removes the account, its sign-ins, groups you are alone in, and your place in other groups, with your predictions. The owner of a group with others in it must delete it first.',
+      },
+      {
+        title: 'Who sees it, who receives it',
+        text: 'Group members see the name you chose there, and your predictions once a stage closes. We sell and pass on nothing, and there are no ads or tracking. The server runs on Cloudflare and sign-in goes through Google, which process requests on our behalf.',
+      },
+    ],
   },
   join: {
     titleStart: 'Join',

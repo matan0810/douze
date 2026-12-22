@@ -109,7 +109,7 @@ async function yearView(sql: Sql, groupId: string, year: number, me: string): Pr
 }
 
 export async function listYears(request: Request, env: Env, groupId: string): Promise<Response> {
-  const who = await caller(request, env.DB, groupId);
+  const who = await caller(request, env, groupId);
   allow(who, 'group.read');
   const rows = await all(
     env.DB.prepare('SELECT DISTINCT year FROM stages WHERE group_id = ?1 ORDER BY year DESC').bind(
@@ -125,7 +125,7 @@ export async function readYear(
   groupId: string,
   year: number,
 ): Promise<Response> {
-  const who = await caller(request, env.DB, groupId);
+  const who = await caller(request, env, groupId);
   allow(who, 'group.read');
   return json(await yearView(env.DB, groupId, year, who.member.id));
 }
@@ -153,7 +153,7 @@ export async function setStage(
   stage: Stage,
 ): Promise<Response> {
   const sql = env.DB;
-  const who = await writer(request, sql, groupId);
+  const who = await writer(request, env, groupId);
   allow(who, 'settings.write');
   const setup = await body(request, (value) => parseStageSetup(stage, value));
   const now = Date.now();
@@ -228,7 +228,7 @@ export async function removeStage(
   stage: Stage,
 ): Promise<Response> {
   const sql = env.DB;
-  const who = await writer(request, sql, groupId);
+  const who = await writer(request, env, groupId);
   allow(who, 'settings.write');
   await sql.batch([
     sql
@@ -251,7 +251,7 @@ export async function closeStage(
   stage: Stage,
 ): Promise<Response> {
   const sql = env.DB;
-  const who = await writer(request, sql, groupId);
+  const who = await writer(request, env, groupId);
   allow(who, 'settings.write');
   const setup = (await stages(sql, groupId, year)).find((s) => s.stage === stage)?.setup;
   if (!setup) throw new HttpError(404, 'No such stage', 'not-found');
@@ -278,7 +278,7 @@ export async function setResult(
   stage: Stage,
 ): Promise<Response> {
   const sql = env.DB;
-  const who = await writer(request, sql, groupId);
+  const who = await writer(request, env, groupId);
   allow(who, 'results.write');
   const setup = (await stages(sql, groupId, year)).find((s) => s.stage === stage)?.setup;
   if (!setup) throw new HttpError(404, 'No such stage', 'not-found');
@@ -302,7 +302,7 @@ export async function saveEntry(
   stage: Stage,
 ): Promise<Response> {
   const sql = env.DB;
-  const who: Caller = await writer(request, sql, groupId);
+  const who: Caller = await writer(request, env, groupId);
   allow(who, 'entry.write');
   const setup = (await stages(sql, groupId, year)).find((s) => s.stage === stage)?.setup;
   if (!setup) throw new HttpError(404, 'No such stage', 'not-found');

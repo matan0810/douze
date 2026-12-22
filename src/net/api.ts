@@ -90,6 +90,7 @@ export const api = {
   collectSession: (code: string): Promise<Result<Session>> =>
     call({ method: 'POST', path: '/auth/session', body: { code } }, parseSession),
   signOut: (): Promise<Result<null>> => call({ method: 'DELETE', path: '/auth/session' }, nothing),
+  deleteMe: (): Promise<Result<null>> => call({ method: 'DELETE', path: '/me' }, nothing),
   me: (): Promise<Result<Me>> => call({ method: 'GET', path: '/me' }, parseMe),
   createGroup: (group: string, me: string): Promise<Result<Joined>> =>
     call({ method: 'POST', path: '/groups', body: { group, me } }, parseJoined),
@@ -147,7 +148,7 @@ export const api = {
 };
 
 /** Where to send a person to sign in with Google: the Worker, which sends them on and back. */
-export function signInUrl(returnTo: string): string | undefined {
+export function signInUrl(back: string): string | undefined {
   const origin = apiOrigin();
-  return origin ? `${origin}/auth/google/start?return=${encodeURIComponent(returnTo)}` : undefined;
+  return origin ? `${origin}/auth/google?back=${encodeURIComponent(back)}` : undefined;
 }

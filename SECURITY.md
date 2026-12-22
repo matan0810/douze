@@ -10,7 +10,7 @@ Update it whenever any of these change (CLAUDE.md, section 4).
 | `eurorank:language`             | The language chosen in the header                          |
 | `eurorank:game:<year>`          | A final changed or created on this device, not its results |
 | `eurorank:plan:<year>:<player>` | A plan in progress in planning mode, until it is saved     |
-| `eurorank:session`              | The signed-in session: a token and the Google name         |
+| `eurorank:session`              | The signed-in session: a token and the first name          |
 | `eurorank:invites`              | The invitation links this device made, per group           |
 
 Every value read back is parsed and checked (`src/hooks/storage.ts`,
@@ -34,22 +34,37 @@ else. A new host needs a reason, a change to the policy and a line here.
 
 The Worker `douze-api` (`worker/`, on Cloudflare; the standard is the template's `SERVER.md`)
 keeps the groups in a D1 database (`worker/migrations/`): each group's name, its members'
-names and roles, the hashes of their devices' tokens and of the invitation, the log, and
-each year's stages (countries, when they close, the official result) and members'
-predictions of them. Nothing
-else: no address, no e-mail, no account.
+names and roles, the hash of the invitation, the log, and each year's stages (countries, when
+they close, the official result) and members' predictions of them; and the accounts, as
+set out below. No name from Google, no email and no internet address.
 
-- **Who is who.** A Google account (level 3 of `SERVER.md`). The Worker runs the
-  authorization-code flow with its own client secret, a secret of the Worker, never in the
-  repository: the site only navigates to `/auth/google/start`, then Google, then back to the
-  Worker, then home with a one-time code (valid two minutes, once, stored hashed) that the
-  site exchanges for a session (a 256-bit token, 90 days, stored only as its hash, sent as
-  `Authorization: Bearer`). The state is single-use and expires in ten minutes; the id
-  token's issuer, audience, expiry, nonce and verified email are checked, and the return
-  address must be one of the site's origins. No script from Google runs on the site, and the
-  Content Security Policy does not change. What the database keeps of a person: Google's own
-  id, the email and the name.
-- **On the device.** `eurorank:session` holds the session token and the name;
+- **Who is who.** A Google account, by the owner's one method for every site (the template's
+  `SERVER.md`, part 2, "Sign-in"). The Worker runs the authorization-code flow with PKCE and its
+  own client secret, a Worker secret never in the repository: the site only navigates to
+  `/auth/google?back=<path>`, then Google, then back to the Worker, then home with a one-time
+  code (valid two minutes, once) that the site exchanges for a session (a 256-bit token, a
+  year, sent as `Authorization: Bearer`, never a cookie). The state is single-use and expires
+  in ten minutes; the id token's issuer, audience, expiry, nonce and verified email are
+  checked; `back` must be a path of the site's own hash addresses, and the Worker redirects
+  only to `SITE_URL`. No script from Google runs on the site, and the Content Security Policy
+  does not change.
+- **What is kept about a person.** An account is a keyed hash of Google's id
+  (`hmac` in `shared/tokens.ts`, under the Worker's `ACCOUNT_PEPPER`), with when it was made and
+  last used: no name, no email, no picture. Every hash
+  of something about a person (session tokens, states, one-time codes, the internet address in
+  a rate-limit counter) goes through the same keyed HMAC; a bare SHA-256 of an address or of
+  Google's id could be found again by trying them. The pepper is made by the deploy once and
+  never replaced; without it the Worker refuses to sign anyone in. The first name Google gives
+  goes home in the session response, for this device's greeting, and waits two minutes in the
+  one-time code, nowhere longer. A name typed in a group is the group's data. `GET /me` gives
+  the account's code (12 characters of its keyed id) for telling the owner who it is.
+- **Deleted on time and on request.** The Worker's schedule (every ten minutes) deletes
+  expired sessions, unfinished sign-ins and codes, spent counters, and accounts idle for 24
+  months. "Delete my account" (`DELETE /me`) removes the account, its sessions, the groups it
+  is alone in and its place in others with its predictions; the owner of a group others are in
+  must delete or hand it over first. The privacy page (`#/privacy`) says all this to the
+  person.
+- **On the device.** `eurorank:session` holds the session token and the first name;
   `eurorank:invites` holds, per group, the link its owner made, so the page can show it again.
   A script on the same origin could use the session: the known limit below. Signing out, or a
   session the server no longer knows, clears it.
@@ -74,11 +89,11 @@ else: no address, no e-mail, no account.
   `nosniff` and sent with no referrer.
 - **The seeded archive group.** The archive (public data) is put in the database as a
   standard group on deploy (`worker/seed/archive.sql`, only `INSERT OR IGNORE`). Its owner's
-  name waits for the email in the repository secret `ARCHIVE_OWNER_EMAIL` (put in at deploy,
-  kept in the database lower-case and never shown) and goes to the Google account that signs
-  in with that verified email; its invitation starts as a hash nobody knows, and the owner
-  makes a link. A freed name can be claimed with the invitation, a freed admin is a player
-  again.
+  name waits for the Google account whose verified email is in the repository secret
+  `ARCHIVE_OWNER_EMAIL`: only the SHA-256 of that email goes into the database (the email
+  itself is in no file and no table), and it is deleted the first time that account signs in.
+  Its invitation starts as a hash nobody knows, and the owner makes a link. A freed name can be
+  claimed with the invitation, a freed admin is a player again.
 - **Deploying.** The deploy token (`CLOUDFLARE_API_TOKEN`, Workers Scripts and D1, edit), the
   account id and the Google client's id and secret are repository secrets, used only by `deploy-worker.yml`, which has
   read-only permissions and keeps no checkout token; it creates the database once and
@@ -115,6 +130,8 @@ else: no address, no e-mail, no account.
   token from its storage, acts as that member until the session ends. A freed name can be
   claimed by anyone with the invitation, so the owner renews the link when it has gone too
   far. A person who loses access to their Google account loses their name in the groups.
+- The email of the seeded group's owner is matched by its SHA-256, which an attacker who had the
+  database could test guesses against: it is one address, deleted at the first sign-in.
 - GitHub Pages sends no headers, so the policy is a `<meta>` tag and cannot forbid framing.
 - Every Pages project of an account shares one origin (`<account>.github.io`), and with it
   `localStorage`. A custom domain gives the site an origin of its own.

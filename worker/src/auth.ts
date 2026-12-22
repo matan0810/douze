@@ -1,14 +1,15 @@
 import { can, isRole, type Action, type Role } from '../../shared/capabilities';
 import { isSecret } from '../../shared/ids';
-import { hashToken } from '../../shared/tokens';
+import type { Env } from './env';
 import { HttpError } from './http';
-import { first, int, text, type Sql } from './sql';
+import { keyed } from './pepper';
+import { first, int, text } from './sql';
 
 /** Who is asking: a signed-in account (a Google account, on any device). */
 export interface Signed {
   /** The session token's hash: what rate limits count, never the address or the token. */
   tokenHash: string;
-  account: { id: string; name: string };
+  account: { id: string };
 }
 
 /** Who is asking in one group: the account, and the member it is there. */
@@ -21,33 +22,38 @@ export interface Caller extends Signed {
 const SEEN_EVERY = 60 * 60 * 1000;
 
 /** The signed-in account behind the bearer token in `Authorization`; 401 if none fits. */
-export async function signedIn(request: Request, sql: Sql): Promise<Signed> {
+export async function signedIn(request: Request, env: Env): Promise<Signed> {
+  const sql = env.DB;
   const header = request.headers.get('Authorization') ?? '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : '';
   if (!isSecret(token)) throw new HttpError(401, 'Not signed in', 'unauthorized');
-  const tokenHash = await hashToken(token);
+  const tokenHash = await keyed(env, token);
   const row = await first(
     sql
       .prepare(
-        `SELECT s.seen_at, a.id AS account_id, a.name AS account_name
-         FROM sessions s JOIN accounts a ON a.id = s.account_id
+        `SELECT s.seen_at, s.account_id
+         FROM sessions s
          WHERE s.token_hash = ?1 AND s.expires_at > ?2`,
       )
       .bind(tokenHash, Date.now()),
   );
   if (!row) throw new HttpError(401, 'Not signed in', 'unauthorized');
   const now = Date.now();
+  // Used now: the session, and the account, which keeps it from the deletion of idle ones.
   if (int(row, 'seen_at') < now - SEEN_EVERY)
-    await sql
-      .prepare('UPDATE sessions SET seen_at = ?1 WHERE token_hash = ?2')
-      .bind(now, tokenHash)
-      .run();
-  return { tokenHash, account: { id: text(row, 'account_id'), name: text(row, 'account_name') } };
+    await sql.batch([
+      sql.prepare('UPDATE sessions SET seen_at = ?1 WHERE token_hash = ?2').bind(now, tokenHash),
+      sql
+        .prepare('UPDATE accounts SET last_seen_at = ?1 WHERE id = ?2')
+        .bind(now, text(row, 'account_id')),
+    ]);
+  return { tokenHash, account: { id: text(row, 'account_id') } };
 }
 
 /** The caller of a group's request: signed in, and a member of that group; 401 if not both. */
-export async function caller(request: Request, sql: Sql, groupId: string): Promise<Caller> {
-  const who = await signedIn(request, sql);
+export async function caller(request: Request, env: Env, groupId: string): Promise<Caller> {
+  const sql = env.DB;
+  const who = await signedIn(request, env);
   const row = await first(
     sql
       .prepare(

@@ -1,5 +1,6 @@
-import { hashToken } from '../../shared/tokens';
+import type { Env } from './env';
 import { HttpError } from './http';
+import { keyed } from './pepper';
 import { int, first, type Sql } from './sql';
 
 /**
@@ -7,14 +8,15 @@ import { int, first, type Sql } from './sql';
  * past it. The counter keys never hold an address or a token in clear: only their hashes.
  */
 export async function hit(
-  sql: Sql,
+  env: Env,
   what: string,
   who: string,
   limit: number,
   windowSeconds: number,
   now: number = Date.now(),
 ): Promise<void> {
-  const key = `${what}:${await hashToken(who)}`;
+  const sql = env.DB;
+  const key = `${what}:${await keyed(env, who)}`;
   const until = now + windowSeconds * 1000;
   const row = await first(
     sql

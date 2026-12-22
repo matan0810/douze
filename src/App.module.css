@@ -23,3 +23,8 @@
   letter-spacing: 0.06em;
   font-size: 0.75rem;
 }
+
+.footer a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

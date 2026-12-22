@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { navigate } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
 import { api } from '../../net/api';
-import { saveSession, takeAfterSignIn } from '../../state/session';
+import { saveSession } from '../../state/session';
 import { PageTitle } from '../../ui/PageTitle';
 import { SignInButton } from './SignInButton';
 import styles from './Groups.module.css';
@@ -14,24 +13,23 @@ import styles from './Groups.module.css';
  */
 export function SignedScreen({ code }: { code: string }) {
   const { t } = useI18n();
-  const [failed, setFailed] = useState(code === 'failed');
+  const ended = !/^[\w-]{43}$/.test(code);
+  const [failed, setFailed] = useState(ended);
   // A code works once: strict mode runs effects twice, and the second would burn it.
   const started = useRef(false);
 
   useEffect(() => {
-    if (code === 'failed' || started.current) return;
+    if (ended || started.current) return;
     started.current = true;
-    history.replaceState(null, '', location.pathname + location.search + '#/signed');
+    history.replaceState(null, '', `${location.pathname}${location.search}#/signed-in`);
     void api.collectSession(code).then((answer) => {
       if (!answer.ok) return setFailed(true);
-      saveSession(answer.value);
-      const back = takeAfterSignIn();
-      if (back) {
-        history.replaceState(null, '', location.pathname + location.search + back);
-        window.dispatchEvent(new HashChangeEvent('hashchange'));
-      } else navigate({ name: 'groups' });
+      const { back, ...session } = answer.value;
+      saveSession(session);
+      history.replaceState(null, '', `${location.pathname}${location.search}#${back ?? '/groups'}`);
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
     });
-  }, [code]);
+  }, [code, ended]);
 
   return (
     <div className={styles.page}>
@@ -44,7 +42,7 @@ export function SignedScreen({ code }: { code: string }) {
       {failed ? (
         <div className={styles.actions}>
           <p className="note note-warn" role="alert">
-            {t.signIn.failed}
+            {code === 'unavailable' ? t.signIn.unavailable : t.signIn.failed}
           </p>
           <SignInButton />
         </div>

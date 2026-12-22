@@ -36,3 +36,20 @@ export function constantTimeEqual(a: string, b: string): boolean {
 export async function tokenMatches(presented: string, storedHash: string): Promise<boolean> {
   return constantTimeEqual(await hashToken(presented), storedHash);
 }
+
+/**
+ * HMAC-SHA256 of a text under a secret key, in lower-case hex. Unlike a bare SHA-256, a short
+ * input (an internet address, Google's id) cannot be found again by trying them all without
+ * the key (SERVER.md in the template, "Sign-in").
+ */
+export async function hmac(key: string, text: string): Promise<string> {
+  const secret = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(key),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const digest = await crypto.subtle.sign('HMAC', secret, new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}

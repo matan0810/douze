@@ -14,17 +14,29 @@ export function parseCodeBody(value: unknown): { code: string } | undefined {
   return isSecret(code) ? { code } : undefined;
 }
 
+/**
+ * Where sign-in brings the person back to: a path of the site's own hash addresses, never a
+ * host and never `//`, checked wherever it is received and again when it is used.
+ */
+export function isBack(value: unknown): value is string {
+  return typeof value === 'string' && /^\/[\w/-]{0,200}$/.test(value) && !value.includes('//');
+}
+
 export interface Session {
   /** The session token: kept on this device, sent as `Authorization: Bearer`. */
   token: string;
-  /** The name Google gives the account, for the greeting. */
+  /** The first name Google gives, for this device's greeting only: the server keeps none. */
   name: string;
+  /** The address to go on to. */
+  back?: string;
 }
 
 export function parseSession(value: unknown): Session | undefined {
-  const json = record(value, ['token', 'name']);
+  const json = record(value, ['token', 'name', 'back']);
   const name = parseName(json?.name);
-  return json && isSecret(json.token) && name ? { token: json.token, name } : undefined;
+  if (!json || !isSecret(json.token) || !name) return undefined;
+  if (json.back !== undefined && !isBack(json.back)) return undefined;
+  return { token: json.token, name, ...(isBack(json.back) ? { back: json.back } : {}) };
 }
 
 export interface MyGroup {
@@ -35,7 +47,8 @@ export interface MyGroup {
 }
 
 export interface Me {
-  name: string;
+  /** The code to tell the owner who this account is (12 characters in three groups). */
+  code: string;
   groups: MyGroup[];
 }
 
@@ -43,10 +56,14 @@ export interface Me {
 const MAX_GROUPS = 50;
 
 export function parseMe(value: unknown): Me | undefined {
-  const json = record(value, ['name', 'groups']);
-  const name = parseName(json?.name);
-  if (!json || !name || !Array.isArray(json.groups) || json.groups.length > MAX_GROUPS)
+  const json = record(value, ['code', 'groups']);
+  if (
+    !json ||
+    typeof json.code !== 'string' ||
+    !/^[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}$/.test(json.code)
+  )
     return undefined;
+  if (!Array.isArray(json.groups) || json.groups.length > MAX_GROUPS) return undefined;
   const groups = json.groups.map((raw): MyGroup | undefined => {
     const g = record(raw, ['id', 'name', 'me']);
     const groupName = parseName(g?.name);
@@ -56,5 +73,5 @@ export function parseMe(value: unknown): Me | undefined {
       ? { id: g.id, name: groupName, me: { id: me.id, name: myName, role: me.role } }
       : undefined;
   });
-  return groups.every((g): g is MyGroup => !!g) ? { name, groups } : undefined;
+  return groups.every((g): g is MyGroup => !!g) ? { code: json.code, groups } : undefined;
 }

@@ -27,6 +27,9 @@ export async function startApi() {
     GOOGLE_CLIENT_SECRET: 'e2e-secret',
     GOOGLE_AUTH_URL: `${google}/authorize`,
     GOOGLE_TOKEN_URL: `${google}/token`,
+    // The key every stored hash is made under: the deploy makes the real one.
+    ACCOUNT_PEPPER: 'e2e-pepper-e2e-pepper-e2e-pepper-e2e-pepper',
+    SITE_URL: '',
   };
   // Who signs in next: set by the test just before it clicks "Sign in with Google".
   let next = { email: 'someone@example.test', name: 'Someone', sub: 'sub-someone' };
@@ -55,6 +58,7 @@ export async function startApi() {
         email: who.email,
         email_verified: true,
         name: who.name,
+        given_name: who.name.split(' ')[0],
       };
       res.writeHead(200, { 'Content-Type': 'application/json' });
       return res.end(JSON.stringify({ id_token: `x.${base64url(claims)}.x` }));
@@ -91,6 +95,8 @@ export async function startApi() {
     /** Lets the site's origin call the API, once the preview server has its port. */
     allow: (origin) => {
       env.ALLOWED_ORIGINS = origin;
+      // Where sign-in sends people home: the preview serves the site under its base path.
+      env.SITE_URL = `${origin}/douze/`;
     },
     close: async () => {
       await new Promise((resolve) => http.close(resolve));

@@ -8,6 +8,8 @@ import { call, env } from './client';
  */
 export const CLIENT = 'client-123.apps.example';
 export const SITE = 'http://localhost:5173/douze/';
+/** The last token request the stand-in for Google received, to see what the Worker sent. */
+export const lastTokenRequest: { body: URLSearchParams | null } = { body: null };
 
 function idToken(claims: Record<string, unknown>): string {
   const part = (v: unknown) => Buffer.from(JSON.stringify(v)).toString('base64url');
@@ -23,6 +25,7 @@ export const ok = (nonce: string, extra: Record<string, unknown> = {}) => ({
   email: 'Matan@Example.test',
   email_verified: true,
   name: 'מתן לביא',
+  given_name: 'מתן',
   ...extra,
 });
 
@@ -38,8 +41,8 @@ afterEach(() => {
 });
 
 /** Starts a sign-in; the state and nonce Google would be given. */
-export async function start(returnTo = SITE) {
-  const answer = await call('GET', `/auth/google/start?return=${encodeURIComponent(returnTo)}`);
+export async function start(back = '/') {
+  const answer = await call('GET', `/auth/google?back=${encodeURIComponent(back)}`);
   expect(answer.status).toBe(302);
   const url = new URL(answer.headers.get('Location') ?? '');
   return {
@@ -57,7 +60,10 @@ export async function finish(
 ) {
   vi.stubGlobal(
     'fetch',
-    vi.fn(async () => new Response(JSON.stringify({ id_token: idToken(claims(nonce)) }))),
+    vi.fn(async (_url: unknown, init?: { body?: unknown }) => {
+      lastTokenRequest.body = new URLSearchParams(String(init?.body ?? ''));
+      return new Response(JSON.stringify({ id_token: idToken(claims(nonce)) }));
+    }),
   );
   return handle(
     new Request(`https://api.test/auth/google/callback?code=abc&state=${state}`, {
@@ -68,4 +74,4 @@ export async function finish(
 }
 
 export const codeOf = (answer: Response) =>
-  (answer.headers.get('Location') ?? '').split('#/signed/')[1];
+  (answer.headers.get('Location') ?? '').split('#/signed-in/')[1];

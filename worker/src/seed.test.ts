@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { parseMe } from '../../shared/accounts';
 import { parseGroupView, parseJoined, parsePreview } from '../../shared/groups';
 import { parseSession } from '../../shared/accounts';
-import { newToken } from '../../shared/tokens';
+import { hashToken, newToken } from '../../shared/tokens';
 import { parseYearView } from '../../shared/years';
 import { archive } from '../../src/domain/archive';
 import { groupGame } from '../../src/domain/groupYear';
@@ -13,7 +13,7 @@ import { baselineGame } from '../../src/state/games';
 import {
   ARCHIVE_GROUP_ID,
   archiveSeedSql,
-  OWNER_EMAIL_PLACEHOLDER,
+  OWNER_EMAIL_HASH_PLACEHOLDER,
 } from '../../scripts/archiveSeed';
 import { account, call, env, joinAs } from '../test/client';
 import { codeOf, finish, ok, start, withGoogle } from '../test/google';
@@ -31,11 +31,11 @@ const generated = () =>
 const OWNER_EMAIL = 'matan@example.test';
 
 /** What the deploy does: the owner's email goes into the committed SQL, which is applied. */
-function seeded() {
+async function seeded() {
   env.DB.raw.exec(
     readFileSync(new URL('worker/seed/archive.sql', root), 'utf8').replace(
-      OWNER_EMAIL_PLACEHOLDER,
-      OWNER_EMAIL,
+      OWNER_EMAIL_HASH_PLACEHOLDER,
+      await hashToken(OWNER_EMAIL),
     ),
   );
 }
@@ -58,7 +58,7 @@ describe('the archive seeded as a standard group', () => {
   });
 
   it("gives the owner's name to the Google account with the owner's email, who invites the rest", async () => {
-    seeded();
+    await seeded();
     const owner = await ownerSignsIn();
     const mine = parseMe(await (await call('GET', '/me', { token: owner })).json());
     expect(mine?.groups.map((g) => [g.id, g.name, g.me.name, g.me.role])).toEqual([
@@ -86,15 +86,15 @@ describe('the archive seeded as a standard group', () => {
   });
 
   it('is not anyone\u2019s until the owner signs in: no one else can get into it', async () => {
-    seeded();
-    const stranger = await account('Stranger', 'someone@example.test');
+    await seeded();
+    const stranger = await account();
     expect(
       (await call('GET', `/groups/${ARCHIVE_GROUP_ID}`, { token: stranger.token })).status,
     ).toBe(401);
   });
 
   it('holds every archived year closed, with its results, scoring like the archive', async () => {
-    seeded();
+    await seeded();
     const owner = await ownerSignsIn();
     const group = parseGroupView(
       await (await call('GET', `/groups/${ARCHIVE_GROUP_ID}`, { token: owner })).json(),
@@ -124,7 +124,7 @@ describe('the archive seeded as a standard group', () => {
   });
 
   it('can be applied again without changing anything, and keeps the owner and the invitation', async () => {
-    seeded();
+    await seeded();
     const owner = await ownerSignsIn();
     const { invite } = await (
       await call('POST', `/groups/${ARCHIVE_GROUP_ID}/invite`, { token: owner })
@@ -136,7 +136,7 @@ describe('the archive seeded as a standard group', () => {
         ),
       );
     const before = count();
-    seeded();
+    await seeded();
     expect(count()).toBe(before);
     expect((await call('GET', `/groups/${ARCHIVE_GROUP_ID}/preview`, { invite })).status).toBe(200);
     expect((await call('GET', `/groups/${ARCHIVE_GROUP_ID}`, { token: owner })).status).toBe(200);

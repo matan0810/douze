@@ -342,7 +342,7 @@ async function main() {
   page.on('dialog', (dialog) => dialog.accept(dialog.type() === 'prompt' ? 'החברים' : undefined));
   await page.goto(`${base}/groups`);
   await signIn(page, 'matan@example.test', 'מתן לביא');
-  await page.getByText('מחוברים בתור מתן לביא').waitFor();
+  await page.getByText(/מחוברים בתור מתן/).waitFor();
   await page.getByLabel('שם הקבוצה').fill('החברים');
   await page.getByLabel('השם שלך בקבוצה').fill('מתן');
   await page.getByRole('button', { name: 'פתיחה' }).click();
@@ -517,6 +517,21 @@ async function main() {
   await page.getByRole('heading', { level: 1, name: /הקבוצות/ }).waitFor();
   await page.getByText('אתם עוד לא בקבוצה').waitFor();
   step('groups: a player leaves; the owner deletes the group by typing its name');
+  // The owner deletes their account: it goes with its sign-in, and the page asks to sign in.
+  await page.getByRole('button', { name: 'מחיקת החשבון שלי' }).click();
+  await page.getByRole('button', { name: 'התחברות עם Google' }).waitFor();
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem('eurorank:session')),
+    null,
+    'the session is gone from the device',
+  );
+  step('groups: the account is deleted with its sign-in, and the page asks to sign in again');
+
+  // What is kept, in the footer, in both languages.
+  await page.getByRole('link', { name: 'פרטיות' }).click();
+  await page.getByRole('heading', { level: 1, name: /מדיניות פרטיות/ }).waitFor();
+  await page.getByText(/אנחנו לא שומרים שם, כתובת מייל או תמונה/).waitFor();
+  step('privacy: the page says what is kept, linked from the footer');
 
   await page.getByRole('button', { name: 'Switch to English' }).click();
   assert.equal(await page.evaluate(() => document.documentElement.dir), 'ltr');
@@ -537,6 +552,7 @@ async function main() {
     '/2026/reveal',
     '/2026/plan',
     '/groups',
+    '/privacy',
     '/history',
     '/new',
     '/2026/player/matan',

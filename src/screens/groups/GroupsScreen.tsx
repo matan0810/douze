@@ -9,6 +9,7 @@ import { rememberInvite } from '../../state/invites';
 import { clearSession, useSession } from '../../state/session';
 import { SignInButton } from './SignInButton';
 import { Icon } from '../../ui/Icon';
+import { useToast } from '../../ui/toastContext';
 import { PageTitle } from '../../ui/PageTitle';
 import styles from './Groups.module.css';
 
@@ -16,7 +17,9 @@ import styles from './Groups.module.css';
 export function GroupsScreen() {
   const { t } = useI18n();
   const session = useSession();
+  const toast = useToast();
   const [mine, setMine] = useState<MyGroup[] | null>(null);
+  const [code, setCode] = useState<string | null>(null);
 
   useEffect(() => {
     if (!session) return;
@@ -26,6 +29,7 @@ export function GroupsScreen() {
       // A session the server no longer knows (ended elsewhere, or expired) is dropped.
       if (!answer.ok && answer.error === 'unauthorized') clearSession();
       setMine(answer.ok ? answer.value.groups : []);
+      setCode(answer.ok ? answer.value.code : null);
     });
     return () => {
       live = false;
@@ -36,6 +40,15 @@ export function GroupsScreen() {
     await api.signOut();
     clearSession();
     setMine(null);
+  };
+
+  const deleteAccount = async () => {
+    if (!window.confirm(t.signIn.deleteConfirm)) return;
+    const answer = await api.deleteMe();
+    if (!answer.ok) return setError(t.errors[answer.error]);
+    clearSession();
+    setMine(null);
+    toast(t.signIn.deleted);
   };
   const [group, setGroup] = useState('');
   const [me, setMe] = useState('');
@@ -139,9 +152,15 @@ export function GroupsScreen() {
         </form>
 
         <div className={styles.danger}>
-          <span className={styles.muted}>{t.signIn.as(session.name)}</span>
+          <span className={styles.muted}>
+            {t.signIn.as(session.name)}
+            {code && ` · ${t.signIn.code(code)}`}
+          </span>
           <button type="button" className="btn btn-quiet" onClick={() => void signOut()}>
             {t.signIn.out}
+          </button>
+          <button type="button" className="btn btn-quiet" onClick={() => void deleteAccount()}>
+            {t.signIn.delete}
           </button>
         </div>
       </div>

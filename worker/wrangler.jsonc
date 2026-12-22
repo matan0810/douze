@@ -12,6 +12,9 @@
     "enabled": true,
     "logs": { "invocation_logs": false },
   },
+  // Every ten minutes the Worker deletes what has had its time (src/cleanup.ts): expired
+  // sessions, unfinished sign-ins, spent counters and accounts idle for 24 months.
+  "triggers": { "crons": ["*/10 * * * *"] },
   "d1_databases": [
     {
       "binding": "DB",
@@ -23,5 +26,9 @@
   ],
   "vars": {
     "ALLOWED_ORIGINS": "https://matan0810.github.io,http://localhost:5173",
+    // Where sign-in sends people home, and nowhere else. Google sign-in also needs
+    // GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, Worker secrets the deploy sets from the
+    // repository's, and ACCOUNT_PEPPER, which the deploy creates once and never replaces.
+    "SITE_URL": "https://matan0810.github.io/douze/",
   },
 }

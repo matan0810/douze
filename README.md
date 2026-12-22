@@ -47,24 +47,27 @@ the database the first time and applies the migrations. The site learns the Work
 address from the repository variable `API_URL` (Settings → Secrets and variables → Actions
 → Variables), read by `deploy.yml`'s build. Without it the site is built with no groups.
 
-People sign in with Google (SERVER.md, level 3). One-time setup, in the browser:
+People sign in with Google, by the owner's one method for every site (the template's
+`SERVER.md`, part 2, "Sign-in"). One-time setup, in the browser, once for all the owner's sites:
 
-1. https://console.cloud.google.com/ → a new project (name: Douze) → **APIs & Services** →
-   **OAuth consent screen**: user type _External_, app name _Douze_, your email as support and
-   developer contact, no scopes beyond the defaults (openid, email, profile), then **Publish
-   app** (the basic scopes need no review).
-2. **Credentials** → **Create credentials** → **OAuth client ID** → type _Web application_;
-   under **Authorized redirect URIs** add `https://douze-api.mey-apps.workers.dev/auth/google/callback`
-   (the Worker's address plus `/auth/google/callback`). Copy the client id and the client secret.
-3. In the repository's **Settings → Secrets and variables → Actions → Secrets**, add
-   `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and `ARCHIVE_OWNER_EMAIL`: the Google email of
-   the archive group's owner.
+1. A Google Cloud project for all of them (named for the owner's apps), whose consent screen
+   (Google Auth Platform → Branding) shows that name, with only the basic scopes (openid, email,
+   profile), published. The one home page and privacy page it asks for are the owner's
+   central ones (the template's `SERVER.md`).
+2. In it, **Clients → Create client** → _Web application_, named `Douze`, with the authorized
+   redirect `https://douze-api.mey-apps.workers.dev/auth/google/callback`. Copy the client id
+   and the client secret.
+3. In this repository's **Settings → Secrets and variables → Actions → Secrets**:
+   `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `ARCHIVE_OWNER_EMAIL` (the Google email of
+   the archive group's owner). `CLOUDFLARE_API_TOKEN` is a Cloudflare _account_ token for this
+   project alone (issue #9).
 
-The deploy sets the Google secrets on the Worker, and seeds the archive group (2024 to 2026,
-our history) into the database: a standard group whose owner's name goes to the account with
-`ARCHIVE_OWNER_EMAIL` when it first signs in. The owner opens the group, makes the invitation
-link and sends it; each of us signs in and picks our own name. After the archive changes,
-`npm run seed` rewrites `worker/seed/archive.sql` (a test fails while it is stale).
+The deploy hands the Google pair to the Worker, makes its hashing key (`ACCOUNT_PEPPER`) the
+first time and never replaces it, and seeds the archive group (2024 to 2026, our history): a
+standard group whose owner's name goes to the account with that email when it first signs in.
+The owner opens the group, makes the invitation link and sends it; each of us signs in and
+picks our own name. After the archive changes, `npm run seed` rewrites
+`worker/seed/archive.sql` (a test fails while it is stale).
 
 How work is done: `CLAUDE.md`. Rules and numbers: `DESIGN.md`. Changes: `CHANGELOG.md`.
 Security: `SECURITY.md`.
