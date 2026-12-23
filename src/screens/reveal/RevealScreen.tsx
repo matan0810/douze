@@ -1,18 +1,26 @@
-import { useEffect, useEffectEvent, useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { scenes, told } from '../../domain/ceremony';
 import { UNKNOWN } from '../../domain/marks';
 import { praises } from '../../domain/praise';
 import { gameStandings } from '../../domain/stats';
+import { useMedia } from '../../hooks/useMedia';
 import { useI18n } from '../../i18n/context';
 import { StageBall } from '../../stage/StageBall';
 import { useShown, useShownGame } from '../../state/shown';
 import { useMarks } from '../../state/useMarks';
 import { PlayerCard } from '../results/PlayerCard';
 import { Actions } from './Actions';
+import { Believers } from './Believers';
 import { CastContext, type Cast } from './cast';
+import { CountryBoard } from './CountryBoard';
+import { FullScreenButton } from './FullScreenButton';
+import { LiveTable } from './LiveTable';
 import styles from './Reveal.module.css';
 import { SceneView } from './SceneView';
 import { showOf, useSceneLight } from './sceneLight';
+import { WIDE } from './sizes';
+import { useNextKey } from './useNextKey';
+import layout from './Wide.module.css';
 
 /**
  * The reveal ceremony (DESIGN.md, section 4): the countries from the last to the first, each
@@ -55,6 +63,10 @@ export function RevealScreen({ year }: { year: number }) {
     if (over) watched();
   }, [over]);
 
+  const wide = useMedia(WIDE);
+  const stage = useRef<HTMLDivElement>(null);
+  useNextKey(stage, card !== undefined);
+
   if (!cast) return null;
   if (!scene)
     return (
@@ -65,28 +77,37 @@ export function RevealScreen({ year }: { year: number }) {
       </div>
     );
 
+  // The countries have a studio around them on a wide screen; a person has all of it.
+  const place = scene.kind === 'country' ? scene.place : scene.kind === 'winner' ? 1 : 0;
+  const studio = wide && place > 0;
+  const shape = wide ? `${studio ? layout.studio : layout.hall} ${layout[scene.kind] ?? ''}` : '';
   return (
     <CastContext value={cast}>
-      <div className={styles.screen}>
-        <div key={scene.kind} className={styles.face}>
-          <StageBall show={showOf(scene, cast)} className={styles[`${scene.kind}Ball`]} />
-          {scene.kind === 'country' && (
-            <span className={`${styles.place} num`} aria-hidden="true">
-              {scene.place}
-            </span>
-          )}
+      <div className={layout.around}>
+        <div ref={stage} className={shape}>
+          {studio && <CountryBoard place={place} />}
+          <div className={styles.screen}>
+            <div key={scene.kind} className={styles.face}>
+              <StageBall show={showOf(scene, cast)} className={styles[`${scene.kind}Ball`]} />
+              {scene.kind === 'country' && (
+                <span className={`${styles.place} num`} aria-hidden="true">
+                  {scene.place}
+                </span>
+              )}
+            </div>
+            <SceneView scene={scene} />
+            <Actions
+              scene={scene}
+              next={list[at + 1]}
+              paused={card !== undefined}
+              onNext={() => setAt(at + 1)}
+              onSkip={(to) => setAt(list.findIndex((s) => s.kind === 'country' && s.place === to))}
+              onAgain={() => setAt(0)}
+            />
+          </div>
+          {studio && (place === 1 ? <Believers /> : <LiveTable place={place} />)}
         </div>
-        <SceneView scene={scene} />
-        <Actions
-          scene={scene}
-          next={list[at + 1]}
-          paused={card !== undefined}
-          onNext={() => setAt(at + 1)}
-          onSkip={(place) =>
-            setAt(list.findIndex((s) => s.kind === 'country' && s.place === place))
-          }
-          onAgain={() => setAt(0)}
-        />
+        {wide && <FullScreenButton />}
       </div>
       <PlayerCard
         game={cast.game}

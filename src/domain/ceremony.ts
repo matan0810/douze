@@ -92,10 +92,22 @@ export function race(game: Game, place: number): Runner[] {
  */
 export function leaders(runners: readonly Runner[], me?: string): Runner[] {
   if (runners.length < RACE) return [...runners];
-  const sorted = [...runners].sort((a, b) => a.rank - b.rank);
-  const first = sorted.slice(0, RACE);
-  const mine = sorted.find((r) => r.player === me);
-  return mine && !first.includes(mine) ? [...first.slice(0, RACE - 1), mine] : first;
+  return withMe(
+    [...runners].sort((a, b) => a.rank - b.rank),
+    me,
+    RACE,
+  );
+}
+
+/** The first `max` of a list ordered best first, the person watching always among them. */
+export function withMe<T extends { player: string }>(
+  rows: readonly T[],
+  me: string | undefined,
+  max: number,
+): T[] {
+  const first = rows.slice(0, max);
+  const mine = rows.find((r) => r.player === me);
+  return mine && !first.includes(mine) ? [...first.slice(0, max - 1), mine] : first;
 }
 
 /** The country most people put first, and how many did. */

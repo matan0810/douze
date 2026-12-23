@@ -32,6 +32,9 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 - The reveal is a ceremony for the players: the countries one by one while the columns race, the
   winner, a moment for everyone, third and second place, and a button to hold until the light comes on
   over the champion. It works for three people and for forty.
+- The reveal on a computer or a television: around the stage, the countries told so far and everyone's
+  points as the table changes, then each of the first three on the whole screen with their first ten
+  in numbers. It can fill the screen, and the space bar, an arrow or a presenter's remote goes on.
 - An invitation to the reveal: once a result is in, nothing says who won until the ceremony was
   watched on this device, or skipped.
 - A card for each player: a good word about their prediction, their first ten with the hits marked,

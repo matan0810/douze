@@ -196,9 +196,26 @@ async function main() {
     await on('דילוג לעשירייה הראשונה');
     await title(/מקום 10: יוון/);
     await reveal.getByRole('button', { name: /מתן/ }).getByText('93').waitFor();
-    for (let place = 9; place >= 2; place--) await on(`מקום ${place}`);
+    // A computer has room for the whole table and for the countries still hidden.
+    const table = reveal.getByRole('region', { name: 'הטבלה עכשיו' });
+    await table.getByRole('listitem').filter({ hasText: 'מתן' }).first().getByText('93').waitFor();
+    const board = reveal.getByRole('region', { name: 'המדינות' });
+    await board.getByText('יוון').waitFor();
+    assert.equal(await board.getByText('עוד לא נחשפה').count(), 9);
+    assert.equal(await board.getByText('בולגריה').count(), 0, 'the winner stays hidden');
+    // The whole screen leaves only the stage, and the keyboard goes on from anywhere.
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await on('מסך מלא');
+    await page.getByRole('banner').waitFor({ state: 'hidden' });
+    await page.keyboard.press('ArrowLeft');
+    await title(/מקום 9:/);
+    await on('יציאה ממסך מלא');
+    await page.getByRole('banner').waitFor();
+    for (let place = 8; place >= 2; place--) await on(`מקום ${place}`);
     await on('ומי זכתה?');
     await title('בולגריה');
+    const believers = reveal.getByRole('region', { name: 'מי האמין בה' });
+    assert.match(await believers.getByRole('listitem').first().innerText(), /מתן/);
     await on('ועכשיו, השחקנים');
     await title('אורי');
     await reveal.getByText('139', { exact: true }).waitFor();
@@ -224,6 +241,7 @@ async function main() {
     await title(/שלושה שחקנים/);
     await page.goto(`${base}/2026`);
     await page.getByRole('heading', { level: 1, name: 'מתן' }).waitFor();
+    step('reveal on a computer: the live table, the hidden places, full screen and keys');
     step('reveal: country by country to the winner, then the players, up to the champion');
 
     await page.goto(`${base}/2026/semi-1`);

@@ -259,6 +259,15 @@ the whole site is their group.
   A card opened before step 4 shows only what was predicted, so nothing is given away.
   Applause is counted on the device and is not kept.
 
+  **On a wide screen** (from 1200 × 600, `WIDE` in `sizes.ts`; the owner's choice, 2026-12-23; what it
+  says is in `src/domain/studio.ts`) the countries are a studio: beside the stage, the final's order with
+  the places not told yet left empty, and the live table with each guess, what it gave, the total
+  and who moved. It holds 20 rows (12 in a window under 740 pixels high), always with me; a group of up to 8 also sees its hits so far.
+  Beside the winner stand those who believed in it, without points, which would tell the end. A person has the
+  whole stage: the ball, the name, their first ten against the result, and four numbers. _Full screen_
+  hides the bar and the footer (not offered where the browser has none, as on an iPhone); space, page down or
+  the arrow of the reading direction do what the main button does.
+
 - **The invitation** (`src/state/watched.ts`; the owner, 2026-12-23): the end of a final is not given
   away before its ceremony. Until the champion is shown on this device, or _Straight to the
   results_ is chosen, the results, the players' cards, the statistics and the season are an

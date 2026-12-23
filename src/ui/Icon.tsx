@@ -18,6 +18,8 @@ const PATHS = {
   live: 'M12 12h.01M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.5 5.5a9 9 0 0 0 0 13M18.5 5.5a9 9 0 0 1 0 13',
   crown: 'M4 18h16M4 18L3 7l5 4 4-6 4 6 5-4-1 11',
   close: 'M5 5l14 14M19 5L5 19',
+  full: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+  small: 'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',
   check: 'M4 12.5l5 5L20 6.5',
   plus: 'M12 4v16M4 12h16',
   warn: 'M12 3L2 20h20zM12 9v5M12 17v.01',

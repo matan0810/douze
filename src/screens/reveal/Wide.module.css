@@ -1,0 +1,403 @@
+/* The ceremony on a computer or a television: the same scenes, with room for the details. */
+.studio,
+.hall {
+  --tall: calc(100dvh - var(--header));
+  /* The room above and below the stage: the balls leave it free, as they do the tabs. */
+  --tabs: 38px;
+
+  display: grid;
+  justify-content: center;
+  height: var(--tall);
+  padding: 8px clamp(16px, 2vw, 32px) 30px;
+  overflow: hidden;
+}
+
+.studio {
+  --stage-width: min(42vw, 700px, 100vw - 745px);
+
+  grid-template: minmax(0, 1fr) / minmax(310px, 23vw) minmax(0, 1fr) minmax(330px, 27vw);
+  gap: clamp(12px, 1.5vw, 24px);
+}
+
+/* What is left by the name and the columns (32.5dvh between them) and by the lines around them,
+   which are lower in a low window (`SHORT` in sizes.ts). */
+.country > :nth-child(2) > :first-child > :first-child {
+  --lines: 312px;
+
+  width: clamp(62px, 67.5dvh - var(--header) - var(--lines), 27dvh);
+}
+
+@media (max-height: 740px) {
+  .country > :nth-child(2) > :first-child > :first-child {
+    --lines: 290px;
+  }
+}
+
+.hall {
+  --stage-width: min(80vw, 640px);
+}
+
+.studio > :nth-child(2),
+.hall > * {
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+}
+
+.hall.rest {
+  --stage-width: min(94vw, 1500px);
+}
+
+/* Under the bar it would be a ball behind the links. */
+.rest > * > :first-child > *,
+.all > * > :first-child > * {
+  width: clamp(44px, 100dvh - var(--header) - var(--tabs) - 514px, 19dvh);
+  margin-block-start: 4px;
+}
+
+.rest > * > :last-child {
+  max-width: 480px;
+}
+
+.rest button {
+  padding-block: 5px;
+}
+
+/* Read from the sofa, over any country's colours. */
+.studio p {
+  text-shadow: 0 1px 6px #000;
+}
+
+.rest ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  align-content: start;
+  gap: 0 32px;
+}
+
+/* A person takes the whole stage: the ball on one side, their name and all of it on the other. */
+.hall.person {
+  --stage-width: min(48vw, 860px);
+}
+
+.person > * {
+  display: grid;
+  grid-template: 1fr auto auto 1fr / auto var(--stage-width);
+  align-items: center;
+  gap: 0 4vw;
+  width: auto;
+}
+
+.person > * > :first-child {
+  grid-area: 1 / 1 / -1 / 2;
+}
+
+.person > * > :first-child > * {
+  width: min(66dvh, 36vw);
+}
+
+.person > * > :nth-child(2) {
+  grid-area: 2 / 2;
+  align-items: flex-start;
+  margin: 0;
+  font-size: clamp(0.95rem, 2.5dvh, 1.6rem);
+  text-align: start;
+}
+
+.person h1 {
+  overflow: visible;
+}
+
+.person > * > :last-child {
+  grid-area: 3 / 2;
+  max-width: 440px;
+  margin-block-start: 2dvh;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 16px clamp(10px, 1.1vw, 18px);
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+  background: rgb(7 4 15 / 58%);
+  font-size: clamp(0.85rem, 1.9dvh, 1.35rem);
+  font-weight: 600;
+}
+
+.panel h2 {
+  font-family: var(--font-stage);
+  font-size: 2.1em;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.panel ol,
+.panel ul,
+.ten,
+.numbers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.label {
+  overflow: hidden;
+  min-width: 0;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.countries {
+  display: grid;
+  flex: 1;
+  grid-template: repeat(var(--rows), minmax(0, 1fr)) / 1fr 1fr;
+  grid-auto-flow: column;
+  gap: 0 4px;
+  min-height: 0;
+  font-size: 0.95em;
+}
+
+.countries .label {
+  line-height: 1.1;
+  white-space: normal;
+}
+
+.countries li {
+  display: grid;
+  grid-template-columns: 1.4em auto minmax(0, 1fr);
+  align-items: center;
+  gap: 5px;
+  padding-inline: 4px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.countries .now {
+  background: #fff;
+  color: var(--on-piece);
+  font-weight: 800;
+}
+
+.hidden {
+  color: var(--faint);
+}
+
+.dot {
+  width: 24px;
+  height: 24px;
+  border: 1.5px dashed currentcolor;
+  border-radius: 50%;
+}
+
+.head,
+.table li {
+  display: grid;
+  grid-template-columns: 3.6em 28px minmax(0, 1fr) 3em 3em 3.2em;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 8px;
+  text-align: center;
+}
+
+.head {
+  color: var(--soft);
+  font-size: 0.8em;
+}
+
+.few .head,
+.few .table li {
+  grid-template-columns: 3.2em 40px minmax(0, 1fr) 3em 3em 3.2em;
+}
+
+.table {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.few .table {
+  flex: 0 1 calc(var(--rows) * 58px);
+}
+
+.table li {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(var(--at) * 100% / var(--rows));
+  overflow: hidden;
+  height: calc(100% / var(--rows) - 3px);
+  border-radius: 10px;
+  transition: inset-block-start 0.6s cubic-bezier(0.3, 1.1, 0.4, 1);
+}
+
+/* Their points against the leader's. */
+.table li::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: -1;
+  width: var(--share);
+  background: color-mix(in srgb, var(--pc) 42%, transparent);
+  transition: width 0.6s ease;
+}
+
+.table strong {
+  font-size: 1.2em;
+  font-weight: 900;
+}
+
+.panel .me {
+  box-shadow: inset 0 0 0 2px #fff;
+}
+
+.rank {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.up,
+.down {
+  font-size: 0.75em;
+  font-weight: 800;
+}
+
+.up {
+  color: #7ff0b0;
+}
+
+.down {
+  color: #ff9d9d;
+}
+
+.up::before {
+  content: '▲';
+}
+
+.down::before {
+  content: '▼';
+}
+
+.hit {
+  color: var(--brand-gold);
+  font-weight: 900;
+}
+
+.hits h3 {
+  margin-block: 10px 8px;
+  font-size: 1em;
+  font-weight: 800;
+}
+
+.hits li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+}
+
+.hits small {
+  color: var(--soft);
+}
+
+.believers li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: min(44px, 3.5dvh);
+  padding-inline: 10px;
+  border-radius: 10px;
+}
+
+.few .believers li {
+  min-height: 58px;
+  font-size: 1.25em;
+}
+
+.others {
+  color: var(--soft);
+  text-align: center;
+}
+
+.ten {
+  display: flex;
+  gap: 0.5em;
+  margin-block-start: 0.6em;
+}
+
+.ten li {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 50px;
+}
+
+.ten small {
+  color: var(--soft);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.numbers {
+  display: flex;
+  gap: 10px;
+  margin-block-start: 0.7em;
+}
+
+.numbers div {
+  display: flex;
+  flex-direction: column-reverse;
+  min-width: 104px;
+  padding: min(10px, 1dvh) 16px;
+  border-radius: 16px;
+  background: rgb(7 4 15 / 45%);
+}
+
+.numbers dt {
+  font-size: 0.85rem;
+}
+
+.numbers dd {
+  margin: 0;
+  font-size: min(2.1rem, 4.4dvh);
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+/* In the room under the stage, not on the window: scrolled, the footer would cover it. */
+.around {
+  position: relative;
+}
+
+.corner {
+  position: absolute;
+  inset-block-end: 8px;
+  inset-inline-end: 32px;
+  z-index: 20;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.8rem;
+}
+
+.full {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border: 0;
+  background: none;
+  font-weight: 700;
+}
+
+.keys {
+  color: var(--soft);
+}

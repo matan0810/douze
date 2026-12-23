@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { countryById } from '../../domain/archive';
+import { averageGuess } from '../../domain/studio';
 import { leaders, race, TAPPED, type Runner } from '../../domain/ceremony';
 import { useMedia } from '../../hooks/useMedia';
 import { useI18n } from '../../i18n/context';
@@ -10,7 +11,7 @@ import { PodiumColumn } from '../../ui/PodiumColumn';
 import { Token } from '../../ui/Token';
 import { useCast } from './cast';
 import styles from './Race.module.css';
-import { SHORT } from './sizes';
+import { SHORT, WIDE } from './sizes';
 
 /** So many tokens of people who hit a country exactly; the rest are a number. */
 const HITS = 7;
@@ -21,6 +22,7 @@ export function Race({ place }: { place: number }) {
   const { game, me, mark } = useCast();
   const stage = useStage();
   const short = useMedia(SHORT);
+  const wide = useMedia(WIDE);
   const list = useRef<HTMLOListElement>(null);
   const all = race(game, place);
   const shown = leaders(all, me);
@@ -44,18 +46,24 @@ export function Race({ place }: { place: number }) {
     <>
       <h1
         className={`stage-title ${styles.name}`}
-        style={{ fontSize: fit(name, short ? 66 : 92) }}
+        style={{ fontSize: wide ? `min(12.5dvh, ${fit(name, 128)})` : fit(name, short ? 66 : 92) }}
         aria-live="polite"
       >
         <span className="visually-hidden">{t.reveal.place(place)}: </span>
         {name}
       </h1>
-      {many && (
+      {(many || wide) && (
         <p className={styles.hits}>
-          {hits.length > 0 && <span className="stage-hit">{t.reveal.hit}</span>}
-          {hits.slice(0, HITS).map((r) => (
-            <Token key={r.player} mark={mark(r.player)} size="sm" />
-          ))}
+          {wide && (
+            <span>
+              {t.studio.average} <b className="num">{averageGuess(all).toFixed(1)}</b>
+            </span>
+          )}
+          {many && hits.length > 0 && <span className="stage-hit">{t.reveal.hit}</span>}
+          {many &&
+            hits
+              .slice(0, HITS)
+              .map((r) => <Token key={r.player} mark={mark(r.player)} size="sm" />)}
           {hits.length > HITS && <bdi>+{hits.length - HITS}</bdi>}
         </p>
       )}
@@ -65,7 +73,7 @@ export function Race({ place }: { place: number }) {
             key={r.player}
             runner={r}
             ranked={many}
-            size={(r.total === high ? 80 : 66) * (short ? 0.76 : 1)}
+            size={(r.total === high ? 80 : 66) * (short ? 0.76 : wide ? 1.3 : 1)}
             share={high > low ? (r.total - low) / (high - low) : 0.4}
           />
         ))}

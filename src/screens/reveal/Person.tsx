@@ -1,4 +1,5 @@
 import { countryById } from '../../domain/archive';
+import { useMedia } from '../../hooks/useMedia';
 import { useCountUp } from '../../hooks/useCountUp';
 import { useI18n } from '../../i18n/context';
 import { usePraise } from '../../i18n/usePraise';
@@ -7,6 +8,8 @@ import { PlayerBall } from '../../stage/PlayerBall';
 import { Flag } from '../../ui/Flag';
 import { useCast } from './cast';
 import styles from './Person.module.css';
+import { PersonDetails } from './PersonDetails';
+import { WIDE } from './sizes';
 
 const FLAGS = 5;
 
@@ -15,6 +18,7 @@ export function Person({ rank, players }: { rank: number; players: readonly stri
   const { t, language } = useI18n();
   const { game, table, name, mark, praise } = useCast();
   const say = usePraise();
+  const wide = useMedia(WIDE);
   const [first = ''] = players;
   const score = table.find((s) => s.player === first);
   const points = useCountUp(score?.total ?? 0, 200);
@@ -36,7 +40,11 @@ export function Person({ rank, players }: { rank: number; players: readonly stri
       )}
       <h1
         className={`stage-title ${styles.name}`}
-        style={{ fontSize: `min(17dvh, ${fit(names, rank === 1 ? 160 : 136)})` }}
+        style={{
+          fontSize: wide
+            ? `min(19dvh, ${fit(names, 300)})`
+            : `min(17dvh, ${fit(names, rank === 1 ? 160 : 136)})`,
+        }}
         aria-live="polite"
       >
         {names}
@@ -45,7 +53,8 @@ export function Person({ rank, players }: { rank: number; players: readonly stri
         {points}
       </p>
       {alone && praise(first).map((p) => <p key={p.kind}>{say(p)}</p>)}
-      {exact.length > 0 && (
+      {wide && alone && score && <PersonDetails score={score} />}
+      {!wide && exact.length > 0 && (
         <p className={styles.exact}>
           <span className={`stage-hit ${styles.hit}`}>{t.reveal.hit}</span>
           {exact.slice(0, FLAGS).map((r) => (
