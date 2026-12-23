@@ -15,6 +15,8 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-23
+
 ### Added
 
 - _Manage the site_, for the site's admin: each Eurovision is entered once (date, host, countries,
@@ -22,7 +24,7 @@ the deploy runs: the one state of `master` that reached the live site as a worki
   what will change. The same page closes the predictions on the night and takes the results, for
   every group.
 - The account's code, at the foot of the account's menu, for naming the admin.
-- A new look, in its first two parts: one large mirror ball that takes on what is on the stage and lights
+- A new look on the home page, _My prediction_, the reveal and the results: one large mirror ball that takes on what is on the stage and lights
   the whole screen in its colours. A finger turns it, and a tap makes it throw sparks.
 - The home page has the group's podium: every player a mirror ball of their own, by titles, with
   the flags of the winners they won with. In a large group, everyone after the third stands in a
