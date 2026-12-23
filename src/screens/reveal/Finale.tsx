@@ -17,6 +17,8 @@ export function Finale() {
   const say = usePraise();
   const short = useMedia(SHORT);
   const rest = table.slice(3);
+  // People level on a place stand as high as each other.
+  const shared = table[1]?.rank === 1;
   return (
     <>
       <h1 className={`stage-title ${styles.title}`}>{t.reveal.wellDone}</h1>
@@ -27,8 +29,8 @@ export function Finale() {
             <PodiumColumn
               key={s.player}
               mark={mark(s.player)}
-              ball={(i === 0 ? 120 : 88) * (short ? 0.72 : 1)}
-              height={HEIGHTS[i] ?? '0'}
+              ball={(s.rank > 1 ? 88 : shared ? 104 : 120) * (short ? 0.72 : 1)}
+              height={HEIGHTS[s.rank - 1] ?? '0'}
               className={PLACES[i]}
               onOpen={() => open(s.player)}
             >
