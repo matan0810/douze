@@ -149,7 +149,7 @@ export function memberName(member: Member, language: 'he' | 'en'): string {
 }
 
 /** What a manager sends with a year's stages: its own details, as this device has them. */
-export function infoFromGame(game: Game, date: string): YearInfo {
+export function infoFromGame(game: Game, date: string | null): YearInfo {
   return {
     hostCountry: game.hostCountry,
     date,
@@ -159,8 +159,8 @@ export function infoFromGame(game: Game, date: string): YearInfo {
 }
 
 /**
- * What a manager starts from when entering a stage's result: this phone's copy of it, when
- * the phone knows the same stage with the same countries (the archive, for a past year).
+ * What a manager starts from when entering a stage's result: what the site knows of it, when
+ * it knows the same stage with the same countries (the archive, for a past year).
  */
 export function knownResult(stage: StageView, base: Game | undefined): string[] | null {
   if (!base) return null;

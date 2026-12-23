@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addPlayer, emptyGame } from '../domain/game';
 import { game2026 } from '../domain/testGame';
-import { fromLegacy, GAME_PREFIX, loadGames, saveGame, type Store } from './games';
+import { fromLegacy, GAME_PREFIX, loadGames, type Store } from './games';
 
 function memory(initial: Record<string, string> = {}): Store & { data: Map<string, string> } {
   const data = new Map(Object.entries(initial));
@@ -22,9 +22,10 @@ describe('games on a device', () => {
   it('keep what was changed, and forget it once it matches the archive again', () => {
     const store = memory();
     const changed = addPlayer(game2026(), 'דנה');
-    saveGame(store, changed);
+    store.set(`${GAME_PREFIX}2026`, JSON.stringify(changed));
     expect(loadGames(store).get(2026)).toEqual(changed);
-    saveGame(store, game2026());
+    store.set(`${GAME_PREFIX}2026`, JSON.stringify(game2026()));
+    loadGames(store);
     expect(store.data.size).toBe(0);
   });
 
@@ -52,7 +53,10 @@ describe('games on a device', () => {
 
   it('add a final created here', () => {
     const store = memory();
-    saveGame(store, { ...emptyGame(2027), finalists: ['israel', 'italy'] });
+    store.set(
+      `${GAME_PREFIX}2027`,
+      JSON.stringify({ ...emptyGame(2027), finalists: ['israel', 'italy'] }),
+    );
     expect(loadGames(store).get(2027)?.finalists).toEqual(['israel', 'italy']);
   });
 

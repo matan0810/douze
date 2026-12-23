@@ -28,6 +28,11 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 - Predictions kept on a device are offered for a move into the group: a player moves their own, a
   manager everyone's. What the group has never changes, and the copy on the device is deleted
   only if you say so.
+- One page to manage the group: the invitation to send, the year's details and results, opening the
+  next year, and the players, with who has not signed in yet.
+- Opening a year is one form, from any phone: the date, the host, the countries, the semis, the
+  running order, jokers and the season table. It can be changed later; predictions already entered
+  stay, and a closed stage does not change.
 - A group keeps each person's colour, and each year's host, final date, running order and season
   table, so every phone shows the same.
 
@@ -36,16 +41,24 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 - Signed out, the site is one opening page with the sign-in button; the past years are for those
   in a group.
 - On phones the screens are four tabs at the foot of the screen, with their words. _All the
-  years_ moved into the year picker, and the players page is reached from the home page.
+  years_ moved into the year picker.
 - Joining is one question, _Who are you?_: tap your name, shown with the years it has predictions
   from, or say you are new. The invitation opened again leads straight to the group.
 - Results, the breakdown, the semis, the season, the reveal, the statistics, _All the years_ and
   the countdown show the group's own years, on every phone. The tables of 2024 to 2026 are the
-  same to the point. Finals edited on a device stay on it, reached from the group's page.
+  same to the point.
 - Two roles in words, manager and player; only whoever opened the group can delete it.
+
+### Removed
+
+- The game on the device: the players page, the year's settings and a new final outside a group.
+  Everything is entered in the group. What a device already holds is not deleted: it is offered
+  for a move. The old addresses open the year's results.
 
 ### Fixed
 
+- Before the first year of a new group is opened, the home page offers the coming Eurovision, not
+  one that is already over.
 - Someone who deleted their account in the archive's group would have been put back in it, with
   their predictions, by the next deploy of the server. The archive is now seeded once.
 

@@ -67,7 +67,7 @@ export async function view(
   const rows = await all(
     sql
       .prepare(
-        'SELECT id, name, role, name_en, piece FROM members WHERE group_id = ?1 ORDER BY joined_at, id',
+        'SELECT id, name, role, name_en, piece, account_id FROM members WHERE group_id = ?1 ORDER BY joined_at, id',
       )
       .bind(groupId),
   );
@@ -82,6 +82,7 @@ export async function view(
       role,
       ...(nameEn ? { nameEn } : {}),
       ...(isPiece(piece) ? { piece } : {}),
+      ...(row.account_id === null ? { waiting: true as const } : {}),
     };
   });
   const me = members.find((m) => m.id === meId);

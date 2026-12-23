@@ -124,6 +124,7 @@ a.card:hover {
 
 .chips {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 8px;
 }
@@ -153,7 +154,14 @@ a.card:hover {
 
 .years {
   display: block;
+  white-space: normal;
   color: var(--muted);
   font-size: 0.8rem;
   font-weight: 400;
+}
+
+.more {
+  min-width: var(--tap);
+  font-size: 1.3rem;
+  line-height: 1;
 }

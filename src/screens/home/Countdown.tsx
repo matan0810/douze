@@ -7,12 +7,10 @@ import styles from './Countdown.module.css';
 /** The days left to the next final whose date is known: a big number, like a scoreboard. */
 export function Countdown() {
   const { t } = useI18n();
-  const { games, source } = useShown();
+  const { games } = useShown();
   const next = nextFinal(games.values(), today());
   if (!next) return null;
-  const href = source
-    ? routeHash({ name: 'mine' })
-    : routeHash({ name: 'final', year: next.year, view: 'players' });
+  const href = routeHash({ name: 'mine' });
   return (
     <a href={href} className={`${styles.countdown} slapped`}>
       {next.days > 1 ? (

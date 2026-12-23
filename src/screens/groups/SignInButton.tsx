@@ -1,4 +1,4 @@
-import { signInUrl } from '../../net/api';
+import { apiOrigin, signInUrl } from '../../net/api';
 import { useI18n } from '../../i18n/context';
 import { isBack } from '../../../shared/accounts';
 import { GoogleMark } from '../../ui/GoogleMark';
@@ -15,6 +15,8 @@ export function SignInButton() {
     const url = signInUrl(isBack(here) ? here : '/');
     if (url) location.assign(url);
   };
+  // Only a build with no server's address: nothing behind the button would answer.
+  if (!apiOrigin()) return <p className="note note-warn">{t.signIn.unavailable}</p>;
   return (
     <button type="button" className="btn btn-google" onClick={go}>
       <GoogleMark />

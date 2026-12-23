@@ -83,12 +83,16 @@
   color: var(--velvet);
 }
 
-.reset {
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  color: var(--muted);
-  font-size: 0.85rem;
+/* Always in reach: the form is long, and nothing is saved without it. */
+.save {
+  position: sticky;
+  inset-block-end: calc(var(--tabs) + env(safe-area-inset-bottom));
+  padding-block: 12px;
+  background: linear-gradient(transparent, var(--velvet) 12px);
+}
+
+.save > button {
+  width: 100%;
 }
 
 .dialogTitle {
@@ -126,4 +130,8 @@
 .date {
   width: auto;
   color-scheme: dark;
+}
+
+.option:disabled {
+  opacity: 0.4;
 }

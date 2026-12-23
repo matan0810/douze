@@ -21,19 +21,10 @@ const { version } = await read('../../package.json');
 async function main() {
   // The site as built for the browser test: the same production build, with the local
   // server's address (.env.e2e), into its own folder.
-  // The other build has no server's address, whatever this machine's settings say.
-  await Promise.all([
-    build({ mode: 'e2e', logLevel: 'warn', build: { outDir: 'dist-e2e' } }),
-    build({ mode: 'no-server', logLevel: 'warn', build: { outDir: 'dist-local' } }),
-  ]);
+  await build({ mode: 'e2e', logLevel: 'warn', build: { outDir: 'dist-e2e' } });
   const api = await startApi();
   const server = await preview({
     build: { outDir: 'dist-e2e' },
-    preview: { port: 0 },
-    logLevel: 'silent',
-  });
-  const local = await preview({
-    build: { outDir: 'dist-local' },
     preview: { port: 0 },
     logLevel: 'silent',
   });
@@ -224,35 +215,36 @@ async function main() {
     const inTenDays = new Date(Date.now() + 10 * 86_400_000);
     const two = (n) => String(n).padStart(2, '0');
     const day = `${inTenDays.getFullYear()}-${two(inTenDays.getMonth() + 1)}-${two(inTenDays.getDate())}`;
-    await page.goto(`${base}/new`);
-    await page.getByLabel('שנה').fill('2027');
-    for (const country of ['ישראל', 'איטליה', 'צרפת'])
-      await page.getByRole('button', { name: country, exact: true }).click();
-    await page.getByRole('button', { name: /יצירת הגמר/ }).click();
-    await atHash(page, '#/2027/players');
-    for (const [name, picks] of [
-      ['נועה', ['isr', 'ital', 'fran']],
-      ['אני', ['fran']],
-    ]) {
-      await page.getByLabel('הוספת שחקן חדש').fill(name);
-      await page.getByRole('button', { name: 'הוספה', exact: true }).click();
-      const row = page.getByRole('listitem').filter({ hasText: name });
-      await row.getByRole('button', { name: /חיזוי/ }).click();
-      const editor = page.getByRole('dialog', { name: `החיזוי של ${name}` });
-      for (const typed of picks) {
-        await editor.getByRole('combobox').fill(typed);
-        await editor.getByRole('combobox').press('Enter');
-      }
-      await editor.getByRole('button', { name: /שמירת חיזוי/ }).click();
-      await row.getByText(picks.length === 3 ? 'הושלם' : '1/3').waitFor();
-    }
+    // Kept on this device by the site as it was before 1.0.0.
+    const field = ['israel', 'italy', 'france'];
+    const kept = {
+      year: 2027,
+      finalists: field,
+      players: [
+        { id: 'p1', name: { he: 'נועה', en: 'Noa' }, order: field },
+        { id: 'p2', name: { he: 'אני', en: 'Me' }, order: ['france'] },
+      ],
+      semis: [],
+      date: null,
+      hostCountry: null,
+      runningOrder: [],
+      options: { season: true, joker: false },
+    };
+    await page.evaluate(
+      (game) => localStorage.setItem('eurorank:game:2027', JSON.stringify(game)),
+      kept,
+    );
+    await page.reload();
     await bar.getByRole('link', { name: 'הבית' }).click();
     const offer = page.getByRole('region', { name: 'ניחושים של 2027 שמורים במכשיר הזה' });
     await offer.getByText(/קודם פותחים את 2027/).waitFor();
-    await offer.getByRole('link', { name: 'ניהול הקבוצה' }).click();
-    await page.getByRole('combobox', { name: /^שנה/ }).selectOption('2027');
-    await page.getByLabel('תאריך הגמר').fill(day);
-    await page.getByRole('button', { name: 'פרסום בקבוצה' }).click();
+    await offer.getByRole('link', { name: 'פתיחת 2027' }).click();
+    await page.getByRole('heading', { level: 1, name: 'פתיחת 2027' }).waitFor();
+    await page.getByRole('heading', { name: 'המדינות בגמר (3)' }).waitFor();
+    await page.getByRole('button', { name: 'פתיחת השנה לניחושים' }).click();
+    await page.getByText('בחרו את תאריך הגמר.').waitFor();
+    await page.getByLabel(/תאריך הגמר/).fill(day);
+    await page.getByRole('button', { name: 'פתיחת השנה לניחושים' }).click();
     await page.getByRole('heading', { level: 1, name: /החיזויים של 2027/ }).waitFor();
     await bar.getByRole('link', { name: 'הבית' }).click();
     await offer.getByLabel('מי מהם זה אתם?').selectOption({ label: 'אני' });
@@ -290,6 +282,28 @@ async function main() {
     await page.getByText('מוכן', { exact: true }).waitFor();
     step('planning: built in drawers and saved in the group as my prediction');
 
+    // A manager changes the open year: what was predicted stays, and there is one more to place.
+    await page.getByRole('link', { name: 'פרטי השנה' }).click();
+    await page.getByRole('heading', { level: 1, name: 'פרטי 2027' }).waitFor();
+    const keep = page.getByRole('button', { name: 'שמירת השינויים' });
+    assert.ok(await keep.isDisabled(), 'nothing to save before a change');
+    await page.getByRole('button', { name: 'עריכה' }).last().click();
+    const chooser = page.getByRole('dialog', { name: 'המדינות בגמר' });
+    await chooser.getByRole('button', { name: 'שוודיה', exact: true }).click();
+    await chooser.getByRole('button', { name: 'שמירה' }).click();
+    await keep.click();
+    await page.getByRole('heading', { level: 1, name: 'החברים' }).waitFor();
+    const people = page.getByRole('region', { name: 'בקבוצה' });
+    await people
+      .getByRole('listitem')
+      .filter({ hasText: 'אורי' })
+      .getByText(/עוד לא התחבר/)
+      .waitFor();
+    assert.equal(await people.getByRole('button', { name: /פעולות/ }).count(), 0);
+    await bar.getByRole('link', { name: 'הניחוש שלי' }).click();
+    await page.getByText('בעבודה: 3 מתוך 4').waitFor();
+    step('manage: an open year changed, predictions kept; who has still to join is marked');
+
     // The English pages call the archive's people by their English names.
     await page.goto(`${base}/2026`);
     await bar.getByRole('button', { name: /החשבון של/ }).click();
@@ -299,127 +313,6 @@ async function main() {
   };
 
   // ---------- A build without a server: this device's own finals ----------
-  const onDevice = async (page, base) => {
-    await page.goto(`${base}/2026/players`);
-    await page.getByLabel('הוספת שחקן חדש').fill('טל');
-    await page.getByRole('button', { name: 'הוספה', exact: true }).click();
-    await page
-      .getByRole('listitem')
-      .filter({ hasText: 'טל' })
-      .getByRole('button', { name: /חיזוי/ })
-      .click();
-    const editor = page.getByRole('dialog', { name: /החיזוי של טל/ });
-    const search = editor.getByRole('combobox');
-    for (const typed of ['בולג', 'isr']) {
-      await search.fill(typed);
-      await search.press('Enter');
-    }
-    await editor.getByText('2 / 25 מדינות').waitFor();
-    await editor.getByRole('button', { name: /שמירת חיזוי/ }).click();
-    await page.getByRole('listitem').filter({ hasText: 'טל' }).getByText('2/25').waitFor();
-    await page.reload();
-    await page.getByRole('listitem').filter({ hasText: 'טל' }).getByText('2/25').waitFor();
-    step('players: typing countries builds a prediction, kept after a reload');
-
-    await page.goto(`${base}/2026/semi-1`);
-    await page.getByRole('link', { name: 'חצי גמר 1', exact: true }).waitFor();
-    await page.getByRole('listitem').filter({ hasText: 'אורי' }).getByText('18').waitFor();
-    await page.getByRole('button', { name: 'הבחירה: מתן' }).click();
-    const pick = page.getByRole('dialog', { name: /הבחירה של מתן/ });
-    const perfect = ['פינלנד', 'ישראל', 'שוודיה', 'יוון', 'סרביה', 'ליטא', 'מולדובה', 'פולין'];
-    for (const country of [...perfect, 'קרואטיה', 'בלגיה', 'אסטוניה'])
-      await pick.getByRole('button', { name: country, exact: false }).first().click();
-    await pick.getByText('10/10 עולות').waitFor();
-    await pick.getByText('אסטוניה', { exact: true }).last().waitFor();
-    await pick.getByRole('button', { name: /שמירת הבחירה/ }).click();
-    await page.getByRole('listitem').filter({ hasText: 'מתן' }).getByText('20').first().waitFor();
-    step('semis: a pick by tapping scores the semi');
-
-    // 2026 has no season table: not everyone predicted every stage.
-    assert.equal(await page.getByRole('link', { name: 'העונה', exact: true }).count(), 0);
-    await page.goto(`${base}/2026/settings`);
-    const seasonSwitch = page.getByRole('switch', { name: /טבלת עונה/ });
-    assert.equal(await seasonSwitch.getAttribute('aria-checked'), 'false');
-    await seasonSwitch.click();
-    await page.getByRole('link', { name: 'העונה', exact: true }).click();
-    await atHash(page, '#/2026/season');
-    const matan = page.getByRole('table').getByRole('row', { name: /מתן/ });
-    await matan.getByText('+5').waitFor();
-    await matan.getByText('200', { exact: true }).waitFor();
-    step('season: switched on in the settings, with the bonus of a perfect semi');
-
-    await page.goto(`${base}/2026/settings`);
-    await page.getByRole('switch', { name: /ג'וקר/ }).click();
-    await page.goto(`${base}/2026/players`);
-    await page
-      .getByRole('listitem')
-      .filter({ hasText: 'מתן' })
-      .getByRole('button', { name: /עריכה/ })
-      .click();
-    const editing = page.getByRole('dialog', { name: /החיזוי של מתן/ });
-    await editing.getByRole('button', { name: "ג'וקר: פינלנד" }).click();
-    await editing.getByRole('button', { name: /שמירת חיזוי/ }).click();
-    await page.goto(`${base}/2026/player/matan`);
-    await page.getByRole('dialog', { name: 'מתן' }).getByText('×2').waitFor();
-    step('joker: switched on in the settings, starred in the editor, counted twice');
-
-    await page.goto(`${base}/2024/players`);
-    await atHash(page, '#/2024/players');
-    await page.getByRole('listitem').filter({ hasText: 'עדי' }).getByText('הושלם').waitFor();
-    step('earlier years: on the device too, each at its own address');
-
-    await page.goto(`${base}/2026/settings`);
-    await page.getByRole('heading', { name: /המדינות בחצי גמר 2/ }).waitFor();
-    await page.getByRole('button', { name: 'עריכה' }).nth(1).click();
-    const chooser = page.getByRole('dialog', { name: 'המדינות בחצי גמר 1' });
-    assert.ok(await chooser.getByRole('button', { name: /בולגריה/ }).isDisabled());
-    await chooser.getByRole('button', { name: 'ביטול' }).click();
-    step('settings: the final and each semi set apart; a country is in one semi only');
-
-    await page.goto(`${base}/new`);
-    await page.getByLabel('שנה').fill('2027');
-    for (const country of ['ישראל', 'איטליה', 'צרפת'])
-      await page.getByRole('button', { name: country, exact: true }).click();
-    await page.getByRole('button', { name: /יצירת הגמר/ }).click();
-    await atHash(page, '#/2027/players');
-    await page.getByText('מדינות בגמר (3)').waitFor();
-    step('new final: 2027 with three countries');
-
-    const inTen = new Date(Date.now() + 10 * 86_400_000);
-    const pad = (n) => String(n).padStart(2, '0');
-    await page.goto(`${base}/2027/settings`);
-    await page
-      .getByLabel(/תאריך הגמר/)
-      .fill(`${inTen.getFullYear()}-${pad(inTen.getMonth() + 1)}-${pad(inTen.getDate())}`);
-    await page.goto(`${base}/`);
-    const countdown = page.getByRole('link', { name: /ימים לגמר 2027/ });
-    await countdown.getByText('10', { exact: true }).waitFor();
-    step('countdown: the date of the final, set in the settings, counted down on the home page');
-
-    await page.goto(`${base}/2027/players`);
-    await page.getByLabel('הוספת שחקן חדש').fill('נועה');
-    await page.getByRole('button', { name: 'הוספה', exact: true }).click();
-    await page.getByRole('link', { name: /מצב תכנון/ }).click();
-    await atHash(page, '#/2027/plan');
-    await page.getByRole('button', { name: /נועה/ }).click();
-    await page.getByText('שיר 1 מתוך 3').waitFor();
-    await page.getByRole('button', { name: /פספסתי/ }).click();
-    await page.getByRole('button', { name: 'העשירייה', exact: true }).click();
-    await page.getByRole('button', { name: 'העשירייה', exact: true }).click();
-    await page.getByRole('button', { name: 'למקום 1 במגירה' }).click();
-    await page.reload();
-    await page.getByRole('button', { name: /נועה/ }).click();
-    await page.getByText('שיר 3 מתוך 3').waitFor();
-    await page.getByText('חוזרים לשיר שפספסת').waitFor();
-    await page.getByRole('button', { name: 'התחתית', exact: true }).click();
-    await page.getByRole('button', { name: /שמירה כחיזוי של נועה/ }).click();
-    await atHash(page, '#/2027/players');
-    await page.getByRole('listitem').filter({ hasText: 'נועה' }).getByText('הושלם').waitFor();
-    step(
-      'planning mode: drawers, a place inside one, a missed song back at the end, kept after a reload, saved',
-    );
-  };
-
   // ---------- Desktop, Hebrew ----------
   const { context: desk, page } = await open(
     { viewport: { width: 1280, height: 800 }, locale: 'he-IL', acceptDownloads: true },
@@ -476,16 +369,13 @@ async function main() {
   await signIn(archivePage, ARCHIVE_OWNER, 'מתן');
   await archivePage.getByRole('banner').getByRole('link', { name: 'החברים' }).waitFor();
   const archiveState = await past.storageState();
-  const { context: plain, page: localPage } = await open(
-    { viewport: { width: 1280, height: 800 }, locale: 'he-IL' },
-    'device',
-  );
-  await localPage.goto(local.resolvedUrls.local[0]);
-  // Three people on three pages: they never meet, so they run side by side.
-  const beside = Promise.all([
-    viewing(archivePage).then(() => past.close()),
-    onDevice(localPage, `${local.resolvedUrls.local[0]}#`).then(() => plain.close()),
-  ]);
+  const archiveHref = await archivePage
+    .getByRole('banner')
+    .getByRole('link', { name: 'החברים' })
+    .getAttribute('href');
+  const archiveGroup = archiveHref?.split('/').at(-1);
+  // Two people on two pages: they never meet, so they run side by side.
+  const beside = viewing(archivePage).then(() => past.close());
   // Its failure is reported where it is awaited, below.
   beside.catch(() => undefined);
 
@@ -588,11 +478,18 @@ async function main() {
   assert.equal(await dana.getByRole('button', { name: /עדי|מתן/ }).count(), 0);
   step('groups: the same person on a second phone; names already held are never offered');
 
-  // A year in the group: published from this device's 2026, a date far ahead so it is open.
+  // A year in the group: 2026 as the archive has it, a date far ahead so it is open.
   await page.reload();
-  await page.getByRole('combobox', { name: /^שנה/ }).selectOption('2026');
-  await page.getByLabel('תאריך הגמר').fill('2099-05-16');
-  await page.getByRole('button', { name: 'פרסום בקבוצה' }).click();
+  await page.getByRole('link', { name: '2026', exact: true }).click();
+  await page.getByRole('heading', { level: 1, name: 'פתיחת 2026' }).waitFor();
+  await page.getByLabel(/תאריך הגמר/).fill('2099-05-16');
+  await page.getByRole('switch', { name: /ג'וקר/ }).click();
+  await page.getByRole('switch', { name: /טבלת עונה/ }).click();
+  await page.getByRole('button', { name: 'עריכה' }).nth(2).click();
+  const semiField = page.getByRole('dialog', { name: 'המדינות בחצי גמר 1' });
+  assert.ok(await semiField.getByRole('button', { name: /בולגריה/ }).isDisabled());
+  await semiField.getByRole('button', { name: 'ביטול' }).click();
+  await page.getByRole('button', { name: 'פתיחת השנה לניחושים' }).click();
   await page.getByRole('heading', { level: 1, name: /החיזויים של 2026/ }).waitFor();
   await page.getByRole('link', { name: 'חצי גמר 1', exact: true }).waitFor();
   await page.getByText(/פתוח לשינויים, גם במהלך השידור/).waitFor();
@@ -635,9 +532,10 @@ async function main() {
     await mine.getByRole('combobox').press('Enter');
   }
   await mine.getByText('25 / 25 מדינות').waitFor();
+  await mine.getByRole('button', { name: "ג'וקר: פינלנד" }).click();
   await mine.getByRole('button', { name: /שמירת חיזוי/ }).click();
   await page.getByText('מוכן', { exact: true }).waitFor();
-  step("group year: published from this device's year, open, and a prediction saved");
+  step('group year: opened on one page, with jokers and a season, and a prediction saved');
 
   await adi.getByRole('link', { name: 'הניחוש שלי' }).click();
   await adi.getByRole('heading', { level: 1, name: /החיזויים של 2026/ }).waitFor();
@@ -677,6 +575,34 @@ async function main() {
   await adi.getByText('25 בול').waitFor();
   assert.equal(await adi.getByRole('button', { name: 'הזנת חיזוי' }).count(), 0);
   assert.equal(await adi.getByRole('button', { name: 'הזנת התוצאה הרשמית' }).count(), 0);
+  // A semi: a pick by tapping, closed, its qualifiers entered, and the season adds it up.
+  await page.getByRole('link', { name: 'חצי גמר 1', exact: true }).click();
+  await page.getByRole('button', { name: 'הזנת חיזוי' }).click();
+  const pick = page.getByRole('dialog', { name: 'החיזוי שלי' });
+  const perfect = ['פינלנד', 'ישראל', 'שוודיה', 'יוון', 'סרביה', 'ליטא', 'מולדובה', 'פולין'];
+  for (const country of [...perfect, 'קרואטיה', 'בלגיה', 'אסטוניה'])
+    await pick.getByRole('button', { name: country, exact: false }).first().click();
+  await pick.getByText('10/10 עולות').waitFor();
+  await pick.getByRole('button', { name: /שמירת/ }).click();
+  await page.getByText('מוכן', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'סגירת הניחושים עכשיו' }).click();
+  await page.getByText(/הניחושים נסגרו ביום/).waitFor();
+  for (const country of [...perfect, 'קרואטיה', 'בלגיה'])
+    await page.getByRole('button', { name: country, exact: true }).click();
+  await page.getByText('10/10', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'שמירה', exact: true }).click();
+  await page.getByText('התוצאה נשמרה').waitFor();
+  await page.goto(`${base}/2026/season`);
+  await page.getByRole('table').getByRole('row', { name: /מתן/ }).getByText('+5').waitFor();
+  await page.goto(`${base}/2026`);
+  await page
+    .getByRole('region', { name: /טבלת מובילים/ })
+    .getByRole('link', { name: /מתן/ })
+    .click();
+  await page.getByRole('dialog', { name: 'מתן' }).getByText('×2').waitFor();
+  step('group year: a perfect semi, the season that adds it up, and a joker counted twice');
+  await page.goto(`${base}/mine`);
+  await page.getByRole('heading', { level: 1, name: /החיזויים של 2026/ }).waitFor();
   // And the screens everyone looks at show it, for each of them.
   for (const p of [page, adi]) {
     await p.goto(`${base}/`);
@@ -696,7 +622,11 @@ async function main() {
 
   await page.reload();
   const adiRow = page.getByRole('listitem').filter({ hasText: 'עדי' });
-  await adiRow.getByRole('button', { name: 'מינוי למנהל' }).click();
+  await adiRow.getByRole('button', { name: 'פעולות: עדי' }).click();
+  await page
+    .getByRole('dialog', { name: 'עדי' })
+    .getByRole('button', { name: 'מינוי למנהל' })
+    .click();
   await adiRow.getByText('מנהל', { exact: true }).waitFor();
   await page.getByRole('button', { name: 'הצגת היומן' }).click();
   await page
@@ -768,11 +698,9 @@ async function main() {
   const screens = [
     '/',
     '/2026',
-    '/2026/players',
     '/2026/stats',
     '/2026/semi-1',
     '/2026/season',
-    '/2026/settings',
     '/2026/reveal',
     '/2026/plan',
     '/2025/semi-2',
@@ -780,7 +708,10 @@ async function main() {
     '/groups',
     '/privacy',
     '/history',
-    '/new',
+    `/group/${archiveGroup}`,
+    `/group/${archiveGroup}/2026`,
+    `/group/${archiveGroup}/2026/setup`,
+    `/group/${archiveGroup}/2028/setup`,
     `/2026/player/${matanId}`,
   ];
   // One sign-in for every phone below: each opens with the state it left on the device.
@@ -795,6 +726,25 @@ async function main() {
   await noa.getByLabel('השם שלך בקבוצה').fill('נועה');
   await noa.getByRole('button', { name: 'פתיחה' }).click();
   await noa.getByRole('link', { name: 'הניחוש שלי' }).waitFor();
+  // The semis are known months before the final: a year opens with one alone, and it leads.
+  await noa.goto(`${base}/`);
+  await noa.getByRole('link', { name: /^פתיחת \d{4}$/ }).click();
+  await noa.getByLabel(/תאריך הגמר/).fill('2099-05-16');
+  await noa.getByRole('button', { name: '1', exact: true }).click();
+  await noa.getByRole('button', { name: 'בחירה' }).last().click();
+  const semiOne = noa.getByRole('dialog', { name: 'המדינות בחצי גמר 1' });
+  for (const country of ['ישראל', 'איטליה', 'צרפת'])
+    await semiOne.getByRole('button', { name: country, exact: true }).click();
+  await semiOne.getByRole('button', { name: 'שמירה' }).click();
+  await noOverflow(noa, 'opening a year on a phone');
+  await noa.getByRole('button', { name: 'פתיחת השנה לניחושים' }).click();
+  await noa.getByRole('heading', { level: 1, name: /החיזויים של/ }).waitFor();
+  await noa.goto(`${base}/`);
+  await noa.getByRole('heading', { level: 1, name: 'הניחוש שלך עוד לא הוזן' }).waitFor();
+  await noa.getByText(/אירוויזיון \d{4} · חצי גמר 1/).waitFor();
+  await noa.getByRole('link', { name: 'לניחוש שלי' }).click();
+  await noa.getByRole('button', { name: 'הזנת חיזוי' }).waitFor();
+  step('manage: a year opened with a semi alone, before the final is known');
   const storageState = await first.storageState();
   await first.close();
   // They only look, so they run side by side.
@@ -871,9 +821,7 @@ async function main() {
   step('small phones (320 and 360 px): the bar and the tabs fit, the menu can be reached');
 
   await browser.close();
-  await Promise.all(
-    [server, local].map((s) => new Promise((resolve) => s.httpServer.close(resolve))),
-  );
+  await new Promise((resolve) => server.httpServer.close(resolve));
   await api.close();
   if (problems.length) {
     console.error(problems.join('\n'));

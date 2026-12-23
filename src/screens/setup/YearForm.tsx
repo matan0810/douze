@@ -1,31 +1,42 @@
 import { useState } from 'react';
-import { setFinalists, setSemiCount, setSemiCountries } from '../../domain/game';
+import type { Stage, YearView } from '../../../shared/years';
+import { setFinalists, setSemiCount, setSemiCountries, type Game } from '../../domain/game';
 import { MAX_SEMIS } from '../../domain/semis';
+import { changesOf, draftOf, fewestSemis } from '../../domain/yearSetup';
 import { useI18n } from '../../i18n/context';
-import { useGame, useGames } from '../../state/context';
 import { Dialog } from '../../ui/Dialog';
 import { FinalistsChooser } from '../../ui/FinalistsChooser';
-import { PageTitle } from '../../ui/PageTitle';
-import { StageTabs } from '../../ui/StageTabs';
-import { YearSelect } from '../../ui/YearSelect';
+import { DetailsSection } from './DetailsSection';
 import { FieldSection } from './FieldSection';
-import { GameSection } from './GameSection';
-import styles from './SettingsScreen.module.css';
+import { useYearSave } from './useYearSave';
+import styles from './YearSetup.module.css';
 
 /** What is being chosen in the dialog: the final's field, or a semi's. */
 type Choosing = { stage: 'final' } | { stage: 'semi'; index: number };
 
+interface Props {
+  group: string;
+  view: YearView;
+  /** What this device knows of the year, for one the group does not play yet. */
+  known: Game | undefined;
+  onView: (view: YearView) => void;
+}
+
 /**
- * A year's settings: the countries of the final and of each semi, set separately, since
- * the host and the big five reach the final without a semi; and the way back to the archive.
+ * The year as a manager edits it, all on one page: its details, and the countries of the final
+ * and of each semi, set apart since the host and the big five reach the final without a semi.
+ * Nothing changes in the group until it is saved.
  */
-export function SettingsScreen({ year }: { year: number }) {
+export function YearForm({ group, view, known, onView }: Props) {
   const { t } = useI18n();
-  const { update, edited, reset } = useGames();
-  const game = useGame(year);
+  const [game, setGame] = useState(() => draftOf(view, known));
   const [choosing, setChoosing] = useState<Choosing | null>(null);
   const [chosen, setChosen] = useState<string[]>([]);
-  if (!game) return null;
+  const { busy, save } = useYearSave(group, view, onView);
+  const closed = (stage: Stage) => view.stages.some((s) => s.stage === stage && s.locked);
+  const opening = !view.stages.length;
+  const { set, remove, info } = changesOf(view, game);
+  const changed = opening || set.length > 0 || remove.length > 0 || !!info;
 
   const open = (what: Choosing, current: string[]) => {
     setChosen([...current]);
@@ -42,26 +53,14 @@ export function SettingsScreen({ year }: { year: number }) {
     choosing?.stage === 'semi' ? t.settings.semiCountries(choosing.index + 1) : t.settings.final;
 
   return (
-    <div className={styles.page}>
-      <PageTitle
-        eyebrow={t.eyebrow.settings(year)}
-        start={t.settings.titleStart}
-        end={t.settings.titleEnd}
-        lead={t.settings.lead}
-        aside={<YearSelect year={year} view="settings" />}
-      />
-      <StageTabs
-        year={year}
-        semis={game.semis.length}
-        season={game.options.season}
-        view="settings"
-      />
-
+    <>
       <div className={styles.stack}>
+        <DetailsSection game={game} closed={closed('final')} onChange={setGame} />
+
         <FieldSection
           title={t.settings.final}
           countries={game.finalists}
-          onEdit={() => open({ stage: 'final' }, game.finalists)}
+          onEdit={closed('final') ? undefined : () => open({ stage: 'final' }, game.finalists)}
         />
 
         <section className={styles.section}>
@@ -76,11 +75,8 @@ export function SettingsScreen({ year }: { year: number }) {
                   n === game.semis.length ? `${styles.option} ${styles.on}` : styles.option
                 }
                 aria-pressed={n === game.semis.length}
-                onClick={() => {
-                  const dropping = game.semis.slice(n).some((s) => s.countries.length);
-                  if (dropping && !window.confirm(t.settings.confirmFewer)) return;
-                  update(year, (g) => setSemiCount(g, n));
-                }}
+                disabled={n < fewestSemis(view)}
+                onClick={() => setGame((g) => setSemiCount(g, n))}
               >
                 {n === 0 ? t.settings.none : n}
               </button>
@@ -93,27 +89,24 @@ export function SettingsScreen({ year }: { year: number }) {
             key={i}
             title={t.settings.semiCountries(i + 1)}
             countries={semi.countries}
-            onEdit={() => open({ stage: 'semi', index: i }, semi.countries)}
+            onEdit={
+              closed(i === 0 ? 'semi-1' : 'semi-2')
+                ? undefined
+                : () => open({ stage: 'semi', index: i }, semi.countries)
+            }
           />
         ))}
 
-        <GameSection game={game} />
-
-        {edited(year) && (
-          <section className={`${styles.section} ${styles.reset}`}>
-            <h2 className="section-label">{t.players.resetTitle}</h2>
-            <p>{t.players.resetText}</p>
-            <button
-              type="button"
-              className="btn btn-quiet"
-              onClick={() => {
-                if (window.confirm(t.players.confirmReset)) reset(year);
-              }}
-            >
-              {t.players.reset}
-            </button>
-          </section>
-        )}
+        <div className={styles.save}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={busy || !changed}
+            onClick={() => void save(game)}
+          >
+            {opening ? t.setup.open : t.setup.save}
+          </button>
+        </div>
       </div>
 
       {choosing && (
@@ -131,9 +124,9 @@ export function SettingsScreen({ year }: { year: number }) {
               <button
                 type="button"
                 className="btn btn-primary"
-                disabled={choosing.stage === 'final' && chosen.length < 2}
+                disabled={chosen.length < 2}
                 onClick={() => {
-                  update(year, (g) =>
+                  setGame((g) =>
                     choosing.stage === 'final'
                       ? setFinalists(g, chosen)
                       : setSemiCountries(g, choosing.index, chosen),
@@ -154,6 +147,6 @@ export function SettingsScreen({ year }: { year: number }) {
           />
         </Dialog>
       )}
-    </div>
+    </>
   );
 }

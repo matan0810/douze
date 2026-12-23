@@ -24,7 +24,7 @@ Live at https://matan0810.github.io/douze.
 | `shared/`                | What the site and the Worker both use: limits, roles, secrets, names (no DOM, no Worker APIs)                     |
 | `worker/`                | The Cloudflare Worker: `npm run worker:dev`, deployed by `deploy-worker.yml` (issue #1)                           |
 | `src/data/`              | Countries, players, and one file per year in `editions/`                                                          |
-| `src/state/`             | What this device keeps: its finals, and the groups it belongs to                                                  |
+| `src/state/`             | The account, the group on show, and what this device keeps                                                        |
 | `src/net/`               | Calls to the server, each answer parsed                                                                           |
 | `src/screens/`           | One folder per screen: home, players, results, semi, season, settings, plan, reveal, stats, groups, groupYear, …  |
 | `src/picker/`            | Building a ranking: search, keyboard, drag                                                                        |

@@ -12,11 +12,10 @@ them is made here first (CLAUDE.md, section 4).
 | Statistics of each final and of all the years         | Betting odds, outside data |
 | Hebrew (RTL) and English                              | Other languages            |
 
-The archive (`src/data/`) is what the repository says; everything else lives on the device
-that entered it. Sharing between phones comes with the server (issue #1, the template's
-`SERVER.md`), in phases: groups first (section 4, _Groups_), then predictions, results and
-the live night from every phone. Links without a server were tried in 0.2.0 and removed. A
-build without the server's address (`VITE_API_URL`) has no groups at all: no link, no screen.
+The archive (`src/data/`) is what the repository says; everything else lives in
+the group, on the server (issue #1, the template's `SERVER.md`). Links without a server were
+tried in 0.2.0 and removed. A build without the server's address (`VITE_API_URL`) shows the
+opening page only, and says that signing in is not set up.
 
 ## 2. Look
 
@@ -135,7 +134,7 @@ order is published.
 
 ## 4. Screens
 
-**One world** (the owner, 2026-12-23; issue #6 has the steps still ahead): a person signs in, and
+**One world** (the owner, 2026-12-23): a person signs in, and
 the whole site is their group.
 
 - **Signed out** there is one opening page at every address, with the sign-in button; nothing of
@@ -155,8 +154,9 @@ the whole site is their group.
   prediction_, and on coming back to the site. A failed refresh keeps what is on the screen.
   The results open on the newest year with a result, not on one still being predicted.
 - **Home, in a group**: first a card with what waits for the person (`myTurn.ts`): their
-  prediction to start, finish or change; predictions closed and the result awaited; or the next
-  year, which a manager opens. Then the countdown, the group's last table, and how scoring works.
+  prediction to start, finish or change; predictions closed and the result awaited; the final's
+  countries, to be set once the semis are over; or the next year, which a manager opens. The final
+  leads once its countries are known, and until then the semis, one after the other. Then the countdown, the group's last table, and how scoring works.
 - **Planning in the group** (`#/<year>/plan`, from _My prediction_): one's own, until the final
   closes. While the group has no prediction of theirs, or just what the plan made (`followsPlan`),
   each step is saved there; one made another way changes only when the plan is saved in its
@@ -167,29 +167,29 @@ the whole site is their group.
   closed ones too, and a name the group does not know waits for its person. The group's own
   predictions always win. Then the person chooses to keep the copy or delete it, told first
   whose predictions are only there.
-- **Still on the device**, until the last step of issue #6: the players page, the settings and a
-  new final, reached by a manager from the group's page.
+- **Managing** (`#/group/<id>`; the owner, 2026-12-23): the group's one page. A manager sees the
+  invitation to send, what there is to do in the newest year (its details, its results), opening
+  the next once that one is over, the players, with who has still to sign in, and the log. What
+  may be done to a player is behind their _⋯_. A player sees the years and who is in.
+- **Opening a year, and changing it** (`#/group/<id>/<year>/setup`, `yearSetup.ts`), on one page:
+  the date of the final, the host, the running order, whether there are a season table (section 3) and jokers, the final's countries, and none, one or two semis with theirs; a country is in one semi
+  only. It starts empty, or from the archive or a final this device kept. Nothing changes in the
+  group until it is saved, and only what changed is sent. The final may wait: with the semis' countries alone the
+  year can open. A closed stage stays as it is; an open one keeps its closing time unless the
+  date moves, and a date that would close it at once asks first, as does removing a semi. The
+  year after next May's is offered from June (`comingYear`).
 - **Two roles** in words: whoever opened the group and whoever they named are both _managers_,
   the rest _players_. Only the opener names managers, renews the link and deletes the group;
   below they are the _owner_ and the _admins_, as the server calls them.
-- A build with no server has no accounts: it is the games on the device, as before.
 
-- **Home, with no server**: the name, the last final's winner, a countdown to the next final whose date
-  is set (_N days to the final_, then _tomorrow_ and _tonight_; by the device's own
-  calendar), the way to the players and the results, and how scoring works.
-- **Players** (per final): add a player, enter or edit their prediction (type a name in
-  Hebrew or English and press Enter; drag, or use the handle with the arrow keys, to
-  reorder), delete it. Each player shows a chip per semi, lit once their pick is complete.
 - **Results** (per final): the official order and the table, both read only. A result is a
   fact, not something a device edits (the owner, 2026-11-28): it comes from the archive
   (`src/data/`), or, in a group, from a manager (section 4, _Groups_); a result saved on a
-  device by an older release is ignored, and one carries over from the archive only for the
-  same countries (`withArchiveResults`). There is no live mode, and no result without a
+  device by an older release is ignored (`withArchiveResults`). There is no live mode, and no result without a
   group. Arrows of rank change on the night wait for a live data source (issue #3). Each
   player opens their breakdown, country by country. The table can be shared as a picture (_Share the table_; 1080 px wide, in the page's
   language).
-- **Planning mode** (per final, from the players page): a prediction built while
-  watching. The songs come up in the running order (set on the year's settings; without
+- **Planning mode**: a prediction built while watching. The songs come up in the running order (set in the year's details; without
   one, in the order of the field). Each goes into one of four drawers, _Could win_, _Top
   ten_, _Middle_, _Bottom_, then into its place among the songs already in that drawer;
   the drawers, top to bottom, are the prediction, saved as it like any other and then
@@ -202,20 +202,12 @@ the whole site is their group.
   first place the button's light beats like a drum; the champion's card lands with
   _Douze points!_ and the ball's facets. Reached from the table.
 - **Stages**: a year with semis shows chips above the table, _Final · Semi-final 1 ·
-  Semi-final 2 · Season_, and a link to the year's settings on every one of them.
+  Semi-final 2 · Season_.
 - **Semi-final** (per year and semi): who qualified, lit (read only, like the final's
-  result); each
-  player's pick, made by tapping (the first ten taps go through, the next is 11th; a tap on
+  result); how far each player's pick is, made in _My prediction_ by tapping (the first ten taps go through, the next is 11th; a tap on
   a chosen country takes it back); and the semi's table, landing like the final's, with
   each pick's flag lit if it went through and faded if not.
 - **Season**: the final, each semi, the bonus and the total, by total.
-- **Settings** (per year): the countries of the final and of each semi, the number of semis
-  (none, one or two; removing one asks first) and the way back to the archive. The players
-  page links here to change the final's countries. And the game: whether the semis and the
-  final add up to a season table (on by default; off for 2026, where not everyone
-  predicted every stage), whether players have jokers (off by default; section 3), the
-  host country (2026: Austria), the date of the final (for the countdown) and its running
-  order (for planning mode).
 - **Statistics** (per final, once there is a result and a complete prediction):
   - _The surprise_ and _the letdown_: the countries that finished furthest above and below
     our average prediction.
@@ -249,8 +241,7 @@ the whole site is their group.
   average share of the maximum, then points, and the _rivalries_: for every pair of us, in
   how many finals each finished above the other, like a fixture's score. The same person is joined across years by
   their archive id; players added on a device, by name.
-- **New final**: a year and its countries from the catalogue.
-- **Groups** (only when the build has a server): a group is the people who play together,
+- **Groups**: a group is the people who play together,
   each signed in with their own Google account, from any device (the template's `SERVER.md`,
   "Sign-in"; the site keeps no password, and the Worker keeps no name and no email, only a
   keyed hash of Google's id). The footer's _Privacy_ says what is kept; _Delete my account_ on
@@ -277,10 +268,9 @@ the whole site is their group.
   groups a day from one address, names of up to 30 characters, …) are in
   `shared/limits.ts` and `shared/config.ts`.
 
-- **A group's year** (`#/group/<id>/<year>`, `groupYear.ts`): a manager publishes a year
-  from the group's page, as their phone has it: the final's countries, each semi's, and
-  whether there are jokers, with the date of the final. Every member then enters their own
-  prediction of each stage from their own phone, the same editors as on the device: the
+- **A group's year** (`#/group/<id>/<year>`, `groupYear.ts`): a manager opens a year
+  (_Opening a year_, above). Every member then enters their own
+  prediction of each stage from their own phone, typing or tapping: the
   final's order (with a joker when the year has them) and each semi's ten and its eleventh.
   - **Open through the evening.** The point of the game is to rank while watching, so a
     prediction can change all through the show, until the results start to be read (the
@@ -292,8 +282,8 @@ the whole site is their group.
     (a finished final has every country placed; a semi, its qualifiers and a reserve).
     Once it closes, everyone sees everyone's.
   - **The official result** of a closed stage is entered by a manager: the final's whole
-    order, a semi's qualifiers. It starts from the manager's phone's copy when it has the
-    same countries (the archive, for a past year). It is a fact, entered once; correcting
+    order, a semi's qualifiers. It starts from the archive when it has the year with
+    the same countries. It is a fact, entered once; correcting
     it is there for a mistake, and only managers can (the owner, 2026-11-28). With it,
     everyone's table appears, scored by the rules of section 3. A phone's own copy of the
     year never stands in for the group's result.
@@ -306,24 +296,23 @@ the whole site is their group.
     database only as a hash) the first time it signs in; the owner then sends the invitation like any group's, and each of the others
     signs in and picks their own name. The group then plays 2027 and beyond, with its history
     in place.
-  - A year also keeps its host country, the date of its final, its running order and whether it
-    has a season table; publishing sends them from the manager's device.
-  - Publishing again updates the stages. A stage's countries can change until it closes;
+  - A stage's countries can change until it closes;
     each prediction keeps what still fits. After that they stay. A group keeps up to 30
     years.
 
 ## 5. Addresses
 
 `#/` home, `#/<year>` results (`#/<year>/results`, once an edit address, opens the same),
-`#/<year>/players`, `#/<year>/stats`, `#/<year>/semi-1`, `#/<year>/semi-2`,
-`#/<year>/season`, `#/<year>/settings`, `#/<year>/reveal`, `#/<year>/plan`, `#/<year>/player/<id>` a breakdown over the table,
-`#/history`, `#/new`, `#/groups`, `#/mine` one's own prediction, `#/group/<id>`, `#/group/<id>/<year>` and `#/group/<id>/<year>/semi-1` a group's year, `#/join/<id>/<secret>` an invitation (the
+`#/<year>/stats`, `#/<year>/semi-1`, `#/<year>/semi-2`,
+`#/<year>/season`, `#/<year>/reveal`, `#/<year>/plan`, `#/<year>/player/<id>` a breakdown over the table,
+`#/history`, `#/groups`, `#/mine` one's own prediction, `#/group/<id>`, `#/group/<id>/<year>` and `#/group/<id>/<year>/semi-1` a group's year, `#/group/<id>/<year>/setup` where a manager opens or changes it, `#/join/<id>/<secret>` an invitation (the
 address is replaced by the group's page once joined, so the secret leaves the history). Unknown
 addresses show home and are rewritten, and so does an unknown path under the site: Pages'
 404 page is a copy of the site.
 
 ## 6. On the device
 
-Each final changed on this device is saved under its own key, and forgotten as soon as it
-matches the archive again, so later corrections to the archive reach it. What the first
-site saved is read once, moved to the new keys and removed. Details in `SECURITY.md`.
+Nothing is entered on a device any more. A final kept on one before 1.0.0 is still read, so it can
+be offered for a move (section 4), and stays until its person deletes it; one that matches the
+archive is forgotten. What the first site saved is read once, moved to the new keys and removed.
+Details in `SECURITY.md`.

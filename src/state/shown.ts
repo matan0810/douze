@@ -5,8 +5,7 @@ import type { Failure } from '../net/api';
 
 /**
  * The finals on show: the group's, read from the server, on every viewing screen (home,
- * results, semis, season, reveal, statistics, all the years). On a build without a server
- * they are the ones on this device (`context.ts`).
+ * results, semis, season, reveal, statistics, all the years).
  */
 export interface Shown {
   state: 'loading' | 'failed' | 'ready';
@@ -14,7 +13,7 @@ export interface Shown {
   games: ReadonlyMap<number, Game>;
   /** Their years, newest first. */
   years: number[];
-  /** The group they are of, as the server sent it; none on a build without a server. */
+  /** The group they are of, as the server sent it. */
   source?: GroupGames;
   reload: () => void;
 }

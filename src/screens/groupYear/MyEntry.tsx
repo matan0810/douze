@@ -8,7 +8,7 @@ import {
 } from '../../../shared/years';
 import { useI18n } from '../../i18n/context';
 import { Icon } from '../../ui/Icon';
-import { PredictionEditor } from '../players/PredictionEditor';
+import { PredictionEditor } from '../../picker/PredictionEditor';
 import { SemiPickEditor } from '../semi/SemiPickEditor';
 import styles from './GroupYear.module.css';
 

@@ -47,8 +47,7 @@ function stateOf(
   token: string | undefined,
   known: { token: string; answer: Result<Me> } | null,
 ): AccountState {
-  if (!apiOrigin()) return { kind: 'local' };
-  if (!token) return { kind: 'out' };
+  if (!token || !apiOrigin()) return { kind: 'out' };
   if (known?.token !== token) return { kind: 'loading' };
   const { answer } = known;
   return answer.ok

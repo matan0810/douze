@@ -1,6 +1,6 @@
 import { maxScore } from '../../domain/scoring';
 import { useI18n } from '../../i18n/context';
-import styles from './HomeScreen.module.css';
+import styles from './ScoringRules.module.css';
 
 /** How a prediction is scored, at a glance, for a final of `size` countries. */
 export function ScoringRules({ size }: { size: number }) {

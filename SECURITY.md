@@ -5,15 +5,15 @@ Update it whenever any of these change (CLAUDE.md, section 4).
 
 ## What the site stores on a device
 
-| Key                             | What                                                       |
-| ------------------------------- | ---------------------------------------------------------- |
-| `eurorank:language`             | The language chosen in the header                          |
-| `eurorank:game:<year>`          | A final changed or created on this device, not its results |
-| `eurorank:plan:<year>:<player>` | A plan in progress in planning mode, until it is saved     |
-| `eurorank:session`              | The signed-in session: a token and the first name          |
-| `eurorank:kept`                 | Years whose predictions the person chose to keep here      |
-| `eurorank:group`                | The group on show, by its id                               |
-| `eurorank:invites`              | The invitation links this device made, per group           |
+| Key                             | What                                                      |
+| ------------------------------- | --------------------------------------------------------- |
+| `eurorank:language`             | The language chosen in the header                         |
+| `eurorank:game:<year>`          | A final kept here before 1.0.0, until its person moves it |
+| `eurorank:plan:<year>:<player>` | A plan in progress in planning mode, until it is saved    |
+| `eurorank:session`              | The signed-in session: a token and the first name         |
+| `eurorank:kept`                 | Years whose predictions the person chose to keep here     |
+| `eurorank:group`                | The group on show, by its id                              |
+| `eurorank:invites`              | The invitation links this device made, per group          |
 
 Every value read back is parsed and checked (`src/hooks/storage.ts`,
 `src/domain/game.ts`, `parseStoredGame`; `src/domain/plan.ts`, `parsePlan`;
@@ -128,8 +128,7 @@ set out below. No name from Google, no email and no internet address.
 
 ## Known limits, accepted
 
-- Devices do not sync: a final edited on one phone, and a plan in progress, stay there until
-  moved or saved into the group.
+- Devices do not sync: a plan in progress stays on its phone; what it saved is in the group.
 - A player who leaves a group, or whose account is deleted for being idle, leaves their name and
   predictions in it, so the group's history stays whole; only "Delete my account" removes them.
 - A manager can add a missing prediction, for themselves or for a name nobody holds, also after a

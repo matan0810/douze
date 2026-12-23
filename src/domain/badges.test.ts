@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { badges, seasonBadges, semiBadges } from './badges';
-import { setSemiPick } from './game';
 import { seasonStandings } from './season';
 import { semiStandings } from './semis';
 import { game2026 } from './testGame';
@@ -50,7 +49,20 @@ describe('the stickers of the 2026 semis', () => {
   });
 
   it('give a perfect semi its sticker, in the semi and in the season', () => {
-    const perfect = setSemiPick(game, 0, 'matan', game.semis[0]?.qualifiers ?? [], 'estonia');
+    const perfect = {
+      ...game,
+      semis: game.semis.map((s, i) =>
+        i === 0
+          ? {
+              ...s,
+              predictions: [
+                ...s.predictions.filter((p) => p.player !== 'matan'),
+                { player: 'matan', picks: s.qualifiers ?? [], reserve: 'estonia' },
+              ],
+            }
+          : s,
+      ),
+    };
     const semi = perfect.semis[0];
     if (!semi) throw new Error('2026 has a first semi');
     const both = [{ kind: 'champion' }, { kind: 'perfect' }];

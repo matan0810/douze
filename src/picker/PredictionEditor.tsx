@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { useI18n } from '../../i18n/context';
-import { CountryPicker } from '../../picker/CountryPicker';
-import { Dialog } from '../../ui/Dialog';
+import { useI18n } from '../i18n/context';
+import { CountryPicker } from './CountryPicker';
+import { Dialog } from '../ui/Dialog';
 import styles from './PredictionEditor.module.css';
 
 interface Props {

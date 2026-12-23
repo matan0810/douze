@@ -17,6 +17,8 @@ export function InviteBox({ view, onRenewed }: { view: GroupView; onRenewed: () 
     ? `${location.origin}${import.meta.env.BASE_URL}${routeHash({ name: 'join', id: view.id, secret: invite })}`
     : null;
 
+  const canShare = 'share' in navigator;
+
   const renew = async () => {
     if (!window.confirm(t.group.renewConfirm)) return;
     const answer = await api.renewInvite(view.id);
@@ -30,29 +32,23 @@ export function InviteBox({ view, onRenewed }: { view: GroupView; onRenewed: () 
       <h2 id="invite" className="section-label">
         {t.group.invite}
       </h2>
-      <p className={styles.muted}>{link ? t.group.inviteHint : t.group.noInvite}</p>
+      <p className={styles.muted}>
+        {link
+          ? t.group.inviteHint
+          : can(view.me.role, 'invite.rotate')
+            ? t.manage.makeLinkHint
+            : t.group.noInvite}
+      </p>
       {link && (
         <>
           <p className={styles.link} dir="ltr">
             {link}
           </p>
           <div className={styles.actions}>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() =>
-                navigator.clipboard.writeText(link).then(
-                  () => toast(t.group.copied),
-                  () => undefined,
-                )
-              }
-            >
-              {t.group.copy}
-            </button>
-            {'share' in navigator && (
+            {canShare && (
               <button
                 type="button"
-                className="btn btn-line"
+                className="btn btn-primary"
                 onClick={() =>
                   navigator
                     .share({ text: t.group.shareText(view.name), url: link })
@@ -62,14 +58,30 @@ export function InviteBox({ view, onRenewed }: { view: GroupView; onRenewed: () 
                 {t.group.share}
               </button>
             )}
+            <button
+              type="button"
+              className={canShare ? 'btn btn-line' : 'btn btn-primary'}
+              onClick={() =>
+                navigator.clipboard.writeText(link).then(
+                  () => toast(t.group.copied),
+                  () => undefined,
+                )
+              }
+            >
+              {t.group.copy}
+            </button>
           </div>
         </>
       )}
       {can(view.me.role, 'invite.rotate') && (
         <div className={styles.actions}>
-          <button type="button" className="btn btn-quiet" onClick={renew}>
+          <button
+            type="button"
+            className={link ? 'btn btn-quiet' : 'btn btn-primary'}
+            onClick={renew}
+          >
             <Icon name="live" size={15} />
-            {t.group.renew}
+            {link ? t.group.renew : t.manage.makeLink}
           </button>
         </div>
       )}

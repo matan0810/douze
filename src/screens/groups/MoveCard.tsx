@@ -95,8 +95,8 @@ export function MoveCard({ offer, source, manager, left, onMoved, onKeep, onDele
                 {t.move.move}
               </button>
             ) : (
-              <a className="btn btn-primary" href={routeHash({ name: 'group', id })}>
-                {t.account.manage}
+              <a className="btn btn-primary" href={routeHash({ name: 'setup', id, year })}>
+                {t.setup.openYear(year)}
               </a>
             )}
             <button type="button" className="btn btn-quiet" onClick={onKeep}>

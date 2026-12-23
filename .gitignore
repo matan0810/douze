@@ -9,4 +9,3 @@ dist
 *.tsbuildinfo
 .wrangler
 dist-e2e
-dist-local

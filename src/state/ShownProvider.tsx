@@ -4,7 +4,6 @@ import { groupGame } from '../domain/groupYear';
 import { parseRoute } from '../domain/routes';
 import { api, GROUP_CHANGED, type Result } from '../net/api';
 import { useAccount } from './account';
-import { useGames } from './context';
 import { ShownContext, type Shown } from './shown';
 
 /** What is on the screen is asked for again when the person comes back to it after this. */
@@ -12,8 +11,7 @@ const STALE = 15_000;
 
 /** Reads the group on show, whole, and keeps it fresh as people play. */
 export function ShownProvider({ children }: { children: ReactNode }) {
-  const { state: account, group, reload: reloadAccount } = useAccount();
-  const device = useGames();
+  const { group, reload: reloadAccount } = useAccount();
   const id = group?.id;
   const [known, setKnown] = useState<{ id: string; answer: Result<GroupGames> } | null>(null);
   // Only the last request's answer counts: an older one may still be on its way.
@@ -37,7 +35,7 @@ export function ShownProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // The first load starts here and sets its state when the server answers.
     void load();
-    // A change made here is followed at once, several in a row (publishing a year) together.
+    // A change made here is followed at once, several in a row (saving a year) together.
     let soon: ReturnType<typeof setTimeout> | undefined;
     const changed = () => {
       clearTimeout(soon);
@@ -63,10 +61,8 @@ export function ShownProvider({ children }: { children: ReactNode }) {
     };
   }, [load]);
 
-  const local = account.kind === 'local';
   const value = useMemo<Shown>(() => {
     const reload = () => void load();
-    if (local) return { state: 'ready', games: device.games, years: device.years, reload };
     const none = { games: new Map(), years: [], reload };
     const answer = known && known.id === id ? known.answer : undefined;
     if (!answer) return { state: 'loading', ...none };
@@ -79,6 +75,6 @@ export function ShownProvider({ children }: { children: ReactNode }) {
       source: answer.value,
       reload,
     };
-  }, [local, device, known, id, load]);
+  }, [known, id, load]);
   return <ShownContext.Provider value={value}>{children}</ShownContext.Provider>;
 }

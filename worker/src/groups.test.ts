@@ -169,6 +169,14 @@ describe('names', () => {
       await (await call('GET', `/groups/${made.group.id}/preview`, { invite: made.invite })).json(),
     );
     expect(preview?.members).toEqual([{ name: 'מתן', role: 'owner', held: false, years: [2024] }]);
+    // Those inside see who has still to join, and nobody else is marked.
+    const inside = await joinAs(made.group.id, made.invite, 'דנה');
+    expect(parseJoined(await inside.json())?.group.members.map((m) => [m.name, m.waiting])).toEqual(
+      [
+        ['מתן', true],
+        ['דנה', undefined],
+      ],
+    );
     const claimed = await joinAs(made.group.id, made.invite, 'מתן', true);
     expect(claimed.status).toBe(201);
     expect(parseJoined(await claimed.json())?.group.me.role).toBe('owner');

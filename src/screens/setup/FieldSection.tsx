@@ -1,12 +1,13 @@
 import { countryById } from '../../domain/archive';
 import { useI18n } from '../../i18n/context';
 import { Flag } from '../../ui/Flag';
-import styles from './SettingsScreen.module.css';
+import styles from './YearSetup.module.css';
 
 interface Props {
   title: string;
   countries: readonly string[];
-  onEdit: () => void;
+  /** Opens the chooser; without it the stage has closed and its countries stay. */
+  onEdit?: (() => void) | undefined;
 }
 
 /** One stage's countries, as flags with names, and the way to change them. */
@@ -18,12 +19,16 @@ export function FieldSection({ title, countries, onEdit }: Props) {
         <h2 className="section-label">
           {title} <span className="num">({countries.length})</span>
         </h2>
-        <button type="button" className="btn btn-line" onClick={onEdit}>
-          {t.players.editFinalists}
-        </button>
+        {onEdit ? (
+          <button type="button" className="btn btn-line" onClick={onEdit}>
+            {countries.length ? t.edit : t.setup.choose}
+          </button>
+        ) : (
+          <span className={styles.none}>{t.setup.stageClosed}</span>
+        )}
       </div>
       {countries.length === 0 ? (
-        <p className={styles.none}>{t.players.noFinalists}</p>
+        <p className={styles.none}>{t.setup.noCountries}</p>
       ) : (
         <ul className={styles.flags}>
           {countries.map((id) => (

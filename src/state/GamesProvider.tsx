@@ -1,30 +1,13 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
-import { differs, type Game } from '../domain/game';
+import { differs } from '../domain/game';
 import { GamesContext, type Games } from './context';
-import { baselineGame, browserStore, GAME_PREFIX, loadGames, saveGame } from './games';
+import { baselineGame, browserStore, GAME_PREFIX, loadGames } from './games';
 
-/** Holds every final for the whole page, and keeps each on this device as it changes. */
+/** Reads the finals kept on this device once, for the whole page. */
 export function GamesProvider({ children }: { children: ReactNode }) {
   const [games, setGames] = useState(() => loadGames(browserStore));
 
-  const put = useCallback((game: Game) => {
-    saveGame(browserStore, game);
-    setGames((all) => new Map(all).set(game.year, game));
-  }, []);
-
-  const update = useCallback(
-    (year: number, change: (game: Game) => Game) =>
-      setGames((all) => {
-        const game = all.get(year);
-        if (!game) return all;
-        const next = change(game);
-        saveGame(browserStore, next);
-        return new Map(all).set(year, next);
-      }),
-    [],
-  );
-
-  const reset = useCallback((year: number) => {
+  const drop = useCallback((year: number) => {
     browserStore.remove(GAME_PREFIX + year);
     setGames((all) => {
       const next = new Map(all);
@@ -38,16 +21,13 @@ export function GamesProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Games>(
     () => ({
       games,
-      years: [...games.keys()].sort((a, b) => b - a),
-      update,
-      put,
-      reset,
       edited: (year) => {
         const game = games.get(year);
         return !!game && differs(game, baselineGame(year));
       },
+      drop,
     }),
-    [games, update, put, reset],
+    [games, drop],
   );
 
   return <GamesContext.Provider value={value}>{children}</GamesContext.Provider>;

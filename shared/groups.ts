@@ -82,6 +82,8 @@ export interface Member {
   nameEn?: string;
   /** Their colour; absent for members from before the server kept them. */
   piece?: Piece;
+  /** Nobody holds the name yet: its person has still to join. */
+  waiting?: true;
 }
 
 export interface GroupView {
@@ -92,18 +94,20 @@ export interface GroupView {
 }
 
 function parseMember(value: unknown): Member | undefined {
-  const json = record(value, ['id', 'name', 'role', 'nameEn', 'piece']);
+  const json = record(value, ['id', 'name', 'role', 'nameEn', 'piece', 'waiting']);
   const name = parseName(json?.name);
   if (!json || !isId(json.id) || !name || !isRole(json.role)) return undefined;
   const nameEn = json.nameEn === undefined ? undefined : parseName(json.nameEn);
   if (json.nameEn !== undefined && !nameEn) return undefined;
   if (json.piece !== undefined && !isPiece(json.piece)) return undefined;
+  if (json.waiting !== undefined && json.waiting !== true) return undefined;
   return {
     id: json.id,
     name,
     role: json.role,
     ...(nameEn ? { nameEn } : {}),
     ...(json.piece ? { piece: json.piece } : {}),
+    ...(json.waiting ? { waiting: true } : {}),
   };
 }
 

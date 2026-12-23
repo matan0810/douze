@@ -5,6 +5,7 @@ import { routeHash } from '../../domain/routes';
 import { useI18n } from '../../i18n/context';
 import { api } from '../../net/api';
 import { useGame } from '../../state/context';
+import { Icon } from '../../ui/Icon';
 import { PageTitle } from '../../ui/PageTitle';
 import { useToast } from '../../ui/toastContext';
 import { useGroupView } from '../groups/useGroupView';
@@ -72,7 +73,14 @@ export function GroupYearScreen({ id, year, stage: wanted }: Props) {
     return (
       <div className={styles.page}>
         {title(view.name)}
-        <p className="empty frame">{t.groupYear.noStages}</p>
+        <div className="empty frame">
+          <p>{t.groupYear.noStages}</p>
+          {can(view.me.role, 'settings.write') && (
+            <a className="btn btn-primary" href={routeHash({ name: 'setup', id, year })}>
+              {t.setup.openYear(year)}
+            </a>
+          )}
+        </div>
       </div>
     );
 
@@ -114,6 +122,15 @@ export function GroupYearScreen({ id, year, stage: wanted }: Props) {
           stage={stage}
           onClose={can(view.me.role, 'settings.write') ? () => void close() : undefined}
         />
+        {can(view.me.role, 'settings.write') && (
+          <a
+            className={`btn btn-line ${styles.details}`}
+            href={routeHash({ name: 'setup', id, year })}
+          >
+            <Icon name="settings" size={16} />
+            {t.setup.details}
+          </a>
+        )}
         <MyEntry
           key={stage.stage}
           stage={stage}

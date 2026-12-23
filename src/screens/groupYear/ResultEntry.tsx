@@ -3,7 +3,7 @@ import type { StageView } from '../../../shared/years';
 import { useI18n } from '../../i18n/context';
 import { Icon } from '../../ui/Icon';
 import { useToast } from '../../ui/toastContext';
-import { PredictionEditor } from '../players/PredictionEditor';
+import { PredictionEditor } from '../../picker/PredictionEditor';
 import { ResultQualifiers } from './ResultQualifiers';
 import styles from './GroupYear.module.css';
 

@@ -5,17 +5,14 @@ describe('addresses', () => {
   it.each<[string, Route]>([
     ['#/', { name: 'home' }],
     ['#/2026', { name: 'final', year: 2026, view: 'table' }],
-    ['#/2026/players', { name: 'final', year: 2026, view: 'players' }],
     ['#/2026/stats', { name: 'final', year: 2026, view: 'stats' }],
     ['#/2026/semi-1', { name: 'final', year: 2026, view: 'semi-1' }],
     ['#/2026/semi-2', { name: 'final', year: 2026, view: 'semi-2' }],
     ['#/2026/season', { name: 'final', year: 2026, view: 'season' }],
-    ['#/2026/settings', { name: 'final', year: 2026, view: 'settings' }],
     ['#/2026/reveal', { name: 'final', year: 2026, view: 'reveal' }],
     ['#/2026/plan', { name: 'final', year: 2026, view: 'plan' }],
     ['#/2026/player/matan', { name: 'player', year: 2026, id: 'matan' }],
     ['#/history', { name: 'history' }],
-    ['#/new', { name: 'new' }],
   ])('%s round-trips', (hash, route) => {
     expect(parseRoute(hash)).toEqual(route);
     expect(routeHash(route)).toBe(hash);
@@ -30,11 +27,19 @@ describe('addresses', () => {
   );
 });
 
+describe('addresses from before 1.0.0', () => {
+  it('lead somewhere: the pages that edited a device are gone', () => {
+    for (const view of ['players', 'settings'])
+      expect(parseRoute(`#/2026/${view}`)).toEqual({ name: 'final', year: 2026, view: 'table' });
+    expect(parseRoute('#/new')).toEqual({ name: 'home' });
+  });
+});
+
 describe('years before 2026', () => {
   it('have addresses of their own: the archive holds 2024 and 2025', () => {
     expect(parseRoute('#/2024')).toEqual({ name: 'final', year: 2024, view: 'table' });
     expect(parseRoute('#/2025/semi-1')).toEqual({ name: 'final', year: 2025, view: 'semi-1' });
-    expect(routeHash({ name: 'final', year: 2024, view: 'players' })).toBe('#/2024/players');
+    expect(routeHash({ name: 'final', year: 2024, view: 'stats' })).toBe('#/2024/stats');
   });
 
   it('start with the first contest, 1956, as the data checks do', () => {
@@ -57,6 +62,7 @@ describe('the addresses of groups', () => {
       { name: 'privacy' } as const,
       { name: 'groupYear', id, year: 2027, stage: 'final' } as const,
       { name: 'groupYear', id, year: 2027, stage: 'semi-2' } as const,
+      { name: 'setup', id, year: 2027 } as const,
     ])
       expect(parseRoute(routeHash(route))).toEqual(route);
   });

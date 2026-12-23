@@ -7,6 +7,7 @@ import { api } from '../../net/api';
 import { useAccount } from '../../state/account';
 import { useShown } from '../../state/shown';
 import { forgetInvite } from '../../state/invites';
+import { Failed } from '../../ui/Failed';
 import { PageTitle } from '../../ui/PageTitle';
 import { useToast } from '../../ui/toastContext';
 import { AuditLog } from './AuditLog';
@@ -14,16 +15,17 @@ import { DeviceGames } from './DeviceGames';
 import { InviteBox } from './InviteBox';
 import { MemberList } from './MemberList';
 import { useGroupView } from './useGroupView';
-import { YearsSection } from './YearsSection';
+import { ManageYear } from './ManageYear';
 import styles from './Groups.module.css';
 
-/** One group: who is in it, the invitation, and what the viewer's role allows. */
+/** The group's one page: for a manager everything there is to manage, for a player who is in it. */
 export function GroupScreen({ id }: { id: string }) {
   const { t, language } = useI18n();
   const toast = useToast();
   const { state, reload, show } = useGroupView(id);
   const account = useAccount();
-  const { source } = useShown();
+  const shown = useShown();
+  const { source } = shown;
 
   if (state.kind !== 'ready')
     return (
@@ -70,19 +72,28 @@ export function GroupScreen({ id }: { id: string }) {
     navigate({ name: 'groups' });
   };
 
+  const manager = can(view.me.role, 'settings.write');
   return (
     <div className={styles.page}>
       <PageTitle
         eyebrow={t.eyebrow.group}
         start={view.name}
         end=""
-        lead={t.groups.as(memberName(view.me, language))}
+        lead={manager ? t.manage.lead : t.groups.as(memberName(view.me, language))}
       />
       <div className={styles.stack}>
-        <YearsSection view={view} />
-        {source?.group.id === id && <DeviceGames source={source} all />}
+        {manager && <InviteBox view={view} onRenewed={() => void reload()} />}
+        {source?.group.id === id ? (
+          <>
+            <ManageYear source={source} />
+            <DeviceGames source={source} all />
+          </>
+        ) : shown.state === 'failed' ? (
+          <Failed error={shown.error ?? 'unknown'} onRetry={shown.reload} />
+        ) : (
+          <p className={styles.muted}>{t.group.loading}</p>
+        )}
         <MemberList view={view} onChange={show} />
-        <InviteBox view={view} onRenewed={() => void reload()} />
         {can(view.me.role, 'audit.read') && <AuditLog group={id} />}
         <div className={styles.danger}>
           {view.me.role !== 'owner' && (

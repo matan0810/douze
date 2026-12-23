@@ -7,8 +7,6 @@ import type { Failure } from '../net/api';
  * prediction" all read this one state (DESIGN.md, section 4, "One world").
  */
 export type AccountState =
-  /** This build has no server: the site is the games on this device. */
-  | { kind: 'local' }
   | { kind: 'out' }
   | { kind: 'loading' }
   | { kind: 'failed'; error: Failure }

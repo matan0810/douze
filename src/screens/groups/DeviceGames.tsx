@@ -15,7 +15,7 @@ interface Props {
 
 /** Predictions this device holds and the group lacks, each year offered for a move into it. */
 export function DeviceGames({ source, all = false }: Props) {
-  const { games, edited, reset } = useGames();
+  const { games, edited, drop } = useGames();
   const { id, me } = source.group;
   // Once moved, a year is no longer lacking: its card stays for the question of the copy.
   const [moved, setMoved] = useState<{ offer: Offer; left: Movable[] }[]>([]);
@@ -52,7 +52,7 @@ export function DeviceGames({ source, all = false }: Props) {
           }}
           onKeep={() => leave(offer.year)}
           onDelete={() => {
-            reset(offer.year);
+            drop(offer.year);
             leave(offer.year);
           }}
         />

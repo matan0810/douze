@@ -1,9 +1,7 @@
-import { routeHash } from '../../domain/routes';
 import { standings } from '../../domain/scoring';
 import { scoringEntries } from '../../domain/stats';
 import { navigate } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
-import { useAccount } from '../../state/account';
 import { useShownGame } from '../../state/shown';
 import { PageTitle } from '../../ui/PageTitle';
 import { StageTabs } from '../../ui/StageTabs';
@@ -22,7 +20,6 @@ interface Props {
 /** The official result of a final, and the leaderboard it makes. */
 export function ResultsScreen({ year, open }: Props) {
   const { t } = useI18n();
-  const local = useAccount().state.kind === 'local';
   const game = useShownGame(year);
   if (!game) return null;
 
@@ -43,14 +40,6 @@ export function ResultsScreen({ year, open }: Props) {
         />
         <div className="empty frame">
           <p>{t.results.noFinalists}</p>
-          {local && (
-            <a
-              className="btn btn-primary"
-              href={routeHash({ name: 'final', year, view: 'players' })}
-            >
-              {t.results.toPlayers}
-            </a>
-          )}
         </div>
       </div>
     );

@@ -1,36 +1,25 @@
-import { can } from '../../../shared/capabilities';
-import type { GroupView, Member } from '../../../shared/groups';
+import { useState } from 'react';
+import type { GroupView } from '../../../shared/groups';
+import { archive } from '../../domain/archive';
 import { memberName } from '../../domain/groupYear';
+import { groupPieces } from '../../domain/pieces';
 import { useI18n } from '../../i18n/context';
-import { api } from '../../net/api';
-import { useToast } from '../../ui/toastContext';
+import { Token } from '../../ui/Token';
 import styles from './Groups.module.css';
+import { MemberActions } from './MemberActions';
+import { mayManage, mayRelease } from './memberRules';
 
-/**
- * Who is in the group, with their role, and what the viewer may do to each: the buttons
- * follow the same table the server checks (`shared/capabilities.ts`).
- */
-export function MemberList({
-  view,
-  onChange,
-}: {
+interface Props {
   view: GroupView;
   onChange: (view: GroupView) => void;
-}) {
+}
+
+/** Who plays in the group: their role, who has still to join, and what may be done to each. */
+export function MemberList({ view, onChange }: Props) {
   const { t, language } = useI18n();
-  const toast = useToast();
-  const mine = view.me.role;
-
-  const act = async (run: () => ReturnType<typeof api.release>) => {
-    const answer = await run();
-    if (answer.ok) onChange(answer.value);
-    else toast(t.errors[answer.error]);
-  };
-
-  const mayRelease = (m: Member) =>
-    m.id !== view.me.id &&
-    can(mine, 'member.release') &&
-    (m.role === 'member' || (m.role === 'admin' && mine === 'owner'));
+  const [open, setOpen] = useState<string | null>(null);
+  const pieces = groupPieces(view.members, archive.players);
+  const member = view.members.find((m) => m.id === open);
 
   return (
     <section className={styles.section} aria-labelledby="members">
@@ -38,41 +27,44 @@ export function MemberList({
         {t.group.members}
       </h2>
       <ul className={styles.list}>
-        {view.members.map((m) => (
-          <li key={m.id} className={styles.card}>
-            <span className={styles.name}>{memberName(m, language)}</span>
-            {m.id === view.me.id && <span className={styles.muted}>{t.group.me}</span>}
-            <span className={`${styles.badge} ${m.role === 'owner' ? styles.owner : ''}`}>
-              {t.group.role[m.role]}
-            </span>
-            <span className={styles.actions}>
-              {can(mine, 'admin.manage') && m.role !== 'owner' && (
+        {view.members.map((m) => {
+          const name = memberName(m, language);
+          return (
+            <li key={m.id} className={styles.card}>
+              <Token name={name} piece={pieces.get(m.id) ?? 'violet'} />
+              <span className={styles.name}>
+                {name}
+                <span className={styles.years}>
+                  {m.waiting ? t.manage.waiting : m.id === view.me.id ? t.group.me : t.manage.in}
+                </span>
+              </span>
+              {!m.waiting && (
+                <span className={`${styles.badge} ${m.role === 'member' ? '' : styles.owner}`}>
+                  {t.group.role[m.role]}
+                </span>
+              )}
+              {(mayManage(view, m) || mayRelease(view, m)) && (
                 <button
                   type="button"
-                  className="btn btn-line"
-                  onClick={() =>
-                    act(() => api.setRole(view.id, m.id, m.role === 'admin' ? 'member' : 'admin'))
-                  }
+                  className={`btn btn-quiet ${styles.more}`}
+                  aria-label={t.manage.actions(name)}
+                  onClick={() => setOpen(m.id)}
                 >
-                  {m.role === 'admin' ? t.group.removeAdmin : t.group.makeAdmin}
+                  ⋯
                 </button>
               )}
-              {mayRelease(m) && (
-                <button
-                  type="button"
-                  className="btn btn-quiet"
-                  onClick={() => {
-                    if (window.confirm(t.group.releaseConfirm(m.name)))
-                      void act(() => api.release(view.id, m.id));
-                  }}
-                >
-                  {t.group.release}
-                </button>
-              )}
-            </span>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ul>
+      {member && (
+        <MemberActions
+          view={view}
+          member={member}
+          onChange={onChange}
+          onClose={() => setOpen(null)}
+        />
+      )}
     </section>
   );
 }

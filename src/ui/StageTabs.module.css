@@ -46,20 +46,3 @@
 .on:hover {
   color: var(--velvet);
 }
-
-.settings {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  margin-inline-start: auto;
-  color: var(--muted);
-  font-size: 0.85rem;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.settings:hover,
-.settings[aria-current='page'] {
-  color: var(--text);
-}

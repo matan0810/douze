@@ -4,19 +4,14 @@ import { isYear } from './game';
 
 export const FINAL_VIEWS = [
   'table',
-  'players',
   'stats',
   'semi-1',
   'semi-2',
   'season',
-  'settings',
   'reveal',
   'plan',
 ] as const;
 export type FinalView = (typeof FINAL_VIEWS)[number];
-
-/** The views that work on this device's own finals; the rest show the group's. */
-export const DEVICE_VIEWS: readonly FinalView[] = ['players', 'settings'];
 
 /** The view of a year's semi, by its index. */
 export function semiView(index: number): FinalView {
@@ -36,13 +31,14 @@ export type Route =
   | { name: 'final'; year: number; view: FinalView }
   | { name: 'player'; year: number; id: string }
   | { name: 'history' }
-  | { name: 'new' }
   | { name: 'groups' }
   /** One's own prediction, in the newest year of the group on show. */
   | { name: 'mine' }
   | { name: 'group'; id: string }
   /** A group's year, on one of its stages. */
   | { name: 'groupYear'; id: string; year: number; stage: Stage }
+  /** Where a manager opens a year in the group, or changes it. */
+  | { name: 'setup'; id: string; year: number }
   /** An invitation: the secret rides in the hash, which never reaches a server's log. */
   | { name: 'join'; id: string; secret: string }
   /** Back from Google: the one-time code to collect a session with, or `failed`. */
@@ -59,12 +55,12 @@ const isView = (v: unknown): v is FinalView => FINAL_VIEWS.some((view) => view =
 export function parseRoute(hash: string): Route {
   const [first, second, third, fourth] = hash.replace(/^#\/?/, '').split(/[/?]/);
   if (first === 'history') return { name: 'history' };
-  if (first === 'new') return { name: 'new' };
   if (first === 'mine') return { name: 'mine' };
   if (first === 'groups') return { name: 'groups' };
   if (first === 'group' && isId(second)) {
     const year = /^\d{4}$/.test(third ?? '') ? Number(third) : NaN;
     if (!isYear(year)) return { name: 'group', id: second };
+    if (fourth === 'setup') return { name: 'setup', id: second, year };
     return { name: 'groupYear', id: second, year, stage: isStage(fourth) ? fourth : 'final' };
   }
   if (first === 'join' && isId(second) && isSecret(third))
@@ -85,8 +81,6 @@ export function routeHash(route: Route): string {
       return '#/';
     case 'history':
       return '#/history';
-    case 'new':
-      return '#/new';
     case 'final':
       return route.view === 'table' ? `#/${route.year}` : `#/${route.year}/${route.view}`;
     case 'player':
@@ -99,6 +93,8 @@ export function routeHash(route: Route): string {
       return `#/group/${route.id}`;
     case 'groupYear':
       return `#/group/${route.id}/${route.year}${route.stage === 'final' ? '' : `/${route.stage}`}`;
+    case 'setup':
+      return `#/group/${route.id}/${route.year}/setup`;
     case 'join':
       return `#/join/${route.id}/${route.secret}`;
     case 'signedIn':

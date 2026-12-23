@@ -10,8 +10,6 @@ import {
   setRunningOrder,
   setSemiCountries,
   setSemiCount,
-  setSemiPick,
-  removePlayer,
   cleanName,
   differs,
   emptyGame,
@@ -144,24 +142,6 @@ describe('the semis of a game', () => {
     const moved = setSemiCountries(withField, 1, ['spain', 'malta', 'israel']);
     expect(moved.semis[0]?.countries).toEqual(['italy', 'france']);
     expect(moved.semis[1]?.countries).toEqual(['spain', 'malta', 'israel']);
-  });
-
-  it('keep a pick within the field, the reserve apart, no more than the count', () => {
-    const game = setSemiPick(
-      withField,
-      0,
-      'p1',
-      ['israel', 'italy', 'france', 'atlantis'],
-      'france',
-    );
-    expect(game.semis[0]?.predictions).toEqual([
-      { player: 'p1', picks: ['israel', 'italy'], reserve: 'france' },
-    ]);
-  });
-
-  it("forget a removed player's picks", () => {
-    const game = setSemiPick(withField, 0, 'p1', ['israel'], null);
-    expect(removePlayer(game, 'p1').semis[0]?.predictions).toEqual([]);
   });
 
   it('are read back from the device, and what does not fit is dropped', () => {

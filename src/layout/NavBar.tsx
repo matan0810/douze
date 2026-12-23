@@ -22,25 +22,16 @@ export function NavBar({ route, year }: Props) {
   const { t, language, setLanguage } = useI18n();
   const { state } = useAccount();
   const view = route.name === 'final' ? route.view : route.name === 'player' ? 'table' : null;
-  const local = state.kind === 'local';
   // Someone who is in no group yet has nowhere to go but to open or join one.
   const inside = state.kind !== 'out' && !(state.kind === 'ready' && !state.groups.length);
   const links: { icon: IconName; label: string; hash: string; on: boolean }[] = [
     { icon: 'home', label: t.nav.home, hash: '#/', on: route.name === 'home' },
-    // Without a server, predictions are entered on the players page of this device.
-    local
-      ? {
-          icon: 'players',
-          label: t.nav.players,
-          hash: routeHash({ name: 'final', year, view: 'players' }),
-          on: view === 'players',
-        }
-      : {
-          icon: 'plan',
-          label: t.nav.mine,
-          hash: routeHash({ name: 'mine' }),
-          on: route.name === 'mine' || route.name === 'groupYear' || view === 'plan',
-        },
+    {
+      icon: 'plan',
+      label: t.nav.mine,
+      hash: routeHash({ name: 'mine' }),
+      on: route.name === 'mine' || route.name === 'groupYear' || view === 'plan',
+    },
     {
       icon: 'results',
       label: t.nav.results,
@@ -84,7 +75,7 @@ export function NavBar({ route, year }: Props) {
           </nav>
         )}
         <div className={styles.end}>
-          {local || state.kind === 'out' ? (
+          {state.kind === 'out' ? (
             <button
               type="button"
               className={styles.language}

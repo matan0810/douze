@@ -107,13 +107,6 @@ export function loadGames(store: Store, data: Archive = archive): Map<number, Ga
   return games;
 }
 
-/** Saves a game, or forgets it when it is the archive's edition again. */
-export function saveGame(store: Store, game: Game, data: Archive = archive) {
-  const key = GAME_PREFIX + game.year;
-  if (differs(game, baselineGame(game.year, data))) store.set(key, JSON.stringify(game));
-  else store.remove(key);
-}
-
 /** `localStorage`, where failures (private mode, a full disk) only mean nothing is kept. */
 export const browserStore: Store = {
   keys: () => {

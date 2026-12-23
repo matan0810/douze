@@ -218,17 +218,6 @@ export function addPlayer(game: Game, name: string, order: string[] = [], id?: s
   return { ...game, players: [...game.players, player] };
 }
 
-export function removePlayer(game: Game, id: string): Game {
-  return {
-    ...game,
-    players: game.players.filter((p) => p.id !== id),
-    semis: game.semis.map((semi) => ({
-      ...semi,
-      predictions: semi.predictions.filter((p) => p.player !== id),
-    })),
-  };
-}
-
 export function setOrder(game: Game, id: string, order: string[]): Game {
   return {
     ...game,
@@ -370,24 +359,4 @@ function narrowSemi(semi: Semi, field: string[]): Semi {
       reserve: p.reserve && field.includes(p.reserve) ? p.reserve : null,
     })),
   };
-}
-
-/** Sets a player's pick in a semi: their qualifiers (within the field, at most the count). */
-export function setSemiPick(
-  game: Game,
-  index: number,
-  player: string,
-  picks: string[],
-  reserve: string | null,
-): Game {
-  return updateSemi(game, index, (semi) => {
-    const field = semi.countries;
-    const keep = reserve && field.includes(reserve) ? reserve : null;
-    const chosen = within(picks, field)
-      .filter((id) => id !== keep)
-      .slice(0, qualifierCount(field));
-    const pick = { player, picks: chosen, reserve: keep };
-    const others = semi.predictions.filter((p) => p.player !== player);
-    return { ...semi, predictions: [...others, pick] };
-  });
 }

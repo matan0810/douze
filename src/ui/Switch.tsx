@@ -4,16 +4,18 @@ interface Props {
   label: string;
   hint?: string;
   on: boolean;
+  disabled?: boolean;
   onChange: (on: boolean) => void;
 }
 
 /** An option that is on or off: a real switch, with its label and what it does. */
-export function Switch({ label, hint, on, onChange }: Props) {
+export function Switch({ label, hint, on, disabled = false, onChange }: Props) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={on}
+      disabled={disabled}
       className={styles.switch}
       onClick={() => onChange(!on)}
     >
