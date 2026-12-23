@@ -1,18 +1,31 @@
-import type { Piece } from '../domain/pieces';
+import type { Mark } from '../domain/marks';
 import type { Standing } from '../domain/scoring';
 import type { Strings } from '../i18n/strings';
+import { css, mix, WHITE, type Rgb } from '../stage/colour';
+import { drawInitial, lookFor, pieceRgb, type Look } from '../stage/look';
+import { paintBall, paintReflections, paintRoom, type RoomLight } from '../stage/paint';
+import { seeded } from '../stage/random';
+import { mirrors } from '../stage/sphere';
+import { columnsFor, shorten } from './layout';
+
+type Pen = CanvasRenderingContext2D;
 
 interface Input {
-  title: string;
-  table: Standing[];
+  /** What the first one is champion of. */
+  over: string;
+  table: readonly Standing[];
   names: ReadonlyMap<string, string>;
-  pieces: ReadonlyMap<string, Piece>;
+  mark: (id: string) => Mark;
   t: Strings;
+  language: string;
 }
 
 const WIDTH = 1080;
-const ROW = 120;
-const TOP = 300;
+const EDGE = 80;
+const BALL = [WIDTH / 2, 430, 262] as const;
+/** Where everyone after the first starts. */
+const REST = 1190;
+const GAP = 40;
 
 /** The site's own tokens (src/styles/global.css), so the picture keeps the look. */
 function token(name: string, fallback: string): string {
@@ -20,150 +33,141 @@ function token(name: string, fallback: string): string {
 }
 
 /**
- * The leaderboard as a picture for a chat, in the site's look and the page's language:
- * the velvet night with the ball's reflections, the wordmark, and every player on a row
- * outlined in their colour, with their place in Syne (the first three in their metals),
- * their token, and their points in their colour; the leader's row in the ball's light.
+ * The table as a picture for a chat: the champion's own ball lighting the room, their name
+ * and points under it, and everyone else after them, in two columns when they are many.
  */
-export async function drawShareImage({
-  title,
-  table,
-  names,
-  pieces,
-  t,
-}: Input): Promise<Blob | null> {
-  await document.fonts.ready;
-  await document.fonts.load('800 60px Syne');
-  const height = TOP + table.length * ROW + 140;
+export async function drawShareImage(input: Input): Promise<Blob | null> {
+  const { over, table, names, mark, t, language } = input;
+  const first = table.filter((s) => s.rank === 1);
+  const others = table.slice(first.length);
+  const [champion] = first;
+  if (!champion) return null;
+  const nameOf = (s: Standing) => names.get(s.player) ?? s.player;
+  const title = new Intl.ListFormat(language, { type: 'conjunction' }).format(first.map(nameOf));
+  await Promise.all([
+    document.fonts.load('700 200px Karantina', title),
+    document.fonts.load('900 60px Rubik', title),
+    document.fonts.load('700 40px Rubik', title),
+  ]);
+  const look = await lookFor(
+    first.length === 1 ? { kind: 'player', mark: mark(champion.player) } : { kind: 'brand' },
+  );
+
+  const columns = columnsFor(others.length);
+  const row = columns === 1 ? 108 : 80;
+  const height = REST + Math.ceil(others.length / columns) * row + 110;
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH;
   canvas.height = height;
-  const c = canvas.getContext('2d');
-  if (!c) return null;
+  const g = canvas.getContext('2d');
+  if (!g) return null;
   const rtl = t.dir === 'rtl';
-  c.direction = rtl ? 'rtl' : 'ltr';
-  const text = (weight: number, size: number) => `${weight} ${size}px Rubik, sans-serif`;
-  const brandFont = (size: number) => `800 ${size}px Syne, sans-serif`;
-  // x measured from the reading start
-  const x = (fromStart: number) => (rtl ? WIDTH - fromStart : fromStart);
-  const pink = token('--brand-pink', '#f9a8d4');
-  const violet = token('--brand-violet', '#c084fc');
-  const gold = token('--brand-gold', '#fde68a');
-  const ink = token('--text', '#f3eefb');
+  g.direction = rtl ? 'rtl' : 'ltr';
+  paintScene(g, look, height);
+  await drawWordmark(g, WIDTH / 2, 108, 84);
 
-  // The party's night, the arena's light pouring in, and square reflections of the ball.
-  c.fillStyle = token('--night', '#07040f');
-  c.fillRect(0, 0, WIDTH, height);
-  const glow = (cx: number, cy: number, radius: number, colour: string) => {
-    const g = c.createRadialGradient(cx, cy, 0, cx, cy, radius);
-    g.addColorStop(0, colour);
-    g.addColorStop(1, 'transparent');
-    c.globalAlpha = 0.85;
-    c.fillStyle = g;
-    c.fillRect(0, 0, WIDTH, height);
-    c.globalAlpha = 1;
-  };
-  glow(WIDTH * 0.2, height * 0.1, WIDTH * 0.6, token('--light-violet', '#7b2cf5'));
-  glow(WIDTH * 0.85, height * 0.3, WIDTH * 0.5, token('--light-pink', '#ff3fa4'));
-  glow(WIDTH * 0.5, height, WIDTH * 0.7, token('--light-blue', '#2f6bff'));
-  const tones = [ink, pink, violet, gold];
-  for (let i = 0; i < 60; i++) {
-    const size = 3 + (i % 4);
-    c.save();
-    c.globalAlpha = 0.15 + ((i * 37) % 50) / 100;
-    c.fillStyle = tones[i % tones.length] ?? ink;
-    c.translate((i * 151) % WIDTH, (i * 97) % height);
-    c.rotate(Math.PI / 4);
-    c.fillRect(-size / 2, -size / 2, size, size);
-    c.restore();
-  }
+  g.textAlign = 'center';
+  g.fillStyle = css(WHITE);
+  g.shadowColor = 'rgb(0 0 0 / 80%)';
+  g.shadowBlur = 24;
+  g.font = '700 44px Rubik, sans-serif';
+  g.fillText(over, WIDTH / 2, 790);
+  let size = 290;
+  g.font = `700 ${size}px Karantina, sans-serif`;
+  size = Math.min(size, (size * (WIDTH - 2 * EDGE)) / g.measureText(title).width);
+  g.font = `700 ${size}px Karantina, sans-serif`;
+  g.fillText(title, WIDTH / 2, 912 + size * 0.33);
+  g.font = '900 72px Rubik, sans-serif';
+  g.fillStyle = token('--brand-gold', '#ffe66d');
+  g.fillText(t.points(champion.total), WIDTH / 2, 1112);
+  g.shadowBlur = 0;
 
-  await drawWordmark(c, WIDTH / 2, 150, 104);
-  c.textAlign = 'center';
-  c.fillStyle = token('--muted', '#b9adc9');
-  c.font = text(300, 38);
-  c.fillText(title, WIDTH / 2, 228);
-
-  const metals = [
-    ['#fff4c7', '#f5c45a', '#b7791f'],
-    ['#ffffff', '#c9ced6', '#8a93a0'],
-    ['#ffd9b0', '#e08a4b', '#8a4a1c'],
-  ];
-  table.forEach((s, i) => {
-    const y = TOP + i * ROW;
-    const first = s.rank === 1;
-    const colour = token(`--piece-${pieces.get(s.player) ?? 'violet'}`, '#a78bfa');
-    // the player's card: standing on its colour, filled with it, the leader's edged in gold
-    const card = () => {
-      c.beginPath();
-      c.roundRect(60, y + 8, WIDTH - 120, ROW - 20, 26);
-    };
-    c.save();
-    c.translate(0, 8);
-    card();
-    c.fillStyle = colour;
-    c.fill();
-    c.fillStyle = 'rgb(0 0 0 / 45%)';
-    c.fill();
-    c.restore();
-    card();
-    c.fillStyle = token('--night', '#07040f');
-    c.fill();
-    c.globalAlpha = 0.3;
-    c.fillStyle = colour;
-    c.fill();
-    c.globalAlpha = 1;
-    c.lineWidth = 3;
-    c.strokeStyle = first ? gold : colour;
-    c.stroke();
-    // the place
-    c.textAlign = rtl ? 'right' : 'left';
-    c.font = brandFont(48);
-    const metal = metals[s.rank - 1];
-    if (metal) {
-      const g = c.createLinearGradient(0, y + 40, 0, y + 84);
-      metal.forEach((stop, k) => g.addColorStop(k / 2, stop));
-      c.fillStyle = g;
-      c.fillText(String(s.rank).padStart(2, '0'), x(90), y + 84);
-    } else {
-      c.strokeStyle = 'rgb(243 238 251 / 45%)';
-      c.lineWidth = 1.5;
-      c.strokeText(String(s.rank).padStart(2, '0'), x(90), y + 84);
-    }
-    // the token
-    const name = names.get(s.player) ?? s.player;
-    c.fillStyle = colour;
-    c.beginPath();
-    c.arc(x(232), y + 68, 30, 0, Math.PI * 2);
-    c.fill();
-    c.fillStyle = token('--on-piece', '#1a0b2e');
-    c.textAlign = 'center';
-    c.font = text(800, 30);
-    c.fillText(name.charAt(0), x(232), y + 79);
-    // the name
-    c.textAlign = rtl ? 'right' : 'left';
-    c.fillStyle = ink;
-    c.font = text(700, 42);
-    c.fillText(name, x(286), y + 82);
-    // the points, heavy and white, standing on the player's colour
-    c.textAlign = rtl ? 'left' : 'right';
-    c.font = text(800, 64);
-    c.fillStyle = colour;
-    c.fillText(String(s.total), x(WIDTH - 90), y + 94);
-    c.fillStyle = ink;
-    c.fillText(String(s.total), x(WIDTH - 90), y + 90);
+  const wide = (WIDTH - 2 * EDGE - GAP * (columns - 1)) / columns;
+  const down = Math.ceil(others.length / columns);
+  others.forEach((s, i) => {
+    const start = EDGE + Math.floor(i / down) * (wide + GAP);
+    // x measured from the reading start of its column
+    const x = (n: number) => (rtl ? WIDTH - start - n : start + n);
+    const middle = REST + (i % down) * row + row / 2;
+    const k = columns === 1 ? 1 : 0.82;
+    g.fillStyle = css(WHITE, 0.16);
+    g.fillRect(Math.min(x(0), x(wide)), middle + row / 2 - 1, wide, 2);
+    g.fillStyle = css(WHITE, 0.75);
+    g.textAlign = 'center';
+    g.font = `900 ${34 * k}px Rubik, sans-serif`;
+    g.fillText(String(s.rank), x(26 * k), middle + 12 * k);
+    drawToken(g, mark(s.player), x(96 * k), middle, 32 * k);
+    g.fillStyle = css(WHITE);
+    g.textAlign = rtl ? 'left' : 'right';
+    g.font = `900 ${50 * k}px Rubik, sans-serif`;
+    g.fillText(String(s.total), x(wide), middle + 17 * k);
+    const left = wide - g.measureText(String(s.total)).width - 160 * k;
+    g.textAlign = rtl ? 'right' : 'left';
+    g.font = `700 ${42 * k}px Rubik, sans-serif`;
+    g.fillText(
+      shorten(nameOf(s), (text) => g.measureText(text).width <= left),
+      x(144 * k),
+      middle + 14 * k,
+    );
   });
 
-  c.textAlign = 'center';
-  c.font = text(400, 26);
-  c.fillStyle = token('--faint', '#8f849f');
-  c.fillText(t.ofMax(table[0]?.max ?? 0), WIDTH / 2, height - 60);
-
+  g.textAlign = 'center';
+  g.font = '500 28px Rubik, sans-serif';
+  g.fillStyle = css(WHITE, 0.7);
+  g.fillText(t.ofMax(champion.max), WIDTH / 2, height - 44);
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
 }
 
+/** The room in the champion's light, the squares it throws, and the ball itself. */
+function paintScene(g: Pen, look: Look, height: number) {
+  const [one, two = one, three = two] = look.lights;
+  const room: RoomLight = {
+    width: WIDTH,
+    height,
+    ball: BALL,
+    lights: [one, two, three],
+    level: 1,
+    boost: 0.3,
+    turn: 0.4,
+    time: 2,
+  };
+  paintRoom(g, room);
+  const random = seeded(7);
+  const squares = Array.from({ length: 70 }, (_, i) => ({
+    angle: random() * Math.PI * 2,
+    far: random(),
+    size: 8 + random() * 14,
+    light: i % 3,
+    speed: 0.5 + random(),
+  }));
+  paintReflections(g, squares, room);
+  g.globalCompositeOperation = 'source-over';
+  paintBall(g, BALL, mirrors(look.letter ? 34 : 21), look, { turn: 0.4, time: 2 });
+}
+
+/** A player's token: their colour, or their two in halves, and their initial. */
+function drawToken(g: Pen, mark: Mark, x: number, y: number, r: number) {
+  const first = pieceRgb(mark.piece);
+  const second: Rgb = mark.second ? pieceRgb(mark.second) : first;
+  const fill = g.createLinearGradient(x - r, y - r, x + r, y + r);
+  fill.addColorStop(0, css(mix(first, WHITE, 0.25)));
+  fill.addColorStop(0.5, css(first));
+  fill.addColorStop(0.5, css(second));
+  fill.addColorStop(1, css(second));
+  g.fillStyle = fill;
+  g.beginPath();
+  g.arc(x, y, r, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = css(WHITE);
+  g.save();
+  g.shadowColor = 'rgb(0 0 0 / 45%)';
+  g.shadowBlur = 6;
+  drawInitial(g, mark.initial, x, y, r * 1.1);
+  g.restore();
+}
+
 /** The Douze wordmark, centred on `x` with its baseline on `y`: D, the ball, uze. */
-async function drawWordmark(c: CanvasRenderingContext2D, x: number, y: number, size: number) {
+async function drawWordmark(c: Pen, x: number, y: number, size: number) {
   await document.fonts.load(`800 ${size}px Syne`);
   const ball = new Image();
   ball.src = `${import.meta.env.BASE_URL}brand/ball.svg`;

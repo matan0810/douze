@@ -67,9 +67,7 @@ export function JoinScreen({ id, secret }: { id: string; secret: string }) {
   return (
     <div className={styles.page}>
       <PageTitle
-        eyebrow={t.eyebrow.join}
-        start={choosing ? t.join.who : t.join.titleStart}
-        end={choosing ? '' : t.join.titleEnd}
+        title={choosing ? t.join.who : t.join.title}
         lead={
           preview
             ? `${t.join.lead(preview.name)}${choosing ? ` ${free ? t.join.tap : t.join.newHere}` : ''}`

@@ -15,8 +15,8 @@ import { semiStandings } from '../../src/domain/semis';
 import {
   careers,
   countryGrid,
+  duelsOf,
   gameStandings,
-  headToHead,
   insights,
   rivalries,
 } from '../../src/domain/stats';
@@ -173,7 +173,7 @@ describe('the archive seeded as a standard group', () => {
         season: seasonStandings(g),
         insights: insights(g),
         grid: countryGrid(g),
-        duels: headToHead(g),
+        duels: g.players.map((p) => duelsOf(g, p.id)),
         profiles: profiles(g),
         badges: badges(g),
       })),

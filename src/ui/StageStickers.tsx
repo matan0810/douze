@@ -2,7 +2,7 @@ import type { StageBadge } from '../domain/badges';
 import { useI18n } from '../i18n/context';
 import { Sticker } from './Sticker';
 
-/** The stickers of a semi or of the season, slapped on one after another from `delay`. */
+/** The stickers of a semi, slapped on one after another from `delay`. */
 export function StageStickers({
   badges,
   delay = 0,

@@ -1,18 +1,19 @@
 import { useRef, useState } from 'react';
 import { UNKNOWN } from '../../domain/marks';
+import { routeHash } from '../../domain/routes';
 import { gameStandings } from '../../domain/stats';
 import { navigate } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
-import { StageBall } from '../../stage/StageBall';
 import { useShown, useShownGame } from '../../state/shown';
 import { useMarks } from '../../state/useMarks';
+import { StageMessage } from '../../ui/StageMessage';
+import { StagePage } from '../../ui/StagePage';
 import { StageTabs } from '../../ui/StageTabs';
 import { YearSelect } from '../../ui/YearSelect';
 import { Comparison } from './Comparison';
 import { compared } from './compared';
 import { PlayerCard } from './PlayerCard';
 import { ResultsActions } from './ResultsActions';
-import styles from './ResultsScreen.module.css';
 import { Standings } from './Standings';
 
 interface Props {
@@ -37,6 +38,7 @@ export function ResultsScreen({ year, open }: Props) {
   const champions = table.filter((s) => s.rank === 1).map((s) => s.player);
   const [champion, another] = champions;
   const large = table.length > 3;
+  const mine = table.find((s) => s.player === me);
 
   const compare = (id: string) => {
     setChosen(id);
@@ -44,51 +46,64 @@ export function ResultsScreen({ year, open }: Props) {
     comparison.current?.scrollIntoView({ block: 'start' });
   };
 
-  return (
-    <div className={styles.page}>
-      <div className={styles.bar}>
-        <StageTabs
-          year={year}
-          semis={game.semis.length}
-          season={game.options.season}
-          view="table"
-        />
-        <YearSelect year={year} view="table" />
-      </div>
-      <StageBall
-        show={champion && !another ? { kind: 'player', mark: mark(champion) } : { kind: 'brand' }}
-        className={table.length ? styles.ball : styles.small}
+  const words = table.length ? (
+    <>
+      <Standings
+        over={t.results.champion(year)}
+        table={table}
+        names={names}
+        mark={mark}
+        note={mine && mine.rank > 3 && t.results.myPlace(mine.rank, table.length, mine.total)}
+        href={(id) => routeHash({ name: 'player', year, id })}
       />
-      {table.length ? (
-        <Standings year={year} table={table} me={me} names={names} mark={mark} />
-      ) : (
-        <div className={styles.empty}>
-          <h1 className={`stage-title ${styles.title}`}>{t.results.title}</h1>
-          <p>
-            {!game.finalists.length
-              ? t.results.noFinalists
-              : game.result
-                ? t.results.noCompletePlayers
-                : t.results.none}
-          </p>
-        </div>
-      )}
-      {table.length > 0 && <ResultsActions year={year} table={table} names={names} />}
-      {game.result && (
-        <Comparison
-          ref={comparison}
-          result={game.result}
-          players={compared(table, me, chosen)}
-          names={names}
-          mark={mark}
-        />
-      )}
+      <ResultsActions year={year} table={table} names={names} mark={mark} />
+    </>
+  ) : (
+    <StageMessage
+      title={t.results.title}
+      text={
+        !game.finalists.length
+          ? t.results.noFinalists
+          : game.result
+            ? t.results.noCompletePlayers
+            : t.results.none
+      }
+    />
+  );
+
+  return (
+    <>
+      <StagePage
+        bar={
+          <>
+            <StageTabs
+              year={year}
+              semis={game.semis.length}
+              season={game.options.season}
+              view="table"
+            />
+            <YearSelect year={year} view="table" />
+          </>
+        }
+        show={champion && !another ? { kind: 'player', mark: mark(champion) } : { kind: 'brand' }}
+        words={words}
+      >
+        {game.result && (
+          <Comparison
+            ref={comparison}
+            result={game.result}
+            players={compared(table, me, chosen)}
+            names={names}
+            mark={mark}
+          />
+        )}
+      </StagePage>
       <PlayerCard
         game={game}
         player={open}
         onClose={() => navigate({ name: 'final', year, view: 'table' })}
         onCompare={large && open && open !== me ? () => compare(open) : undefined}
       />
-    </div>
+    </>
   );
 }

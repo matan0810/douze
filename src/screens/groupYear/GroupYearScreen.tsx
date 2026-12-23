@@ -1,5 +1,4 @@
 import type { Entry, Stage } from '../../../shared/years';
-import { groupGame } from '../../domain/groupYear';
 import { routeHash } from '../../domain/routes';
 import { useI18n } from '../../i18n/context';
 import { api } from '../../net/api';
@@ -36,13 +35,7 @@ export function GroupYearScreen({ id, year, stage: wanted }: Props) {
     </a>
   );
   const title = (lead: string) => (
-    <PageTitle
-      eyebrow={t.eyebrow.group}
-      start={t.groupYear.titleStart}
-      end={t.groupYear.titleEnd(year)}
-      lead={lead}
-      aside={back}
-    />
+    <PageTitle title={t.groupYear.title(year)} lead={lead} aside={back} />
   );
 
   if (group.state.kind !== 'ready' || state.kind !== 'ready')
@@ -102,7 +95,7 @@ export function GroupYearScreen({ id, year, stage: wanted }: Props) {
         />
         <WhoIsDone stage={stage} members={view.members} />
         {stage.locked ? (
-          <Revealed stage={stage} game={groupGame(year$, view.members)} members={view.members} />
+          <Revealed year={year} stage={stage} members={view.members} me={view.me.id} />
         ) : (
           <p className="note">{t.groupYear.hidden}</p>
         )}

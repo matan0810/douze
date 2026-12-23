@@ -1,46 +1,54 @@
-import type { Piece } from '../../domain/pieces';
-import type { Rivalry } from '../../domain/stats';
+import { useState } from 'react';
+import type { Game } from '../../domain/game';
+import type { Mark } from '../../domain/marks';
+import type { PodiumRow } from '../../domain/podium';
+import { rivalriesOf } from '../../domain/stats';
 import { useI18n } from '../../i18n/context';
-import { Icon } from '../../ui/Icon';
-import { pieceColour } from '../../ui/pieceColour';
+import { PeopleRow } from '../../ui/PeopleRow';
 import { Token } from '../../ui/Token';
-import page from './HistoryScreen.module.css';
-import styles from './Rivalries.module.css';
+import styles from './History.module.css';
 
-/** Every pair of us across the years: who finished above whom, like a fixture's score. */
-export function Rivalries({
-  rivalries,
-  pieces,
-}: {
-  rivalries: Rivalry[];
-  pieces: ReadonlyMap<string, Piece>;
-}) {
+interface Props {
+  games: readonly Game[];
+  people: readonly PodiumRow[];
+  me: string | undefined;
+  mark: (id: string) => Mark;
+}
+
+/** One of us against each of the others across the years: who finished above whom. */
+export function Rivalries({ games, people, me, mark }: Props) {
   const { t, language } = useI18n();
-  const piece = (key: string) => pieces.get(key) ?? 'violet';
-  if (!rivalries.length) return null;
+  const [chosen, setChosen] = useState<string>();
+  const who = people.find((p) => p.id === (chosen ?? me)) ?? people[0];
+  if (!who || people.length < 2) return null;
   return (
-    <section className={page.section} aria-labelledby="rivals">
-      <h2 id="rivals" className={page.heading}>
-        <Icon name="duel" size={16} />
+    <section aria-labelledby="rivals">
+      <h2 id="rivals" className="section-label">
         {t.history.rivals}
       </h2>
-      <p className={page.hint}>{t.history.rivalsHint}</p>
-      <ul className={styles.list}>
-        {rivalries.map((r) => (
-          <li key={`${r.a.key}|${r.b.key}`} className={styles.fixture}>
-            <span className={styles.side} style={pieceColour(piece(r.a.key))}>
-              <Token name={r.a.name[language]} piece={piece(r.a.key)} size="sm" />
-              {r.a.name[language]}
+      <p className={styles.hint}>{t.history.rivalsHint}</p>
+      <PeopleRow
+        label={t.history.whose}
+        people={people.map((p) => ({ id: p.id, name: p.name[language], mark: mark(p.id) }))}
+        chosen={who.id}
+        onChoose={setChosen}
+      />
+      <ul className={styles.fixtures}>
+        {rivalriesOf(games, who.id).map(({ a, b, aWins, bWins }) => (
+          <li key={b.key}>
+            <span className={styles.side}>
+              <Token mark={mark(a.key)} size="sm" />
+              <span>{a.name[language]}</span>
             </span>
             {/* each number beside its player, in either reading direction */}
             <span className={`${styles.score} num`}>
-              <span>{r.aWins}</span>
+              <span>{aWins}</span>
               <span aria-hidden="true">:</span>
-              <span>{r.bWins}</span>
+              <span>{bWins}</span>
             </span>
-            <span className={`${styles.side} ${styles.end}`} style={pieceColour(piece(r.b.key))}>
-              {r.b.name[language]}
-              <Token name={r.b.name[language]} piece={piece(r.b.key)} size="sm" />
+            <span className={`${styles.side} ${styles.end}`}>
+              <span>{b.name[language]}</span>
+              <Token mark={mark(b.key)} size="sm" />
             </span>
           </li>
         ))}

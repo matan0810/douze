@@ -135,30 +135,25 @@ export interface Duel {
   even: number;
 }
 
-/** Every pair of scored players, in table order: who was closer, country by country. */
-export function headToHead(game: Game): Duel[] {
+/** One scored player against each of the others, in table order: who was closer, by country. */
+export function duelsOf(game: Game, player: string): Duel[] {
   const result = game.result;
-  if (!result) return [];
   const byId = new Map(scoredPlayers(game).map((p) => [p.id, p]));
-  const ids = gameStandings(game).map((s) => s.player);
-  const duels: Duel[] = [];
-  ids.forEach((a, i) =>
-    ids.slice(i + 1).forEach((b) => {
-      const pa = byId.get(a);
-      const pb = byId.get(b);
-      if (!pa || !pb) return;
-      const duel = { a, b, aCloser: 0, bCloser: 0, even: 0 };
-      result.forEach((country, place) => {
-        const offA = Math.abs(pa.order.indexOf(country) - place);
-        const offB = Math.abs(pb.order.indexOf(country) - place);
-        if (offA < offB) duel.aCloser++;
-        else if (offB < offA) duel.bCloser++;
-        else duel.even++;
-      });
-      duels.push(duel);
-    }),
-  );
-  return duels;
+  const own = byId.get(player);
+  if (!result || !own) return [];
+  return gameStandings(game).flatMap(({ player: b }) => {
+    const other = byId.get(b);
+    if (!other || b === player) return [];
+    const duel = { a: player, b, aCloser: 0, bCloser: 0, even: 0 };
+    result.forEach((country, place) => {
+      const offA = Math.abs(own.order.indexOf(country) - place);
+      const offB = Math.abs(other.order.indexOf(country) - place);
+      if (offA < offB) duel.aCloser++;
+      else if (offB < offA) duel.bCloser++;
+      else duel.even++;
+    });
+    return [duel];
+  });
 }
 
 export interface Career {
@@ -262,4 +257,13 @@ export function rivalries(games: readonly Game[]): Rivalry[] {
       r.bWins > r.aWins ? { a: r.b, b: r.a, aWins: r.bWins, bWins: r.aWins, level: r.level } : r,
     )
     .sort((x, y) => finals(y) - finals(x) || y.aWins - y.bWins - (x.aWins - x.bWins));
+}
+
+/** One person's rivalries, with them as `a` in each. */
+export function rivalriesOf(games: readonly Game[], key: string): Rivalry[] {
+  return rivalries(games).flatMap((r) => {
+    if (r.a.key === key) return [r];
+    if (r.b.key !== key) return [];
+    return [{ a: r.b, b: r.a, aWins: r.bWins, bWins: r.aWins, level: r.level }];
+  });
 }

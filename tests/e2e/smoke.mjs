@@ -246,24 +246,35 @@ async function main() {
 
     await page.goto(`${base}/2026/semi-1`);
     await page.getByRole('link', { name: 'חצי גמר 1', exact: true }).waitFor();
-    await page.getByRole('listitem').filter({ hasText: 'אורי' }).getByText('18').first().waitFor();
+    const stage = page.getByRole('main');
+    await stage.getByRole('heading', { level: 1, name: 'אורי' }).waitFor();
+    await stage.getByText('18', { exact: true }).waitFor();
+    const through = stage.getByRole('region', { name: 'מי עלה' });
+    assert.equal(await through.getByRole('listitem').count(), 10);
+    // A tap on a player opens what they picked: ten and the eleventh.
+    await stage.getByRole('button', { name: /עדי/ }).click();
+    const picked = page.getByRole('dialog', { name: 'עדי' });
+    assert.equal(await picked.getByRole('listitem').count(), 11);
+    await page.keyboard.press('Escape');
+    await picked.waitFor({ state: 'hidden' });
     assert.equal(await page.getByRole('button', { name: /הבחירה/ }).count(), 0);
     assert.equal(await page.getByRole('link', { name: 'העונה', exact: true }).count(), 0);
-    step('semis: the picks and the table, read only in a group');
+    step('semis: the champion, who qualified and who had said so, and a card of each pick');
 
     // The earlier years are in the archive and have addresses of their own.
     await page.goto(`${base}/2024/semi-1`);
     await atHash(page, '#/2024/semi-1');
-    await page.getByRole('listitem').filter({ hasText: 'מתן' }).getByText('19').first().waitFor();
+    // Everyone of a semi is on its page with their points: the first as the heading.
+    const semi = page.getByRole('main');
+    await semi.getByText('מתן').first().waitFor();
+    await semi
+      .getByText(/\b19\b/)
+      .first()
+      .waitFor();
     await page.goto(`${base}/2025/semi-1`);
     await atHash(page, '#/2025/semi-1');
-    assert.equal(
-      (await page
-        .getByRole('listitem')
-        .filter({ hasText: /אורי|מתן/ })
-        .count()) >= 2,
-      true,
-    );
+    await semi.getByRole('heading', { name: 'מי עלה' }).waitFor();
+    for (const name of ['אורי', 'מתן']) await semi.getByText(name).first().waitFor();
     step('earlier years: 2024 and 2025 open at their own addresses, with their semi tables');
 
     // Results are read only: the site's admin enters them.
@@ -276,15 +287,65 @@ async function main() {
     step('results: read only, no live mode and no editing');
 
     await page.goto(`${base}/2026/stats`);
-    await page.getByRole('heading', { name: 'חוכמת ההמון' }).waitFor();
-    await page.getByRole('heading', { name: /מדינה אחר מדינה/ }).waitFor();
-    await page.getByRole('heading', { name: /ראש בראש/ }).waitFor();
-    await page.getByRole('heading', { name: /מה החיזוי אומר עליכם/ }).waitFor();
-    await page.getByText('9 מתוך 10').waitFor();
-    await page.getByRole('heading', { name: /הלב הישראלי/ }).waitFor();
-    await page.getByRole('heading', { name: /המארחת והחמש הגדולות/ }).waitFor();
-    await page.getByText('מארחת', { exact: true }).waitFor();
-    step('stats: what we learned, each of us, the group, country by country, head to head');
+    const learned = page.getByRole('main');
+    const story = learned.getByRole('list', { name: 'מה למדנו' });
+    const told = learned.getByRole('heading', { level: 1 });
+    await told.waitFor();
+    // One thing learned at a time, to the last and round again; each can be asked for.
+    const firstTold = await told.innerText();
+    await learned.getByRole('button', { name: 'ומה עוד?' }).click();
+    await story.getByRole('button', { name: 'האכזבה', pressed: true }).waitFor();
+    await story.getByRole('button', { name: 'חוכמת ההמון' }).click();
+    await learned.getByText(/שם היה מסיים הניחוש הממוצע/).waitFor();
+    await story.getByRole('button', { name: 'הלב הישראלי' }).click();
+    await learned.getByRole('heading', { level: 1, name: 'ישראל' }).waitFor();
+    assert.notEqual(firstTold, 'ישראל');
+    // A flag from the wall goes on the ball.
+    const wall = learned.getByRole('region', { name: /מדינה אחר מדינה/ });
+    assert.equal(await wall.getByRole('button').count(), 25);
+    await wall.getByRole('button', { name: /בולגריה/ }).click();
+    await learned.getByRole('heading', { level: 1, name: 'בולגריה' }).waitFor();
+    // One person at a time: mine first, then whoever is chosen.
+    const persons = learned.getByRole('region', { name: /מה הניחוש אומר עליכם/ });
+    await persons.getByText('9 מתוך 10').waitFor();
+    await persons.getByRole('button', { name: 'עדי' }).click();
+    await persons.getByRole('button', { name: 'עדי', pressed: true }).waitFor();
+    await persons.getByRole('heading', { name: /ראש בראש/ }).waitFor();
+    await learned.getByRole('heading', { name: /המארחת והחמש הגדולות/ }).waitFor();
+    await learned.getByText('מארחת', { exact: true }).waitFor();
+    step('stats: what we learned one by one, a flag onto the ball, and one person at a time');
+
+    // With reduced motion the ball is painted only on a change, and must not miss one: from
+    // the champion's ball to a flag, pink on Matan's and white at the top of Poland's.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`${base}/2026`);
+    // A fresh page, so the flag's picture is still to come when it is asked for.
+    await page.reload();
+    await page.getByRole('heading', { level: 1, name: 'מתן' }).waitFor();
+    await page.goto(`${base}/2026/stats`);
+    await page.getByRole('heading', { level: 1, name: 'פולין' }).waitFor();
+    await page.waitForFunction(
+      () => {
+        const h1 = document.querySelector('main h1')?.getBoundingClientRect();
+        const ball = document.querySelectorAll('canvas')[1];
+        const pen = ball?.getContext('2d');
+        if (!h1 || !pen) return false;
+        // An area, not a point: there is dark between the mirrors.
+        const sharp = ball.width / innerWidth;
+        const [x, y] = [(h1.x + h1.width / 2 - 50) * sharp, (h1.y - 300) * sharp];
+        const { data } = pen.getImageData(x, y, 100, 80);
+        let white = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          const [r, g, b] = data.subarray(i, i + 3);
+          if (Math.min(r, g, b) > 150 && Math.max(r, g, b) - Math.min(r, g, b) < 40) white++;
+        }
+        return white > (data.length / 4) * 0.5;
+      },
+      undefined,
+      { timeout: 5000 },
+    );
+    await page.emulateMedia({ reducedMotion: null });
+    step('the ball: with reduced motion too, it always shows what the page speaks of');
 
     await page.getByRole('combobox', { name: 'בחירת שנה' }).selectOption({ label: 'כל השנים' });
     await atHash(page, '#/history');
@@ -371,7 +432,7 @@ async function main() {
     await page.getByRole('button', { name: 'בתחתית' }).click();
     await page.getByRole('button', { name: 'באמצע' }).click();
     await page.getByRole('button', { name: 'שמירה כניחוש שלי' }).click();
-    await page.getByRole('heading', { level: 1, name: /החיזויים של 2027/ }).waitFor();
+    await page.getByRole('heading', { level: 1, name: /הניחושים של 2027/ }).waitFor();
     await page.getByText('מוכן', { exact: true }).waitFor();
     step('planning: built in drawers and saved in the group as my prediction');
   };
@@ -698,8 +759,8 @@ async function main() {
   await page.getByRole('link', { name: 'לניחוש שלי' }).click();
   await page.getByRole('link', { name: 'לניחושים של כולם' }).click();
   await page.getByText(/פתוח לשינויים, גם במהלך השידור/).waitFor();
-  await page.getByRole('button', { name: 'הזנת חיזוי' }).click();
-  const mine = page.getByRole('dialog', { name: 'החיזוי שלי' });
+  await page.getByRole('button', { name: 'הזנת ניחוש' }).click();
+  const mine = page.getByRole('dialog', { name: 'הניחוש שלי' });
   const final2027 = ['Israel', 'Sweden', 'Italy', 'France'];
   const place = async (dialog) => {
     for (const country of final2027) {
@@ -710,12 +771,12 @@ async function main() {
   };
   await place(mine);
   await mine.getByRole('button', { name: "ג'וקר: שוודיה" }).click();
-  await mine.getByRole('button', { name: /שמירת חיזוי/ }).click();
+  await mine.getByRole('button', { name: /שמירת ניחוש/ }).click();
   await page.getByText('מוכן', { exact: true }).waitFor();
   // A semi, picked by tapping, before it closes.
   await page.getByRole('link', { name: 'חצי גמר 1', exact: true }).click();
-  await page.getByRole('button', { name: 'הזנת חיזוי' }).click();
-  const pick = page.getByRole('dialog', { name: 'החיזוי שלי' });
+  await page.getByRole('button', { name: 'הזנת ניחוש' }).click();
+  const pick = page.getByRole('dialog', { name: 'הניחוש שלי' });
   const perfect = ['יוון', 'שוודיה', 'נורווגיה', 'מלטה'];
   for (const country of [...perfect, 'קפריסין'])
     await pick.getByRole('button', { name: country, exact: false }).first().click();
@@ -728,12 +789,12 @@ async function main() {
   await adi.getByRole('link', { name: 'הניחוש שלי' }).click();
   await adi.getByText('שיר 1 מתוך 4').waitFor();
   await adi.getByRole('link', { name: 'לניחושים של כולם' }).click();
-  await adi.getByRole('heading', { level: 1, name: /החיזויים של 2027/ }).waitFor();
-  await adi.getByText('עוד לא הזנת חיזוי.').waitFor();
-  await adi.getByText('החיזויים של כולם ייחשפו כשהשלב ייסגר.').waitFor();
+  await adi.getByRole('heading', { level: 1, name: /הניחושים של 2027/ }).waitFor();
+  await adi.getByText('עוד לא הזנת ניחוש.').waitFor();
+  await adi.getByText('הניחושים של כולם ייחשפו כשהשלב ייסגר.').waitFor();
   for (const p of [page, adi])
     assert.equal(await p.getByRole('button', { name: 'סגירת הניחושים עכשיו' }).count(), 0);
-  assert.equal(await adi.getByRole('heading', { name: 'החיזויים של כולם' }).count(), 0);
+  assert.equal(await adi.getByRole('heading', { name: 'הניחושים של כולם' }).count(), 0);
   await noOverflow(adi, 'group year on a phone');
   // Planning with nothing saved yet: each step is in the group at once.
   await adi.getByRole('link', { name: 'ניחוש תוך כדי צפייה' }).click();
@@ -754,13 +815,13 @@ async function main() {
   await adi.getByText('שיר 2 מתוך 4').waitFor();
   await adi.getByRole('link', { name: 'לניחושים של כולם' }).click();
   await adi.getByText('בעבודה: 1 מתוך 4').waitFor();
-  await adi.getByRole('button', { name: 'עריכת החיזוי' }).click();
-  const hers = adi.getByRole('dialog', { name: 'החיזוי שלי' });
+  await adi.getByRole('button', { name: 'עריכת הניחוש' }).click();
+  const hers = adi.getByRole('dialog', { name: 'הניחוש שלי' });
   // Whichever country her plan placed first, one more goes in after it.
   const placed = await hers.getByRole('button', { name: /ישראל/ }).count();
   await hers.getByRole('combobox').fill(placed ? 'Italy' : 'Israel');
   await hers.getByRole('combobox').press('Enter');
-  await hers.getByRole('button', { name: /שמירת חיזוי/ }).click();
+  await hers.getByRole('button', { name: /שמירת ניחוש/ }).click();
   await adi.getByText('בעבודה: 2 מתוך 4').waitFor();
   step("group year: a player sees who is done, not what they predicted, and can't close it");
 
@@ -772,9 +833,9 @@ async function main() {
   await night.getByRole('button', { name: 'סגירת הניחושים עכשיו' }).click();
   await night.getByText(/הניחושים נסגרו ביום/).waitFor();
   await adi.reload();
-  await adi.getByRole('heading', { name: 'החיזויים של כולם' }).waitFor();
+  await adi.getByRole('heading', { name: 'הניחושים של כולם' }).waitFor();
   await adi.getByText('הטבלה תופיע כשהתוצאה הרשמית תוזן.').waitFor();
-  assert.equal(await adi.getByRole('button', { name: 'הזנת חיזוי' }).count(), 0);
+  assert.equal(await adi.getByRole('button', { name: 'הזנת ניחוש' }).count(), 0);
   await night.getByRole('button', { name: 'הזנת התוצאה הרשמית' }).click();
   const official = page.getByRole('dialog', { name: 'התוצאה הרשמית' });
   await place(official);
@@ -783,12 +844,12 @@ async function main() {
   await adi.reload();
   // The group's page keeps the end too, until its ceremony is watched or skipped.
   await adi.getByRole('main').getByRole('link', { name: 'טקס החשיפה' }).waitFor();
-  assert.equal(await adi.getByText('4 בול').count(), 0);
+  assert.equal(await adi.getByRole('link', { name: 'לתוצאות' }).count(), 0);
   await adi.goto(`${base}/2027`);
   await adi.getByRole('button', { name: 'ישר לתוצאות' }).click();
   await adi.getByRole('table', { name: 'מה ניחשנו, ומה קרה' }).waitFor();
   await adi.goBack();
-  await adi.getByText('4 בול').waitFor();
+  await adi.getByRole('link', { name: 'לתוצאות' }).waitFor();
   // The semi: closed, its qualifiers entered, and the season adds it up.
   await semi.getByRole('button', { name: 'סגירת הניחושים עכשיו' }).click();
   await semi.getByText(/הניחושים נסגרו ביום/).waitFor();
@@ -810,7 +871,7 @@ async function main() {
   await joker.getByText('×2').waitFor();
   step('group year: a perfect semi, the season that adds it up, and a joker counted twice');
   await page.goto(`${base}/mine`);
-  await page.getByRole('heading', { level: 1, name: /החיזויים של 2027/ }).waitFor();
+  await page.getByRole('heading', { level: 1, name: /הניחושים של 2027/ }).waitFor();
   // And the screens everyone looks at show it, for each of them.
   for (const p of [page, adi]) {
     await p.goto(`${base}/`);

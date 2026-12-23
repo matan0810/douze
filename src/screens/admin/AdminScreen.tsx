@@ -48,12 +48,7 @@ export function AdminScreen() {
 
   return (
     <div className={styles.page}>
-      <PageTitle
-        eyebrow={t.eyebrow.admin}
-        start={t.admin.titleStart}
-        end={t.admin.titleEnd}
-        lead={t.admin.lead(groups)}
-      />
+      <PageTitle title={t.admin.title} lead={t.admin.lead(groups)} />
       <div className={styles.stack}>
         <section className={styles.section} aria-labelledby="official">
           <h2 id="official" className="section-label">

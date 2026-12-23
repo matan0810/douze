@@ -1,0 +1,8 @@
+.out > :first-child {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+
+.out {
+  color: var(--muted);
+}

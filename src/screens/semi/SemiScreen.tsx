@@ -1,61 +1,90 @@
-import { archive } from '../../domain/archive';
-import { playerPieces } from '../../domain/pieces';
+import { useState } from 'react';
+import { UNKNOWN } from '../../domain/marks';
 import { semiView } from '../../domain/routes';
 import { semiStandings } from '../../domain/semis';
 import { useI18n } from '../../i18n/context';
-import { useShownGame } from '../../state/shown';
-import { PageTitle } from '../../ui/PageTitle';
+import { useShown, useShownGame } from '../../state/shown';
+import { useMarks } from '../../state/useMarks';
+import { StageMessage } from '../../ui/StageMessage';
+import { StagePage } from '../../ui/StagePage';
 import { StageTabs } from '../../ui/StageTabs';
 import { YearSelect } from '../../ui/YearSelect';
-import { QualifiersPanel } from './QualifiersPanel';
-import { SemiBoard } from './SemiBoard';
-import { SemiPicks } from './SemiPicks';
-import styles from './SemiScreen.module.css';
+import { Standings } from '../results/Standings';
+import { PickCard } from './PickCard';
+import { SemiCountries } from './SemiCountries';
 
-/** One semi-final: who qualified, the picks of each player and the semi's own table. */
+/** One semi-final: its champion on the ball, everyone after them, and who qualified. */
 export function SemiScreen({ year, index }: { year: number; index: number }) {
   const { t, language } = useI18n();
   const game = useShownGame(year);
+  const me = useShown().source?.group.me.id;
+  const marks = useMarks();
+  const [open, setOpen] = useState<string>();
   if (!game) return null;
   const semi = game.semis[index];
   const view = semiView(index);
   const n = index + 1;
-  const title = (
-    <PageTitle
-      eyebrow={t.eyebrow.semi(n, year)}
-      start={t.semi.titleStart}
-      end={t.semi.titleEnd(n)}
-      lead={t.semi.lead}
-      aside={<YearSelect year={year} view={view} />}
-    />
-  );
-
-  if (!semi || !semi.countries.length)
-    return (
-      <div className={styles.page}>
-        {title}
-        <StageTabs year={year} semis={game.semis.length} season={game.options.season} view={view} />
-        <div className="empty frame">
-          <p>{t.semi.noCountries}</p>
-        </div>
-      </div>
-    );
-
-  const pieces = playerPieces(game, archive.players);
+  const mark = (id: string) => marks.get(id) ?? UNKNOWN;
   const names = new Map(game.players.map((p) => [p.id, p.name[language]]));
-  const table = semiStandings(semi);
+  const scores = semi ? semiStandings(semi) : [];
+  const table = scores.map((s) => ({ ...s, total: s.points }));
+  const [champion, another] = table.filter((s) => s.rank === 1);
+  const mine = table.find((s) => s.player === me);
 
   return (
-    <div className={styles.page}>
-      {title}
-      <StageTabs year={year} semis={game.semis.length} season={game.options.season} view={view} />
-      <div className={table.length ? styles.split : styles.single}>
-        <div className={styles.side}>
-          <QualifiersPanel semi={semi} />
-          {game.players.length > 0 && <SemiPicks game={game} semi={semi} pieces={pieces} />}
-        </div>
-        {table.length > 0 && <SemiBoard semi={semi} table={table} names={names} pieces={pieces} />}
-      </div>
-    </div>
+    <>
+      <StagePage
+        bar={
+          <>
+            <StageTabs
+              year={year}
+              semis={game.semis.length}
+              season={game.options.season}
+              view={view}
+            />
+            <YearSelect year={year} view={view} />
+          </>
+        }
+        show={
+          champion && !another ? { kind: 'player', mark: mark(champion.player) } : { kind: 'brand' }
+        }
+        words={
+          champion ? (
+            <Standings
+              over={t.semi.champion(n, year)}
+              table={table}
+              names={names}
+              mark={mark}
+              note={mine && mine.rank > 3 && t.results.myPlace(mine.rank, table.length, mine.total)}
+              onOpen={setOpen}
+            />
+          ) : (
+            <StageMessage
+              title={t.stage.semi(n)}
+              text={
+                !semi?.countries.length
+                  ? t.semi.noCountries
+                  : semi.qualifiers
+                    ? t.semi.noPicks
+                    : t.semi.noQualifiers
+              }
+            />
+          )
+        }
+      >
+        {semi && semi.countries.length > 0 && (
+          <SemiCountries semi={semi} me={me} names={names} mark={mark} />
+        )}
+      </StagePage>
+      {semi && (
+        <PickCard
+          semi={semi}
+          player={open}
+          names={names}
+          mark={mark}
+          onClose={() => setOpen(undefined)}
+        />
+      )}
+    </>
   );
 }

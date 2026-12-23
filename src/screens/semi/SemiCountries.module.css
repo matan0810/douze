@@ -1,0 +1,50 @@
+.hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.list {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  border-block-end: 1px solid var(--line);
+}
+
+.list strong {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* The people stand close, each a little over the one before. */
+.who {
+  display: flex;
+  flex: none;
+  align-items: center;
+  font-weight: 800;
+}
+
+.who > * + * {
+  margin-inline-start: -6px;
+}
+
+.who > :global(.num) {
+  margin-inline-start: 6px;
+}
+
+.out li > :first-child {
+  filter: grayscale(0.9);
+  opacity: 0.55;
+}
+
+.out strong {
+  color: var(--muted);
+}

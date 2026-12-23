@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { badges, seasonBadges, semiBadges } from './badges';
-import { seasonStandings } from './season';
+import { badges, semiBadges } from './badges';
 import { semiStandings } from './semis';
 import { game2026 } from './testGame';
 
@@ -48,7 +47,7 @@ describe('the stickers of the 2026 semis', () => {
     expect(two?.get('matan')).toEqual([{ kind: 'champion' }, { kind: 'reserve' }]);
   });
 
-  it('give a perfect semi its sticker, in the semi and in the season', () => {
+  it('give a perfect semi its sticker', () => {
     const perfect = {
       ...game,
       semis: game.semis.map((s, i) =>
@@ -67,6 +66,5 @@ describe('the stickers of the 2026 semis', () => {
     if (!semi) throw new Error('2026 has a first semi');
     const both = [{ kind: 'champion' }, { kind: 'perfect' }];
     expect(semiBadges(semiStandings(semi)).get('matan')).toEqual(both);
-    expect(seasonBadges(seasonStandings(perfect)).get('matan')).toEqual(both);
   });
 });

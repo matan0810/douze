@@ -1,6 +1,5 @@
+import type { ReactNode } from 'react';
 import type { Mark } from '../../domain/marks';
-import { routeHash } from '../../domain/routes';
-import type { Standing } from '../../domain/scoring';
 import { useI18n } from '../../i18n/context';
 import { fit } from '../../stage/fit';
 import { Token } from '../../ui/Token';
@@ -10,67 +9,93 @@ import styles from './Standings.module.css';
 const BESIDE_POINTS = 0.6;
 const ONE_LINE = 14;
 
-interface Props {
-  year: number;
-  table: readonly Standing[];
-  me: string | undefined;
-  names: ReadonlyMap<string, string>;
-  mark: (id: string) => Mark;
+export interface Placed {
+  player: string;
+  rank: number;
+  total: number;
 }
 
-/** The champion's name and points under their ball, my place, and everyone else in a row. */
-export function Standings({ year, table, me, names, mark }: Props) {
+interface Props<T extends Placed> {
+  /** What they are first in. */
+  over: string;
+  table: readonly T[];
+  names: ReadonlyMap<string, string>;
+  mark: (id: string) => Mark;
+  /** Under the first one, such as my own place. */
+  note?: ReactNode;
+  /** What stands under a name in the row, beside the place; the points unless said. */
+  small?: (row: T) => ReactNode;
+  /** A player's page, or what a tap on them does; without either they are only shown. */
+  href?: (id: string) => string;
+  onOpen?: (id: string) => void;
+}
+
+/** The first one's name and points under their ball, and everyone else in a row. */
+export function Standings<T extends Placed>(props: Props<T>) {
+  const { over, table, names, mark, note, small, href, onOpen } = props;
   const { t, language } = useI18n();
-  const name = (s: Standing) => names.get(s.player) ?? s.player;
-  const href = (s: Standing) => routeHash({ name: 'player', year, id: s.player });
+  const name = (s: Placed) => names.get(s.player) ?? s.player;
   const first = table.filter((s) => s.rank === 1);
   const [champion] = first;
-  const mine = table.find((s) => s.player === me);
   if (!champion) return null;
   const title = new Intl.ListFormat(language, { type: 'conjunction' }).format(first.map(name));
-  const heading = (
-    <h1
-      className={`stage-title ${styles.name}`}
-      style={{ fontSize: fit(title.slice(0, ONE_LINE), 138, BESIDE_POINTS) }}
-    >
-      {title}
-    </h1>
-  );
+  const one = first.length === 1;
+  const way = (id: string) => (href ? { href: href(id) } : onOpen && { onOpen: () => onOpen(id) });
 
   return (
     <section className={styles.standings}>
-      <p className={styles.over}>{t.results.champion(year)}</p>
+      <p className={styles.over}>{over}</p>
       <div className={styles.first}>
-        {first.length === 1 ? (
-          <a href={href(champion)} className={styles.champion}>
-            {heading}
-            <span className={`${styles.points} num`}>{champion.total}</span>
-          </a>
-        ) : (
-          <>
-            {heading}
-            <span className={`${styles.points} num`}>{champion.total}</span>
-          </>
-        )}
+        <Way {...(one && way(champion.player))} className={styles.champion}>
+          <h1
+            className={`stage-title ${styles.name}`}
+            style={{ fontSize: fit(title.slice(0, ONE_LINE), 138, BESIDE_POINTS) }}
+          >
+            {title}
+          </h1>
+          <span className={`${styles.points} num`}>{champion.total}</span>
+        </Way>
       </div>
-      {mine && mine.rank > 3 && (
-        <p className={styles.mine}>{t.results.myPlace(mine.rank, table.length, mine.total)}</p>
-      )}
+      {note && <p className={styles.mine}>{note}</p>}
       {table.length > 1 && (
         <ol className={styles.row} aria-label={t.results.players}>
-          {table.slice(first.length === 1 ? 1 : 0).map((s) => (
+          {table.slice(one ? 1 : 0).map((s) => (
             <li key={s.player}>
-              <a href={href(s)} className={styles.player}>
+              <Way {...way(s.player)} className={styles.player}>
                 <Token mark={mark(s.player)} />
                 <strong className={styles.who}>{name(s)}</strong>
                 <span className="num">
-                  {s.rank} · {s.total}
+                  {s.rank} · {small ? small(s) : s.total}
                 </span>
-              </a>
+              </Way>
             </li>
           ))}
         </ol>
       )}
     </section>
   );
+}
+
+interface WayProps {
+  href?: string;
+  onOpen?: () => void;
+  className: string | undefined;
+  children: ReactNode;
+}
+
+/** A link, a button, or neither: the same box each time. */
+function Way({ href, onOpen, className, children }: WayProps) {
+  if (href)
+    return (
+      <a href={href} className={className}>
+        {children}
+      </a>
+    );
+  if (onOpen)
+    return (
+      <button type="button" className={className} onClick={onOpen}>
+        {children}
+      </button>
+    );
+  return <div className={className}>{children}</div>;
 }

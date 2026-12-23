@@ -16,12 +16,7 @@ export function RehearsalScreen() {
   const [ending, setEnding] = useState<Ending>('clear');
   return (
     <div className={styles.page}>
-      <PageTitle
-        eyebrow={t.eyebrow.admin}
-        start={t.rehearsal.titleStart}
-        end={t.rehearsal.titleEnd}
-        lead={t.rehearsal.lead}
-      />
+      <PageTitle title={t.rehearsal.title} lead={t.rehearsal.lead} />
       <div className={styles.stack}>
         <section className={styles.section}>
           <label className="section-label" htmlFor="players">

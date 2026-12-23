@@ -1,29 +1,23 @@
 import type { ReactNode } from 'react';
+import { fit } from '../stage/fit';
 import styles from './PageTitle.module.css';
 
 interface Props {
-  /** The spaced Latin line above the title, the same in both languages. */
-  eyebrow: string;
-  start: string;
-  end: string;
-  lead: ReactNode;
-  /** Controls beside the title, such as the year. */
+  title: string;
+  lead?: ReactNode;
+  /** A way back, or a control that belongs to the whole page. */
   aside?: ReactNode;
 }
 
-/** A page's heading: an eyebrow, then a thin title whose first word catches the light. */
-export function PageTitle({ eyebrow, start, end, lead, aside }: Props) {
+/** The heading of a page with no ball on it: its name, large, in the light the ball left. */
+export function PageTitle({ title, lead, aside }: Props) {
   return (
     <div className={`${styles.title} rise`}>
-      <span className={`eyebrow text-brand ${styles.eyebrow}`}>{eyebrow}</span>
-      <div className={styles.row}>
-        <h1>
-          <span className="text-brand">{start}</span>
-          {end}
-        </h1>
-        {aside}
-      </div>
-      <p className={styles.lead}>{lead}</p>
+      <h1 className="stage-title" style={{ fontSize: fit(title, 88) }}>
+        {title}
+      </h1>
+      {lead && <p className={styles.lead}>{lead}</p>}
+      {aside}
     </div>
   );
 }

@@ -10,12 +10,7 @@ export function PrivacyScreen() {
   const { t } = useI18n();
   return (
     <div className={styles.page}>
-      <PageTitle
-        eyebrow={t.eyebrow.privacy}
-        start={t.privacy.titleStart}
-        end={t.privacy.titleEnd}
-        lead={t.privacy.lead}
-      />
+      <PageTitle title={t.privacy.title} lead={t.privacy.lead} />
       <div className={styles.sections}>
         {t.privacy.sections.map((section) => (
           <section key={section.title} className={styles.section}>

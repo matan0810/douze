@@ -23,7 +23,7 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* Syne, for the Douze wordmark, the eyebrows and large numerals only: one weight, Latin. */
+/* Syne, for the Douze wordmark only: one weight, Latin. */
 @font-face {
   font-family: Syne;
   font-style: normal;

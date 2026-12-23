@@ -76,7 +76,6 @@
   --font-display: var(--font);
   --display-weight: 800;
   --display-stretch: 100%;
-  --font-brand: Syne, var(--font);
   --font-stage: Karantina, var(--font);
 
   --radius: 14px;
@@ -256,23 +255,6 @@ button:disabled {
   font-weight: 700;
 }
 
-/* A player's card, filled with their colour (--pc) and standing on it like a game piece. */
-.piece-card {
-  border: 2px solid var(--pc);
-  background: color-mix(in srgb, var(--pc) 22%, var(--card));
-  box-shadow: 0 6px 0 color-mix(in srgb, var(--pc) 55%, #000);
-}
-
-/* The leader's card: lit gold around it. */
-.piece-card-first {
-  border-color: var(--brand-gold);
-  background: linear-gradient(
-    100deg,
-    color-mix(in srgb, var(--pc) 34%, var(--velvet)),
-    color-mix(in srgb, var(--light-violet) 40%, var(--velvet))
-  );
-}
-
 /* A hairline frame: the only kind of panel. A lit one marks what matters most. */
 .frame {
   border: 1px solid var(--line);
@@ -286,24 +268,6 @@ button:disabled {
 .panel {
   border-radius: var(--radius);
   overflow: hidden;
-}
-
-/* The brand's light on a word: the first word of a title, a winning score. */
-.text-brand {
-  background-image: var(--brand);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* The line of spaced Latin capitals above a title. */
-.eyebrow {
-  display: block;
-  font-family: var(--font-brand);
-  font-size: 11px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: 0.42em;
 }
 
 .btn {
@@ -422,12 +386,11 @@ button:disabled {
   border-color: rgb(249 168 212 / 60%);
 }
 
+/* The heading of a part of a page. */
 .section-label {
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.3;
 }
 
 .note {

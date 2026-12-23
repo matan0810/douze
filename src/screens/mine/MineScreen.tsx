@@ -46,7 +46,7 @@ export function MineScreen({ source }: { source: GroupGames }) {
     );
   return (
     <div className={styles.page}>
-      <PageTitle eyebrow={t.eyebrow.group} start={t.nav.mine} end="" lead="" />
+      <PageTitle title={t.nav.mine} />
       <div className="empty frame">
         <p>{t.groupYear.noYears}</p>
       </div>

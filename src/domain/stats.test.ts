@@ -5,10 +5,11 @@ import {
   careers,
   consensus,
   countryGrid,
+  duelsOf,
   gameStandings,
-  headToHead,
   insights,
   rivalries,
+  rivalriesOf,
 } from './stats';
 import { game2026 } from './testGame';
 
@@ -49,16 +50,20 @@ describe('what the 2026 final taught us', () => {
   });
 
   it('counts who was closer, pair by pair, in table order', () => {
-    expect(headToHead(game)).toEqual([
+    expect(duelsOf(game, 'matan')).toEqual([
       { a: 'matan', b: 'adi', aCloser: 9, bCloser: 8, even: 8 },
       { a: 'matan', b: 'ori', aCloser: 13, bCloser: 7, even: 5 },
-      { a: 'adi', b: 'ori', aCloser: 10, bCloser: 10, even: 5 },
     ]);
+    expect(duelsOf(game, 'ori')).toEqual([
+      { a: 'ori', b: 'matan', aCloser: 7, bCloser: 13, even: 5 },
+      { a: 'ori', b: 'adi', aCloser: 10, bCloser: 10, even: 5 },
+    ]);
+    expect(duelsOf(game, 'nobody')).toEqual([]);
   });
 
   it('has nothing to teach before the result', () => {
     expect(insights({ ...game, result: null })).toBeUndefined();
-    expect(headToHead({ ...game, result: null })).toEqual([]);
+    expect(duelsOf({ ...game, result: null }, 'matan')).toEqual([]);
   });
 });
 
@@ -110,6 +115,17 @@ describe('rivalries and surprises', () => {
   it('adds the finals up, the same person joined by id', () => {
     const r = rivalries([game2026(), { ...game2026(), year: 2027 }]);
     expect(r.find((x) => x.a.key === 'matan' && x.b.key === 'adi')?.aWins).toBe(2);
+  });
+
+  it('turns every pair to the side of the person asked about', () => {
+    const of = rivalriesOf([game2026()], 'ori').map((r) => [r.a.key, r.aWins, r.bWins, r.b.key]);
+    expect(of).toHaveLength(2);
+    expect(of).toEqual(
+      expect.arrayContaining([
+        ['ori', 0, 1, 'matan'],
+        ['ori', 0, 1, 'adi'],
+      ]),
+    );
   });
 
   it('every country has its surprise and who was closest: Israel beat our 5.7 by far', () => {

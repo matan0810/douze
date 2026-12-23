@@ -29,9 +29,10 @@ the podium, in the reveal and in the results. Before it: "the party" (a violet n
 game pieces, 2026-11-27), "a game show on velvet", and the first site's "light on velvet". It
 is not to be redesigned without the owner asking.
 
-It is built in parts: the stage, the home page, _My prediction_, the reveal, the results and the
-players' cards have it; the rest of the pages follow (issue #11), and until then stand in the
-same room with their earlier shapes.
+Every page is built in it (issue #11). A page about someone or something opens on the ball
+(`StagePage`): who or what it is about on the ball, its name large under it, and the details after;
+on a wide screen the ball and its words stay in sight at the side while the details scroll. A page
+of settings or text has no ball, only its name, large, in the light the ball left (`PageTitle`).
 
 - **The stage** (`src/stage/`) is drawn on canvas, behind every page. A page gives the ball a place,
   an element of its own layout (`StageBall`), and something to show; the ball travels there
@@ -55,7 +56,7 @@ of joining the winning two.
   in the sky's purples, pinks and gold, lit from the top left (`scripts/ball.ts`).
 - **The wordmark** is _Douze_ in Syne 800 with the mirror ball for its O, always left to
   right: pink into the ball, purple out of it, then gold (`src/ui/Wordmark.tsx`, the
-  `--brand-*` tokens). It is the name in the bar, in every state, and the title of the home
+  `--brand-*` tokens). It is the name in the bar, in every state, and the title of the opening
   page, followed there by the slogan.
 - **Its files** are drawn by `node scripts/brand.ts` and committed: the ball and the
   favicon (SVG), the home-screen icons (180, 192, 512 px) and the card a chat shows for the
@@ -69,7 +70,7 @@ of joining the winning two.
 
 - **Tokens and shared forms** are in `src/styles/global.css`: the night, the brand
   gradient and its hairline, the metals, the pieces, the closeness colours, the fonts, the
-  radii; and the forms `frame`, `text-brand`, `eyebrow`, buttons (`btn-primary` for the one
+  radii; and the forms `stage-title`, `stage-cta`, `stage-chip`, `stage-hit`, `section-label`, `frame`, buttons (`btn-primary` for the one
   main action, `btn-line` for the rest, `btn-quiet` for a step back), `input`, `note`, and
   the entrances `rise`, `fade`, `land` and `slapped` (shared classes: an animation named
   inside a CSS Module is renamed locally and never runs). Components use them and their own
@@ -78,37 +79,30 @@ of joining the winning two.
   member gets the first one nobody there has. The archive's
   players name theirs in `players.json` (Matan pink, Adi cyan, Ori violet); a player added
   on a device takes the first one free in that final. Their token is a glossy ball in that colour
-  with their initial; their card (`piece-card`) is edged in it, filled with a fifth of it
-  and stands on a darker step of it; their bar is in it and their points stand white on
-  it, on every screen and in the share image. The leader's card is edged in gold
-  (`piece-card-first`).
+  with their initial; from the ninth person, in two (above). Their own ball, their card and what is
+  chosen of theirs are lit in it.
 - **Shapes.** Corners of 14 px (`--radius`), rows and cards 18 to 22 px, stickers and
   chips round (`--pill`). Buttons stand on a 4 px shadow and go down when pressed.
 - **Colour.** Velvet black and ivory, the players' pieces, and the brand gradient (pink,
-  violet, gold) where the eye should go: the main action, the leader's outline, the tab
-  shown, the first word of a title, the eyebrow. Gold, silver and bronze only for the first
-  three places.
+  violet, gold) for the wordmark and for what is chosen of several. The main action of a page is
+  white; gold marks a hit, a real place and a score between two.
 - **Closeness**, wherever a predicted place meets the actual one, in the brand's light:
   exact in gold, within 2 in pink, within 5 in violet, beyond in ash (`closeness.ts`, the
   `--exact`, `--near`, `--off`, `--far` tokens).
 - **Type.** Karantina (`--font-stage`, bundled) for titles and names on the stage: tall and
   narrow, so a long name is still large on a phone; never for digits. Rubik (variable, bundled): rounded and friendly, regular for text and heavy
   (800) for titles, scores and big numbers (`--font`, `--font-display`, `--display-weight`).
-  Syne (`--font-brand`) for the wordmark, the eyebrows and large numerals only (its digits
+  Syne for the wordmark only (its digits
   are unreadable small). Earlier: Noto Sans Hebrew, thin and narrow, for "light on velvet".
-- **Eyebrows**: a spaced Latin line above every title, the same in both languages
-  (_LEADERBOARD · 2026_, _THE PLAYERS · 2026_, _SEMI-FINAL 1 · 2026_, _THE SEASON · 2026_,
-  _SETTINGS · 2026_, _STATISTICS · 2026_, _ALL THE YEARS_).
-- **Places**: two-digit numerals. In the table, large in Syne, outlined, the first three
-  filled with their metal; in lists, small in the text face, the first three in their
-  metal colour.
+- **Titles**: a page's name in Karantina, and the headings of its parts in white, 800, at the reading
+  start; nothing spaced or in small capitals.
+- **Places** are plain numbers in the text face, 1, 2, 3, heavy where they are the point of the row.
 - **Icons**: thin lines with square ends (`src/ui/Icon.tsx`). Flags are the only pictures
   in colour.
 - **Stickers** of reward on the table (rules in section 4), slapped on at a tilt.
 - **Motion**: the ball travels from place to place and its mirrors turn one by one; in the
   reveal the columns rise as the points come in, and the champion gets confetti in their own
-  colours. A semi's table and a group's year still land row by row, from the last place to the
-  first, 0.35 s apart, with the stickers slapped on after. Elsewhere content rises a few pixels
+  colours. Elsewhere content rises a few pixels
   into place. All of it stops with reduced motion: numbers appear at once.
 - **Phones**: below 820 px the four screens are tabs at the foot of the screen, each an icon over
   its word, and the bar keeps the name, the group and the person. A scene of the reveal is one
@@ -224,8 +218,9 @@ the whole site is their group.
   (`src/data/`), and, in a group, from the official year (above); a result saved on a
   device by an older release is ignored (`withArchiveResults`). There is no live mode, and no
   result without a group. Arrows of rank change on the night wait for a live data source
-  (issue #3). The table can be shared as a picture (_Share the table_; 1080 px wide, in the
-  page's language).
+  (issue #3). The table can be shared as a picture (_Share the table_, `src/export/`;
+  1080 px wide, in the page's language): the champion's own ball lighting it, their name and points,
+  and everyone else under them, in two columns from the seventh on.
 - **A player's card** opens from every place their ball or token leads to: their place and
   points, their words of praise, their stickers, their first ten with the hits marked, and,
   folded, the points country by country.
@@ -286,19 +281,27 @@ the whole site is their group.
 
 - **Stages**: a year with semis shows chips above the champion, _Final · Semi-final 1 ·
   Semi-final 2 · Season_.
-- **Semi-final** (per year and semi): who qualified, lit (read only, like the final's
-  result); how far each player's pick is, made in _My prediction_ by tapping (the first ten taps go through, the next is 11th; a tap on
-  a chosen country takes it back); and the semi's table, landing like the final's, with
-  each pick's flag lit if it went through and faded if not.
-- **Season**: the final, each semi, the bonus and the total, by total.
-- **Statistics** (per final, once there is a result and a complete prediction):
+- **Semi-final** (per year and semi): its champion on the ball, everyone after them in a row, and the
+  semi's countries: who qualified and who stayed out, the most believed in first, each with whoever
+  had named it (`believers`; me first, up to four and then a number). A tap on a player opens their
+  card: the ten and the eleventh, lit where they were right. The pick itself is made in _My
+  prediction_ by tapping (the first ten taps go through, the next is 11th; a tap on a chosen
+  country takes it back).
+- **Season**: its champion on the ball, and a table of where the points came from: the final, each
+  semi, the bonus and the total. A year whose season is off says so.
+- **Statistics** (per final, once there is a result and a complete prediction). What was learned is
+  told one thing at a time on the stage (_What else?_ goes on, and each can be asked for): the
+  country, or the person, on the ball, a sentence, and for a country a line of all the places with
+  everyone standing where they put it and a beam of light where it finished (`Rail`; `lanes.ts` keeps
+  people from covering each other, so it reads with forty). Then the wall of countries, one
+  person at a time, and the host and the big five:
   - _The surprise_ and _the letdown_: the countries that finished furthest above and below
     our average prediction.
   - _Wisdom of the crowd_: our average prediction, scored, and where it would have
     finished. Countries level on average keep the order of the field.
   - _The prophet_: who placed the winner highest.
   - _Agreement_ and _disagreement_: the smallest and largest spread of predicted places.
-  - _What your prediction says about you_, a card per player (`profile.ts`): _top-ten
+  - _What your prediction says about you_, one person at a time, me first (`profile.ts`): _top-ten
     hits_ (of the real top ten, how many were in theirs: 2026 Matan 9, Adi and Ori 8);
     _the biggest miss_ (Adi and Ori Lithuania, Matan Austria); _the bold call_, the place
     furthest from the group's average that came out closer than it (Matan's Germany: 23rd
@@ -310,19 +313,20 @@ the whole site is their group.
     finished (2nd; we said 5, 5 and 7); _the host and the big five_, the countries in the
     final without a semi, each of us against the result (the United Kingdom last for all
     of us, and last; Austria, the host, 24th).
-  - _Country by country_: every prediction against the result, in the closeness colours,
-    with each country's _surprise_ (our average less its real place) and who was closest.
-  - _Head to head_: for every pair, in how many countries each was closer.
-- **Stickers** (`src/domain/badges.ts`), at most two per player, in this order: _Champion!_
+  - _Country by country_: a wall of flags in the real order, each with its _surprise_ (our average
+    less its real place); a tap puts the flag on the ball, with everyone's places.
+  - _Head to head_, with the person chosen: in how many countries each of the others was closer than
+    them, in the order of the table, five and then the rest on a tap.
+- **Stickers** (`src/domain/badges.ts`), on a player's card, at most two each, in this order: _Champion!_
   for first place; _So close!_ for second within 15 points of first; _N spot on_ for the
   most exact places (at least two); _Prophet_ for whoever put the winner highest. In 2026:
   Matan champion and prophet, Adi so close (13 behind), Ori 3 spot on. A semi's table
   gives the champion, _Perfect!_ for all ten qualifiers and _11th in_ when the reserve went
-  through (at most two); the season's, the champion and _Perfect!_ for a perfect semi. In
+  through (at most two). In
   2026: semi 1 Ori champion, Adi 11th in; semi 2 Ori and Matan champions, both 11th in.
-- **All the years**: each final with its winner, the all-time table by titles, then
-  average share of the maximum, then points, and the _rivalries_: for every pair of us, in
-  how many finals each finished above the other, like a fixture's score. The same person is joined across years by
+- **All the years**: whoever has the most titles on the ball; each final with its winner, the all-time table by titles, then
+  average share of the maximum, then points, and the _rivalries_ of one person at a
+  time, me first: in how many finals each finished above the other, like a fixture's score. The same person is joined across years by
   their archive id; players added on a device, by name.
 - **Groups**: a group is the people who play together,
   each signed in with their own Google account, from any device (the template's `SERVER.md`,

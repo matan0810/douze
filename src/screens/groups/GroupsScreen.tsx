@@ -41,12 +41,7 @@ export function GroupsScreen() {
 
   return (
     <div className={styles.page}>
-      <PageTitle
-        eyebrow={t.eyebrow.groups}
-        start={t.groups.titleStart}
-        end={t.groups.titleEnd}
-        lead={t.groups.lead}
-      />
+      <PageTitle title={t.groups.title} lead={t.groups.lead} />
       <div className={styles.stack}>
         <section className={styles.section} aria-labelledby="mine">
           <h2 id="mine" className="section-label">

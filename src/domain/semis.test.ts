@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { archive } from './archive';
 import { gameFromEdition } from './game';
 import { season2026 } from './testSeason';
-import { isCompletePick, qualifierCount, scoreSemiPick, semiStandings } from './semis';
+import { believers, isCompletePick, qualifierCount, scoreSemiPick, semiStandings } from './semis';
 import { seasonStandings } from './season';
 
 describe('the rule of a semi', () => {
@@ -127,5 +127,34 @@ describe('the earlier years in the archive', () => {
   it('keep the semis out of the season: not everyone played every stage', () => {
     expect(edition(2024).season).toBe(false);
     expect(edition(2025).season).toBe(false);
+  });
+});
+
+describe('who believed in each country of a semi', () => {
+  it('counts the ten and the eleventh, the most believed in first, and who qualified', () => {
+    const semi = {
+      countries: ['a', 'b', 'c'],
+      qualifiers: ['a', 'b'],
+      predictions: [
+        { player: 'x', picks: ['b', 'c'], reserve: 'a' },
+        { player: 'y', picks: ['b', 'a'], reserve: 'c' },
+        // Never finished, so it is not scored and not counted.
+        { player: 'z', picks: ['c'], reserve: null },
+      ],
+    };
+    expect(believers(semi)).toEqual([
+      { country: 'a', qualified: true, players: ['x', 'y'] },
+      { country: 'b', qualified: true, players: ['x', 'y'] },
+      { country: 'c', qualified: false, players: ['x', 'y'] },
+    ]);
+    expect(believers({ ...semi, qualifiers: null })[0]?.qualified).toBeNull();
+  });
+
+  it('2026: all who picked a semi are counted as often as they named a country', () => {
+    const semi = archive.editions.find((e) => e.year === 2026)?.semis?.[0];
+    if (!semi) throw new Error('no semi');
+    const full = semi.predictions.filter((p) => isCompletePick(p, semi)).length;
+    const named = believers(semi).reduce((sum, c) => sum + c.players.length, 0);
+    expect(named).toBe(full * 11);
   });
 });

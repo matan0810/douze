@@ -45,9 +45,7 @@ export function AdminYearScreen({ year }: { year: number }) {
   return (
     <div className={styles.page}>
       <PageTitle
-        eyebrow={t.eyebrow.admin}
-        start={t.admin.yearStart}
-        end={t.admin.yearEnd(year)}
+        title={t.eurovision(year)}
         lead={published ? t.admin.yearLead : t.admin.newYearLead}
         aside={
           <a className="btn btn-quiet" href={routeHash({ name: 'admin' })}>

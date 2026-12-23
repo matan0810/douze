@@ -89,3 +89,24 @@ export function semiStandings(semi: Semi): SemiScore[] {
     .sort((a, b) => b.points - a.points);
   return scores.map((s) => ({ ...s, rank: 1 + scores.filter((o) => o.points > s.points).length }));
 }
+
+export interface Believed {
+  country: string;
+  /** Null until it is known who did. */
+  qualified: boolean | null;
+  /** Whoever named it, among the ten or as the eleventh. */
+  players: string[];
+}
+
+/** Every country of a semi and who said it would qualify, the most believed in first. */
+export function believers(semi: Semi): Believed[] {
+  return semi.countries
+    .map((country) => ({
+      country,
+      qualified: semi.qualifiers && semi.qualifiers.includes(country),
+      players: semi.predictions
+        .filter((p) => isCompletePick(p, semi) && [...p.picks, p.reserve].includes(country))
+        .map((p) => p.player),
+    }))
+    .sort((a, b) => b.players.length - a.players.length);
+}

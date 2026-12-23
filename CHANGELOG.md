@@ -15,6 +15,32 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ## [Unreleased]
 
+### Added
+
+- Statistics, told one thing at a time: the country or the person on the ball, and a line showing where
+  each of us put it and where it finished. A tap on any flag puts it on the ball.
+- A semi's page shows, beside every country, who had said it would qualify, and a tap on a player opens
+  their ten and their eleventh.
+- A group's year, once closed, shows everyone's predictions one person at a time.
+
+### Changed
+
+- The mirror ball is on every page: the statistics, the semis, the season, all the years and the
+  opening page open on it, and the group's pages, the admin's and the privacy page have its titles and
+  its light. On a wide screen the ball stays beside the details.
+- _What your prediction says about you_, _Head to head_ and the rivalries show one person at a time, chosen
+  from everyone, so they work in a group of forty.
+- The shared picture of the table has the champion's own ball, their name and points, and everyone else
+  under them.
+- The card a chat shows for the site's address is lit by the ball, with the slogan in the site's
+  lettering.
+- In Hebrew a prediction is called by one word everywhere: ניחוש.
+
+### Fixed
+
+- With reduced motion, the ball could keep showing the last person or flag after the page moved on.
+- The question mark on the chat card was in another font.
+
 ## [0.10.0] - 2026-12-23
 
 ### Added

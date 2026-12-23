@@ -30,7 +30,7 @@ export function GroupScreen({ id }: { id: string }) {
   if (state.kind !== 'ready')
     return (
       <div className={styles.page}>
-        <PageTitle eyebrow={t.eyebrow.group} start={t.nav.groups} end="" lead="" />
+        <PageTitle title={t.nav.groups} />
         {state.kind === 'loading' && <p className={styles.muted}>{t.group.loading}</p>}
         {state.kind === 'failed' && (
           <div className={styles.actions}>
@@ -76,9 +76,7 @@ export function GroupScreen({ id }: { id: string }) {
   return (
     <div className={styles.page}>
       <PageTitle
-        eyebrow={t.eyebrow.group}
-        start={view.name}
-        end=""
+        title={view.name}
         lead={manager ? t.manage.lead : t.groups.as(memberName(view.me, language))}
       />
       <div className={styles.stack}>

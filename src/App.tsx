@@ -75,9 +75,9 @@ function Site({ route }: { route: Route }) {
       mine: t.nav.mine,
       group: t.account.theGroup,
       groupYear: t.nav.groups,
-      join: t.join.titleStart + t.join.titleEnd,
-      signedIn: t.signIn.titleStart + t.signIn.titleEnd,
-      privacy: t.privacy.titleStart + t.privacy.titleEnd,
+      join: t.join.title,
+      signedIn: t.signIn.title,
+      privacy: t.privacy.title,
       admin: t.admin.open,
       rehearsal: t.rehearsal.name,
     };

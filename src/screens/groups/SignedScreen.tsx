@@ -33,12 +33,7 @@ export function SignedScreen({ code }: { code: string }) {
 
   return (
     <div className={styles.page}>
-      <PageTitle
-        eyebrow={t.eyebrow.groups}
-        start={t.signIn.titleStart}
-        end={t.signIn.titleEnd}
-        lead=""
-      />
+      <PageTitle title={t.signIn.title} />
       {failed ? (
         <div className={styles.actions}>
           <p className="note note-warn" role="alert">
