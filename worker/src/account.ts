@@ -44,6 +44,40 @@ export function forgetAccount(sql: Sql, accountId: string): Statement[] {
   ];
 }
 
+/**
+ * Parts names from their accounts and keeps what they predicted: the group's history stays
+ * whole, and the person can claim the name again with an invitation. A name that never
+ * predicted anything is only deleted. `where` picks the members, by its one parameter.
+ */
+export function partFromGroups(
+  sql: Sql,
+  where: 'id = ?1' | 'account_id = ?1',
+  value: string,
+): Statement[] {
+  return [
+    sql
+      .prepare(
+        `DELETE FROM members WHERE ${where}
+           AND NOT EXISTS (SELECT 1 FROM entries e WHERE e.member_id = members.id)`,
+      )
+      .bind(value),
+    sql.prepare(`UPDATE members SET account_id = NULL, role = 'member' WHERE ${where}`).bind(value),
+  ];
+}
+
+/**
+ * An account idle too long: the groups it is alone in, its sessions and itself. Nobody asked
+ * for this deletion, so its names and predictions stay in the groups others are in.
+ */
+export function forgetIdleAccount(sql: Sql, accountId: string): Statement[] {
+  const [ownGroups, ...rest] = forgetAccount(sql, accountId);
+  return [
+    ...(ownGroups ? [ownGroups] : []),
+    ...partFromGroups(sql, 'account_id = ?1', accountId),
+    ...rest,
+  ];
+}
+
 /** DELETE /me: the person's account and everything it holds, unless a group still needs it. */
 export async function deleteMe(request: Request, env: Env): Promise<Response> {
   const who = await signedIn(request, env);

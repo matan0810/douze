@@ -2,7 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { LIMITS } from '../../shared/config';
 import { parseGroupView, parseJoined, parsePreview } from '../../shared/groups';
 import { newToken } from '../../shared/tokens';
-import { account, call, create, env, joinAs, joined } from '../test/client';
+import {
+  account,
+  addPrediction,
+  call,
+  create,
+  env,
+  joinAs,
+  joined,
+  memberAccount,
+} from '../test/client';
 
 describe('a group', () => {
   it('is made by its owner, who gets the invite, once', async () => {
@@ -270,6 +279,15 @@ describe('leaving and deleting', () => {
       token: made.token,
     });
     expect(await owner.json()).toMatchObject({ code: 'owner-stays' });
+  });
+
+  it('keeps the name and predictions of a player who leaves, to claim again', async () => {
+    const made = await create();
+    const adi = await joined(made.group.id, made.invite, 'עדי');
+    addPrediction(made.group.id, adi.group.me.id);
+    await call('DELETE', `/groups/${made.group.id}/members/me`, { token: adi.token });
+    expect(memberAccount(adi.group.me.id)).toBeNull();
+    expect(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM entries').get()).toEqual({ n: 1 });
   });
 
   it('deletes the group only for the owner who types its name, and everything goes', async () => {

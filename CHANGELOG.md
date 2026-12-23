@@ -15,6 +15,12 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ## [Unreleased]
 
+### Fixed
+
+- Leaving a group, or an account deleted after 24 idle months, no longer deletes the person's
+  past predictions: the name and its history stay in the group, and can be claimed again with
+  an invitation. Only "Delete my account" removes them.
+
 ## [0.8.0] - 2026-12-23
 
 ### Added

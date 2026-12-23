@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { parseMe, parseSession } from '../../shared/accounts';
-import { call, create, env, joinAs } from '../test/client';
+import { addPrediction, call, create, env, joinAs, joined, memberAccount } from '../test/client';
 import { codeOf, finish, lastTokenRequest, ok, SITE, start, withGoogle } from '../test/google';
 import { handle } from './app';
 import { forgetAccount } from './account';
@@ -229,6 +229,22 @@ describe('deleting what has had its time', () => {
     expect(
       env.DB.raw.prepare("SELECT COUNT(*) AS n FROM groups WHERE name = 'ישנה'").get(),
     ).toEqual({ n: 0 });
+  });
+
+  it('keeps the name and predictions of an idle account in its group, free to claim again', async () => {
+    const made = await create();
+    const adi = await joined(made.group.id, made.invite, 'עדי');
+    addPrediction(made.group.id, adi.group.me.id);
+    const now = Date.now();
+    env.DB.raw
+      .prepare('UPDATE accounts SET last_seen_at = ? WHERE id = ?')
+      .run(now - 800 * 24 * 60 * 60 * 1000, adi.account);
+    await cleanUp(env, now);
+    expect(
+      env.DB.raw.prepare('SELECT COUNT(*) AS n FROM accounts WHERE id = ?').get(adi.account),
+    ).toEqual({ n: 0 });
+    expect(memberAccount(adi.group.me.id)).toBeNull();
+    expect(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM entries').get()).toEqual({ n: 1 });
   });
 
   it('keeps an idle account that owns a group others are in', async () => {

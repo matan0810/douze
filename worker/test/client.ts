@@ -104,3 +104,24 @@ export async function joined(groupId: string, invite: string, name: string) {
   if (!made) throw new Error('not joined');
   return { ...made, token: who.token, account: who.id };
 }
+
+/** A finished prediction of a past year, straight in the database. */
+export function addPrediction(groupId: string, memberId: string) {
+  env.DB.raw
+    .prepare(
+      "INSERT INTO stages (group_id, year, stage, countries, lock_at, joker) VALUES (?, 2024, 'final', '[]', 1, 0)",
+    )
+    .run(groupId);
+  env.DB.raw
+    .prepare(
+      `INSERT INTO entries (group_id, year, stage, member_id, body, complete, updated_at)
+       VALUES (?, 2024, 'final', ?, '{}', 1, 1)`,
+    )
+    .run(groupId, memberId);
+}
+
+/** The account a name belongs to: null for a freed name, undefined for a deleted one. */
+export function memberAccount(memberId: string): unknown {
+  return env.DB.raw.prepare('SELECT account_id FROM members WHERE id = ?').get(memberId)
+    ?.account_id;
+}

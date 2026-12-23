@@ -196,7 +196,7 @@ const he = {
     releaseConfirm: (name: string) =>
       `לשחרר את השם ${name} מהחשבון שלו? מי שהשם שלו יוכל לתפוס אותו מחדש עם קישור ההזמנה.`,
     leave: 'יציאה מהקבוצה',
-    leaveConfirm: 'לצאת מהקבוצה? אפשר לחזור עם קישור הזמנה.',
+    leaveConfirm: 'לצאת מהקבוצה? השם והניחושים שלכם נשמרים בה, ואפשר לחזור אליהם עם קישור הזמנה.',
     remove: 'מחיקת הקבוצה',
     removePrompt: (name: string) => `כדי למחוק את כל מה שבקבוצה, הקלידו את שמה: ${name}`,
     audit: 'יומן פעולות',
@@ -307,7 +307,7 @@ const he = {
       },
       {
         title: 'לכמה זמן',
-        text: 'התחברות נשארת שנה, או עד שמתנתקים. חשבון שלא נעשה בו שימוש 24 חודשים נמחק, ונתונים שזמנם עבר נמחקים אוטומטית כל כמה דקות.',
+        text: 'התחברות נשארת שנה, או עד שמתנתקים. חשבון שלא נעשה בו שימוש 24 חודשים נמחק, והשם והחיזויים שלו נשארים בקבוצות שיש בהן אחרים. נתונים שזמנם עבר נמחקים אוטומטית כל כמה דקות.',
       },
       {
         title: 'איך מוחקים',
@@ -760,7 +760,8 @@ const en: Strings = {
     releaseConfirm: (name) =>
       `Free the name ${name} from their account? Its person can claim it again with the invitation.`,
     leave: 'Leave the group',
-    leaveConfirm: 'Leave the group? An invitation link brings you back.',
+    leaveConfirm:
+      'Leave the group? Your name and predictions stay in it, and an invitation link brings you back to them.',
     remove: 'Delete the group',
     removePrompt: (name) => `To delete everything in the group, type its name: ${name}`,
     audit: 'Activity log',
@@ -871,7 +872,7 @@ const en: Strings = {
       },
       {
         title: 'For how long',
-        text: 'A sign-in lasts a year, or until you sign out. An account not used for 24 months is deleted, and data whose time is up is deleted automatically every few minutes.',
+        text: 'A sign-in lasts a year, or until you sign out. An account not used for 24 months is deleted, while its names and predictions stay in groups others are in. Data whose time is up is deleted automatically every few minutes.',
       },
       {
         title: 'How to delete',

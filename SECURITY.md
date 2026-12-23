@@ -125,7 +125,8 @@ set out below. No name from Google, no email and no internet address.
 
 - Devices do not sync: a final entered on one phone stays there; groups share their members
   and their predictions, not yet the results (issue #1).
-- A player who leaves a group takes their predictions with them; a name that is freed keeps them.
+- A player who leaves a group, or whose account is deleted for being idle, leaves their name and
+  predictions in it, so the group's history stays whole; only "Delete my account" removes them.
 - A member is their Google account: whoever holds the session on a device, or a copy of the
   token from its storage, acts as that member until the session ends. A freed name can be
   claimed by anyone with the invitation, so the owner renews the link when it has gone too

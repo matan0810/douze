@@ -227,7 +227,9 @@ order is published.
     its name to confirm;
   - an admin _frees_ a player's name (a wrong claim: its person can claim it again) and
     reads the _log_: who joined, claimed, left, was named or freed, and when;
-  - every member can leave; the owner cannot, while the group is theirs.
+  - every member can leave; the owner cannot, while the group is theirs. The name and its
+    predictions stay in the group, free to claim again; so do those of an account deleted
+    for being idle. Only "Delete my account" removes them.
 
   Who may do what is one table (`shared/capabilities.ts`); the numbers (40 members, five
   groups a day from one address, names of up to 30 characters, …) are in

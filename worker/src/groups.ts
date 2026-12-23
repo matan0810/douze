@@ -10,7 +10,7 @@ import {
 } from '../../shared/groups';
 import { isSecret, newId } from '../../shared/ids';
 import { hashToken, newToken, tokenMatches } from '../../shared/tokens';
-import { accountCode } from './account';
+import { accountCode, partFromGroups } from './account';
 import { allow, caller, signedIn, type Caller } from './auth';
 import type { Env } from './env';
 import { HttpError, json, readJson } from './http';
@@ -311,7 +311,7 @@ export async function leave(request: Request, env: Env, groupId: string): Promis
   if (who.member.role === 'owner')
     throw new HttpError(409, 'The owner cannot leave; delete the group instead', 'owner-stays');
   await sql.batch([
-    sql.prepare('DELETE FROM members WHERE id = ?1').bind(who.member.id),
+    ...partFromGroups(sql, 'id = ?1', who.member.id),
     ...log(sql, groupId, who.member.name, 'member.leave', null),
   ]);
   return new Response(null, { status: 204 });
