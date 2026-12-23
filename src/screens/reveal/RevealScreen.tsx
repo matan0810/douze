@@ -1,100 +1,91 @@
-import { useState } from 'react';
-import { archive } from '../../domain/archive';
-import { playerPieces } from '../../domain/pieces';
-import { revealSteps } from '../../domain/reveal';
-import { routeHash } from '../../domain/routes';
+import { useMemo, useState } from 'react';
+import { scenes, told } from '../../domain/ceremony';
+import { UNKNOWN } from '../../domain/marks';
+import { praises } from '../../domain/praise';
 import { gameStandings } from '../../domain/stats';
 import { useI18n } from '../../i18n/context';
-import { useShownGame } from '../../state/shown';
-import { Facets } from '../../ui/Facets';
-import { PageTitle } from '../../ui/PageTitle';
-import { RevealCard } from './RevealCard';
-import styles from './RevealScreen.module.css';
+import { StageBall } from '../../stage/StageBall';
+import { useShown, useShownGame } from '../../state/shown';
+import { useMarks } from '../../state/useMarks';
+import { PlayerCard } from '../results/PlayerCard';
+import { Actions } from './Actions';
+import { CastContext, type Cast } from './cast';
+import styles from './Reveal.module.css';
+import { SceneView } from './SceneView';
+import { showOf, useSceneLight } from './sceneLight';
 
 /**
- * The reveal ceremony: the table told from the last place to the first, one tap at a time,
- * with a drum roll before the first place and the ball's facets for the champion.
+ * The reveal ceremony (DESIGN.md, section 4): the countries from the last to the first, each
+ * taking the players higher, and then the players themselves, up to the champion.
  */
 export function RevealScreen({ year }: { year: number }) {
   const { t, language } = useI18n();
   const game = useShownGame(year);
-  const [shown, setShown] = useState(0);
-  if (!game) return null;
-  const table = gameStandings(game);
-  const steps = revealSteps(table);
-  const names = new Map(game.players.map((p) => [p.id, p.name[language]]));
-  const pieces = playerPieces(game, archive.players);
-  const done = shown >= steps.length;
-  const last = shown === steps.length - 1;
-  const nextRank = steps[shown]?.[0]?.rank ?? 1;
-  const title = (
-    <PageTitle
-      eyebrow={t.eyebrow.reveal(year)}
-      start={t.reveal.titleStart}
-      end={t.reveal.titleEnd}
-      lead={t.reveal.lead}
-    />
-  );
+  const me = useShown().source?.group.me.id;
+  const marks = useMarks();
+  const [at, setAt] = useState(0);
+  const [card, setCard] = useState<string>();
 
-  if (!steps.length)
+  const cast = useMemo((): Cast | undefined => {
+    if (!game) return undefined;
+    const names = new Map(game.players.map((p) => [p.id, p.name[language]]));
+    const praise = praises(game);
+    return {
+      game,
+      table: gameStandings(game),
+      me,
+      name: (id) => names.get(id) ?? id,
+      mark: (id) => marks.get(id) ?? UNKNOWN,
+      praise: (id) => praise.get(id) ?? [],
+      open: setCard,
+    };
+  }, [game, me, marks, language]);
+  const list = useMemo(
+    () => (cast ? scenes(cast.table, cast.game.result?.length ?? 0) : []),
+    [cast],
+  );
+  const scene = list[at];
+  useSceneLight(scene, list[at + 1], cast);
+
+  if (!cast) return null;
+  if (!scene)
     return (
-      <div className={styles.page}>
-        {title}
-        <p className="empty frame">{t.reveal.noResult}</p>
+      <div className={`${styles.screen} ${styles.none}`}>
+        <StageBall show={{ kind: 'brand' }} className={styles.introBall} />
+        <h1 className="stage-title">{t.reveal.open}</h1>
+        <p>{t.reveal.noResult}</p>
       </div>
     );
 
   return (
-    <div className={styles.page}>
-      {title}
-      {done && (
-        <p className={`${styles.douze} slapped`} dir="ltr">
-          {t.reveal.douze}
-        </p>
-      )}
-      <ol className={styles.list} aria-live="polite">
-        {/* first place on top: the places fill from the bottom up */}
-        {[...steps].reverse().map((step, i) => {
-          const revealed = steps.length - 1 - i < shown;
-          const rank = step[0]?.rank ?? 0;
-          return revealed ? (
-            step.map((s) => (
-              <RevealCard
-                key={s.player}
-                standing={s}
-                name={names.get(s.player) ?? s.player}
-                piece={pieces.get(s.player) ?? 'violet'}
-              />
-            ))
-          ) : (
-            <li key={`hidden-${rank}`} className={styles.hidden}>
-              <span className={`${styles.place} num`}>{String(rank).padStart(2, '0')}</span>
-              <span className={styles.secret}>?</span>
-            </li>
-          );
-        })}
-      </ol>
-      <div className={styles.bar}>
-        {done ? (
-          <>
-            <button type="button" className="btn btn-line" onClick={() => setShown(0)}>
-              {t.reveal.again}
-            </button>
-            <a className="btn btn-primary" href={routeHash({ name: 'final', year, view: 'table' })}>
-              {t.reveal.toTable}
-            </a>
-          </>
-        ) : (
-          <button
-            type="button"
-            className={`btn btn-primary ${styles.next} ${last ? styles.drumroll : ''}`}
-            onClick={() => setShown(shown + 1)}
-          >
-            {last ? t.reveal.drumroll : t.reveal.next(nextRank)}
-          </button>
-        )}
+    <CastContext value={cast}>
+      <div className={styles.screen}>
+        <div key={scene.kind} className={styles.face}>
+          <StageBall show={showOf(scene, cast)} className={styles[`${scene.kind}Ball`]} />
+          {scene.kind === 'country' && (
+            <span className={`${styles.place} num`} aria-hidden="true">
+              {scene.place}
+            </span>
+          )}
+        </div>
+        <SceneView scene={scene} />
+        <Actions
+          scene={scene}
+          next={list[at + 1]}
+          paused={card !== undefined}
+          onNext={() => setAt(at + 1)}
+          onSkip={(place) =>
+            setAt(list.findIndex((s) => s.kind === 'country' && s.place === place))
+          }
+          onAgain={() => setAt(0)}
+        />
       </div>
-      {done && <Facets delayMs={200} />}
-    </div>
+      <PlayerCard
+        game={cast.game}
+        player={card}
+        secret={!told(scene)}
+        onClose={() => setCard(undefined)}
+      />
+    </CastContext>
   );
 }

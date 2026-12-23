@@ -86,6 +86,8 @@
   --tap: 40px;
   --gutter: 16px;
   --page: 1152px;
+  /* The width of a stage's words: a phone's, on every screen */
+  --stage-width: min(100vw - 2 * var(--gutter), 488px);
   --header: 64px;
   /* The height of the tabs at the foot of a phone's screen; none on a wide one */
   --tabs: 0px;
@@ -113,7 +115,7 @@ html {
   background: var(--night);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: calc(var(--header) + 16px);
+  scroll-padding-block: calc(var(--header) + 16px) calc(var(--tabs) + 8px);
 }
 
 body {
@@ -206,12 +208,12 @@ button:disabled {
   display: block;
   width: 100%;
   min-height: 52px;
-  padding: 13px 20px;
+  padding: 13px 12px;
   border: 0;
   border-radius: var(--pill);
   background: #fff;
   color: var(--on-piece);
-  font-size: 1.1rem;
+  font-size: min(1.1rem, 4.6vw);
   font-weight: 800;
   text-align: center;
   transition: transform 0.12s ease;
@@ -219,6 +221,21 @@ button:disabled {
 
 .stage-cta:active {
   transform: scale(0.96);
+}
+
+/* An exact place: slapped on wherever it happens. */
+.stage-hit {
+  display: inline-block;
+  flex: none;
+  padding: 0.14em 0.5em 0.18em;
+  border-radius: var(--pill);
+  background: var(--brand-gold);
+  box-shadow: 0 3px 0 #a07c00;
+  color: var(--on-piece);
+  font-family: var(--font-stage);
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(-8deg);
 }
 
 .stage-chip {

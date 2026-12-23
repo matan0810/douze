@@ -1,0 +1,70 @@
+.name {
+  position: relative;
+  margin-block-start: -0.24em;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.hits {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  margin-block-start: 8px;
+  font-weight: 800;
+}
+
+.hits :global(.stage-hit) {
+  font-size: 1.35rem;
+}
+
+.columns {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gain {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 36px;
+  font-size: 1.35rem;
+  font-weight: 900;
+  text-shadow: 0 1px 8px #000;
+}
+
+.slap {
+  font-size: 1.7rem;
+}
+
+.guess {
+  margin-block: 2px 7px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-shadow: 0 1px 6px #000;
+  white-space: nowrap;
+}
+
+.total {
+  font-size: min(1.8rem, 7vw);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.who {
+  overflow: hidden;
+  max-width: 90%;
+  font-size: min(1rem, 4vw);
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

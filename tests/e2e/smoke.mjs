@@ -115,46 +115,82 @@ async function main() {
     step('home: the mirror ball turning, the podium by titles, and what waits for me');
 
     await page.goto(`${base}/2026`);
-    const board = page.getByRole('region', { name: /טבלת מובילים/ });
-    await board.getByText('158', { exact: true }).waitFor();
-    assert.equal(await board.getByRole('listitem').count(), 3);
-    // Playwright counts a transparent element as visible: check that the rows really land.
-    await page.waitForFunction(
-      () => {
-        const rows = [...document.querySelectorAll('ol > li.land')];
-        return rows.length === 3 && rows.every((r) => getComputedStyle(r).opacity === '1');
-      },
-      null,
-      { timeout: 5000 },
-    );
-    await board.getByText('158', { exact: true }).waitFor();
-    await board.getByText('אלוף!').waitFor();
-    await board.getByText('כמעט!').waitFor();
-    await board.getByText('3 בול').waitFor();
-    await board.getByRole('link', { name: /מתן/ }).click();
+    await page.getByRole('heading', { level: 1, name: 'מתן' }).waitFor();
+    await page.getByText('אליפות 2026').waitFor();
+    const others = page.getByRole('list', { name: 'שאר השחקנים' });
+    await others.getByRole('link', { name: /עדי/ }).getByText('2 · 145').waitFor();
+    await others.getByRole('link', { name: /אורי/ }).getByText('3 · 139').waitFor();
+    // The real order, with where each of the three had put every country.
+    const order = page.getByRole('table', { name: 'מה ניחשנו, ומה קרה' });
+    assert.equal(await order.getByRole('row').count(), 26, 'a row per country and a header');
+    const romania = order.getByRole('row').filter({ hasText: 'רומניה' });
+    assert.equal(await romania.getByText('בול').count(), 2);
+    await page.getByRole('link', { name: 'מתן 158' }).click();
     await page.waitForFunction(() => /^#\/2026\/player\/[\w-]{22}$/.test(location.hash));
     matanId = await page.evaluate(() => location.hash.split('/').at(-1));
-    const breakdown = page.getByRole('dialog', { name: 'מתן' });
-    await breakdown.getByText('158 נק׳').waitFor();
-    assert.equal(await breakdown.getByRole('row').count(), 26, 'a row per country and a header');
+    const card = page.getByRole('dialog', { name: 'מתן' });
+    await card.getByText('מקום 1 מתוך 3 · 158 נקודות').waitFor();
+    await card.getByText('9 מתוך 10 בעשירייה הראשונה').waitFor();
+    await card.getByText('אלוף!').waitFor();
+    assert.equal(await card.getByRole('listitem').count(), 10);
+    await card.getByText('הניקוד, מדינה אחר מדינה').click();
+    assert.equal(await card.getByRole('row').count(), 26, 'a row per country and a header');
     await page.keyboard.press('Escape');
     await atHash(page, '#/2026');
-    step('results: the 2026 table lands, with its stickers, and a breakdown with its own address');
+    step('results: the champion on the stage, the others, the real order, and a card each');
 
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: /שיתוף הטבלה/ }).click();
-    assert.equal((await download).suggestedFilename(), 'eurorank-2026.png');
+    assert.equal((await download).suggestedFilename(), 'douze-2026.png');
     step('results: the table as an image');
 
-    await page.getByRole('link', { name: /טקס חשיפה/ }).click();
+    await page.getByRole('link', { name: /טקס החשיפה/ }).click();
     await atHash(page, '#/2026/reveal');
-    await page.getByRole('button', { name: 'חשיפת מקום 3' }).click();
-    await page.getByRole('listitem').filter({ hasText: 'אורי' }).getByText('139').waitFor();
-    await page.getByRole('button', { name: 'חשיפת מקום 2' }).click();
-    await page.getByRole('button', { name: 'ובמקום הראשון...' }).click();
-    await page.getByText('Douze points!').waitFor();
-    await page.getByRole('listitem').filter({ hasText: 'מתן' }).getByText('158').waitFor();
-    step('reveal: the table told from the last place to the first, tap by tap');
+    const reveal = page.getByRole('main');
+    const on = (name) => reveal.getByRole('button', { name, exact: true }).click();
+    const title = (name) => reveal.getByRole('heading', { level: 1, name }).waitFor();
+    await title(/שלושה שחקנים/);
+    // Before the end a card says what they predicted, and nothing of how it went.
+    await reveal.getByRole('button', { name: /מתן/ }).click();
+    const early = page.getByRole('dialog', { name: 'מתן' });
+    await early.getByText('הניחוש ל־2026').waitFor();
+    assert.equal(await early.getByText(/נקודות|מקום/).count(), 0, 'the card keeps the secret');
+    assert.equal(await early.getByText('בול', { exact: true }).count(), 0, 'and no hits');
+    await page.keyboard.press('Escape');
+    await on('מתחילים');
+    // The last countries tell themselves, until the first ten.
+    await title(/מקום 25: בריטניה/);
+    await title(/מקום 24:/);
+    await on('דילוג לעשירייה הראשונה');
+    await title(/מקום 10: יוון/);
+    await reveal.getByRole('button', { name: /מתן/ }).getByText('93').waitFor();
+    for (let place = 9; place >= 2; place--) await on(`מקום ${place}`);
+    await on('ומי זכתה?');
+    await title('בולגריה');
+    await on('ועכשיו, השחקנים');
+    await title('אורי');
+    await reveal.getByText('139', { exact: true }).waitFor();
+    await on('מחיאות כפיים');
+    await reveal.getByRole('button', { name: 'כפיים · 1' }).waitFor();
+    await on('מי במקום השני?');
+    await title('עדי');
+    await on('רגע האמת');
+    // A tap is not enough: the light has to be held on.
+    const hold = reveal.getByRole('button', { name: 'להחזיק, עד שהאור נדלק' });
+    await hold.click();
+    await hold.waitFor();
+    const at = await hold.boundingBox();
+    await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+    await page.mouse.down();
+    await title('מתן');
+    await page.mouse.up();
+    await reveal.getByText('158', { exact: true }).waitFor();
+    await on('כולם לבמה');
+    await title('כל הכבוד!');
+    assert.equal(await reveal.getByRole('listitem').count(), 3);
+    await on('עוד פעם');
+    await title(/שלושה שחקנים/);
+    step('reveal: country by country to the winner, then the players, up to the champion');
 
     await page.goto(`${base}/2026/semi-1`);
     await page.getByRole('link', { name: 'חצי גמר 1', exact: true }).waitFor();
@@ -180,7 +216,7 @@ async function main() {
 
     // Results are read only: the site's admin enters them.
     await page.goto(`${base}/2026`);
-    await page.getByRole('heading', { name: 'תוצאות רשמיות' }).waitFor();
+    await page.getByRole('table', { name: 'מה ניחשנו, ומה קרה' }).waitFor();
     for (const name of [/מצב לייב/, 'עריכה', /איפוס תוצאות/, /להזנת התוצאות/])
       assert.equal(await page.getByRole('button', { name }).count(), 0, `no ${name} button`);
     await page.goto(`${base}/2026/results`);
@@ -652,11 +688,10 @@ async function main() {
   await page.goto(`${base}/2027/season`);
   await page.getByRole('table').getByRole('row', { name: /מתן/ }).getByText('+5').waitFor();
   await page.goto(`${base}/2027`);
-  await page
-    .getByRole('region', { name: /טבלת מובילים/ })
-    .getByRole('link', { name: /מתן/ })
-    .click();
-  await page.getByRole('dialog', { name: 'מתן' }).getByText('×2').waitFor();
+  await page.getByRole('main').getByRole('link', { name: /מתן/ }).click();
+  const joker = page.getByRole('dialog', { name: 'מתן' });
+  await joker.getByText('הניקוד, מדינה אחר מדינה').click();
+  await joker.getByText('×2').waitFor();
   step('group year: a perfect semi, the season that adds it up, and a joker counted twice');
   await page.goto(`${base}/mine`);
   await page.getByRole('heading', { level: 1, name: /החיזויים של 2027/ }).waitFor();
@@ -665,7 +700,7 @@ async function main() {
     await p.goto(`${base}/`);
     await p.getByRole('region', { name: 'הפודיום של הקבוצה' }).getByText('מתן').first().waitFor();
     await p.goto(`${base}/2027`);
-    await p.getByRole('heading', { name: 'תוצאות רשמיות' }).waitFor();
+    await p.getByRole('table', { name: 'מה ניחשנו, ומה קרה' }).waitFor();
     await p.goBack();
     await p.goBack();
   }

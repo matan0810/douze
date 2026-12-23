@@ -12,49 +12,17 @@
   list-style: none;
 }
 
-.column {
-  flex: 1;
-  min-width: 0;
-  max-width: 180px;
-}
-
 /* The first in the middle; read, and moved through by keyboard, in their order. */
 .at1 {
-  --height: clamp(118px, 19.2dvh, 152px);
   order: 2;
 }
 
 .at2 {
-  --height: clamp(93px, 15.2dvh, 120px);
   order: 1;
 }
 
 .at3 {
-  --height: clamp(76px, 12.4dvh, 98px);
   order: 3;
-}
-
-.player {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.beam {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  width: 100%;
-  height: var(--height);
-  margin-block-start: 8px;
-  padding-block-start: 11px;
-  background: linear-gradient(
-    color-mix(in srgb, var(--pc) 85%, var(--night)),
-    color-mix(in srgb, var(--pc) 10%, transparent)
-  );
-  clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%);
-  text-align: center;
 }
 
 .name {

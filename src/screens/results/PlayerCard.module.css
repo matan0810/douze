@@ -1,0 +1,97 @@
+.who {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.head {
+  min-width: 0;
+}
+
+.name {
+  padding-block: 0.06em;
+  font-size: 3.8rem;
+  overflow-wrap: anywhere;
+}
+
+.long {
+  font-size: 2.5rem;
+}
+
+.place {
+  margin-block-start: 4px;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.stickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stickers:empty {
+  display: none;
+}
+
+.heading {
+  margin-block: 20px 12px;
+  font-size: 1rem;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px 4px;
+  margin: 0;
+  padding: 0;
+  font-size: min(0.82rem, 3.3vw);
+  font-weight: 700;
+  list-style: none;
+}
+
+.top li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.country {
+  max-width: 100%;
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+
+/* On the flag's shoulder, so the country keeps its name. */
+.hit {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 0;
+  font-size: 1.05rem;
+}
+
+.compare {
+  margin-block-start: 20px;
+}
+
+.details {
+  margin-block-start: 20px;
+}
+
+.details summary {
+  padding-block: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}

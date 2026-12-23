@@ -29,9 +29,9 @@ the podium, in the reveal and in the results. Before it: "the party" (a violet n
 game pieces, 2026-11-27), "a game show on velvet", and the first site's "light on velvet". It
 is not to be redesigned without the owner asking.
 
-It is built in parts: the stage, the home page and _My prediction_ have it; the reveal, the
-results, the players' cards and the rest of the pages follow (issue #11), and until then stand
-in the same room with their earlier shapes.
+It is built in parts: the stage, the home page, _My prediction_, the reveal, the results and the
+players' cards have it; the rest of the pages follow (issue #11), and until then stand in the
+same room with their earlier shapes.
 
 - **The stage** (`src/stage/`) is drawn on canvas, behind every page. A page gives the ball a place,
   an element of its own layout (`StageBall`), and something to show; the ball travels there
@@ -105,13 +105,14 @@ of joining the winning two.
 - **Icons**: thin lines with square ends (`src/ui/Icon.tsx`). Flags are the only pictures
   in colour.
 - **Stickers** of reward on the table (rules in section 4), slapped on at a tilt.
-- **Motion**: the table's rows land from the last place to the first, 0.35 s apart, with a
-  bounce; the points count up as they land; the stickers are slapped on after; when the
-  leader lands, a burst of the ball's facets falls over the screen (once per showing of the
-  table, 4 seconds). Elsewhere content rises a few pixels into place. All of it stops with reduced motion: numbers appear at once.
+- **Motion**: the ball travels from place to place and its mirrors turn one by one; in the
+  reveal the columns rise as the points come in, and the champion gets confetti in their own
+  colours. A semi's table and a group's year still land row by row, from the last place to the
+  first, 0.35 s apart, with the stickers slapped on after. Elsewhere content rises a few pixels
+  into place. All of it stops with reduced motion: numbers appear at once.
 - **Phones**: below 820 px the four screens are tabs at the foot of the screen, each an icon over
-  its word, and the bar keeps the name, the group and the person; the results page
-  puts the table above the official order below 1024 px.
+  its word, and the bar keeps the name, the group and the person. A scene of the reveal is one
+  screen, from 320 × 568 up: the ball gives up its size before the words do (`Reveal.module.css`).
 
 ## 3. Scoring
 
@@ -214,13 +215,25 @@ the whole site is their group.
   the rest _players_. Only the opener names managers, renews the link and deletes the group;
   below they are the _owner_ and the _admins_, as the server calls them.
 
-- **Results** (per final): the official order and the table, both read only. A result is a
+- **Results** (per final), read only. The champion's ball fills the stage, with their points;
+  then my own place, the others in a row by rank, the way to the reveal, and the real order
+  with what we had put for each country, an exact place as a hit. Three people stand beside the
+  order: everyone in a group of three; in a larger one me, the champion, and whoever was chosen
+  on their card, or else the next in line (`compared.ts`). A result is a
   fact, not something a device edits (the owner, 2026-11-28): it comes from the archive
   (`src/data/`), and, in a group, from the official year (above); a result saved on a
-  device by an older release is ignored (`withArchiveResults`). There is no live mode, and no result without a
-  group. Arrows of rank change on the night wait for a live data source (issue #3). Each
-  player opens their breakdown, country by country. The table can be shared as a picture (_Share the table_; 1080 px wide, in the page's
-  language).
+  device by an older release is ignored (`withArchiveResults`). There is no live mode, and no
+  result without a group. Arrows of rank change on the night wait for a live data source
+  (issue #3). The table can be shared as a picture (_Share the table_; 1080 px wide, in the
+  page's language).
+- **A player's card** opens from every place their ball or token leads to: their place and
+  points, their words of praise, their stickers, their first ten with the hits marked, and,
+  folded, the points country by country.
+- **Praise** (`src/domain/praise.ts`), up to two for each player, and never none: first what
+  nobody else did (second within 15 points of the champion, the most hits, the most of the real top
+  ten, the closest on the winner, the most points from the last eight, the closest on Israel,
+  the only hit on a country), and without any of these, their hits, their top ten or their
+  share of the points.
 - **Predicting on the stage**: a prediction built while watching. The songs come up in the running
   order (set in the year's details; without one, in the order of the field), each as the ball itself. It is pulled into one of
   four drawers, or sent there by a tap: _Winner?_, _Top ten_, _Middle_, _Bottom_, then into its
@@ -230,11 +243,23 @@ the whole site is their group.
   ranking by liking is a separate idea, issue #4). A song missed while watching is
   skipped and comes back after the last one, marked as returning. The last song placed can be
   taken back; a plan in progress is kept on the device until it is saved (`plan.ts`).
-- **The reveal** (per final, once there is a table): the places hidden, then told from
-  the last to the first, one tap at a time (players level on a place together). Before the
-  first place the button's light beats like a drum; the champion's card lands with
-  _Douze points!_ and the ball's facets. Reached from the table.
-- **Stages**: a year with semis shows chips above the table, _Final · Semi-final 1 ·
+- **The reveal** (per final, once there is a table; `src/domain/ceremony.ts`), reached from the
+  results: a ceremony for the players, with the countries leading up to them.
+  1. Everyone who plays, before anything is told, in the order of the group.
+  2. The countries from the last to the second. Those after the tenth tell themselves, one a second,
+     and can be skipped; the first ten each wait for a tap. Columns rise with the points so
+     far: all three people in a group of three, the first three and me in a larger one
+     (just the first four when I am among them), and everyone who hit the country is named.
+  3. The winning country. It closes the points, and nobody's total is shown.
+  4. In a group of more than three, everyone after the third place, each with their praise.
+  5. Third, then second, each with a scene of their own (people level on a place share it).
+  6. The dark: a button held until the light comes on, and the champion. From a keyboard too.
+  7. Everyone on the stage. Every ball leads to its card.
+
+  A card opened before step 4 shows only what was predicted, so nothing is given away.
+  Applause is counted on the device and is not kept.
+
+- **Stages**: a year with semis shows chips above the champion, _Final · Semi-final 1 ·
   Semi-final 2 · Season_.
 - **Semi-final** (per year and semi): who qualified, lit (read only, like the final's
   result); how far each player's pick is, made in _My prediction_ by tapping (the first ten taps go through, the next is 11th; a tap on
@@ -337,7 +362,7 @@ the whole site is their group.
 
 `#/` home, `#/<year>` results (`#/<year>/results`, once an edit address, opens the same),
 `#/<year>/stats`, `#/<year>/semi-1`, `#/<year>/semi-2`,
-`#/<year>/season`, `#/<year>/reveal`, `#/<year>/plan`, `#/<year>/player/<id>` a breakdown over the table,
+`#/<year>/season`, `#/<year>/reveal`, `#/<year>/plan`, `#/<year>/player/<id>` a player's card over the results,
 `#/history`, `#/groups`, `#/mine` one's own prediction, `#/group/<id>`, `#/group/<id>/<year>` and `#/group/<id>/<year>/semi-1` a group's year, `#/admin` and `#/admin/<year>` the official years (home for anyone but the admin), `#/join/<id>/<secret>` an invitation (the
 address is replaced by the group's page once joined, so the secret leaves the history). Unknown
 addresses show home and are rewritten, and so does an unknown path under the site: Pages'

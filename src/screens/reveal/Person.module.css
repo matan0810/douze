@@ -1,0 +1,44 @@
+.person {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(4px, 1dvh, 10px);
+  width: 100%;
+  margin-block: -16px auto;
+  font-size: min(1.1rem, 4.6vw);
+  font-weight: 700;
+  text-align: center;
+}
+
+.person .rank {
+  font-size: 1.05rem;
+}
+
+.together {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.name {
+  white-space: nowrap;
+}
+
+.points {
+  font-size: clamp(2.2rem, 6dvh, 3.1rem);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.exact {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-block-start: 4px;
+}
+
+.hit {
+  font-size: 1.5rem;
+}

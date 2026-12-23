@@ -11,6 +11,9 @@ export interface Mark {
   second?: Piece;
 }
 
+/** Someone the group no longer knows. */
+export const UNKNOWN: Mark = { initial: '?', piece: 'violet' };
+
 /** Everyone's mark, by id, in the order they joined. */
 export function marksOf(
   people: readonly { id: string; name: string; piece: Piece }[],

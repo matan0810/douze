@@ -38,7 +38,6 @@ export function Revealed({ stage, game, members }: Props) {
         year={game.year}
         table={standings(scoringEntries(game), game.result, game.finalists, game.options.joker)}
         names={names}
-        pieces={pieces}
         badges={badges(game)}
         linked={false}
       />

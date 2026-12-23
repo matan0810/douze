@@ -1,7 +1,7 @@
 import type { Country } from '../domain/types';
 import styles from './Flag.module.css';
 
-type Size = 'sm' | 'md' | 'lg' | 'xl';
+type Size = 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
 
 /** A country's flag, from the site's own files; decorative (the name is always beside it). */
 export function Flag({ country, size = 'lg' }: { country: Country | undefined; size?: Size }) {

@@ -22,16 +22,24 @@ the deploy runs: the one state of `master` that reached the live site as a worki
   what will change. The same page closes the predictions on the night and takes the results, for
   every group.
 - The account's code, at the foot of the account's menu, for naming the admin.
-- A new look, in its first part: one large mirror ball that takes on what is on the stage and lights
+- A new look, in its first two parts: one large mirror ball that takes on what is on the stage and lights
   the whole screen in its colours. A finger turns it, and a tap makes it throw sparks.
 - The home page has the group's podium: every player a mirror ball of their own, by titles, with
   the flags of the winners they won with. In a large group, everyone after the third stands in a
-  row. Each leads to their breakdown.
+  row. Each leads to their card.
 - _My prediction_ opens on the stage: the ball is the song now playing, and it is pulled down, or
   sent by a tap, into one of four drawers.
+- The reveal is a ceremony for the players: the countries one by one while the columns race, the
+  winner, a moment for everyone, third and second place, and a button to hold until the light comes on
+  over the champion. It works for three people and for forty.
+- A card for each player: a good word about their prediction, their first ten with the hits marked,
+  and the points country by country. During the reveal it gives nothing away.
+- The results compare the real order with me, the champion and any player I choose.
 
 ### Changed
 
+- The results open on the champion, with everyone else in a row by rank, in place of the table.
+  The shared picture is still the full table.
 - Flags and players' tokens are round and glossy. In a group of more than eight, colours come in
   pairs, and people who share an initial are written with two letters.
 - The home page shows the podium in place of the last table, which is in the results.

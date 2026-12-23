@@ -1,0 +1,156 @@
+/* One screen, on a short phone too: the ball takes a share of its height, the words stand on
+   it, and the way on is at its foot. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  box-sizing: content-box;
+  width: var(--stage-width);
+  height: calc(100dvh - var(--header) - var(--tabs) - 14px);
+  min-height: 390px;
+  margin-inline: auto;
+  padding-block-end: 14px;
+}
+
+.screen > :global(.stage-cta),
+.two {
+  flex: none;
+  margin-block-start: 14px;
+}
+
+.none {
+  gap: 12px;
+  text-align: center;
+}
+
+.none h1 {
+  font-size: min(18vw, 6rem);
+}
+
+.face {
+  position: relative;
+  flex: none;
+}
+
+.introBall {
+  width: clamp(60px, 100dvh - var(--header) - var(--tabs) - 394px, min(58vw, 26dvh));
+  margin-block-start: -4px;
+}
+
+.countryBall {
+  width: clamp(62px, 83dvh - var(--header) - var(--tabs) - 318px, min(54vw, 27dvh));
+  margin-block-start: 2px;
+}
+
+.winnerBall {
+  width: clamp(120px, 100dvh - var(--header) - var(--tabs) - 268px, min(78vw, 42dvh));
+  margin-block-start: 6px;
+}
+
+.drumBall {
+  width: clamp(120px, 95dvh - var(--header) - var(--tabs) - 262px, min(70vw, 38dvh));
+  margin-block-start: 5dvh;
+}
+
+/* What the words under it leave: two good words, the flags and the longest name's height. */
+.personBall {
+  width: clamp(120px, 85.7dvh - var(--header) - var(--tabs) - 298px, min(82vw, 380px));
+}
+
+.restBall,
+.allBall {
+  width: clamp(76px, 100dvh - var(--header) - var(--tabs) - 366px, min(38vw, 19dvh));
+  margin-block-start: calc(var(--header) * -0.8);
+}
+
+.place {
+  position: absolute;
+  inset-block-end: 24%;
+  inset-inline-end: -28px;
+  display: grid;
+  place-items: center;
+  width: min(72px, 8.4dvh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 6px 30px rgb(0 0 0 / 65%);
+  color: var(--on-piece);
+  font-size: min(2.3rem, 4.3dvh);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.words {
+  position: relative;
+  width: 100%;
+  margin-block: auto;
+  font-weight: 600;
+  text-align: center;
+}
+
+.words h1 + p {
+  margin-block-start: 0.8em;
+}
+
+.over {
+  margin-block-end: 6px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-shadow: 0 1px 8px #000;
+}
+
+.drum {
+  font-size: min(100px, 13dvh, 25vw);
+}
+
+.two {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+
+.two > :global(.stage-cta) {
+  padding-inline: 6px;
+}
+
+.side {
+  flex: none;
+  width: 36%;
+  min-height: 52px;
+  padding: 10px 6px;
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: var(--pill);
+  background: rgb(0 0 0 / 50%);
+  font-size: min(0.95rem, 4vw);
+  font-weight: 800;
+  transition: transform 0.12s ease;
+}
+
+.side:active {
+  transform: scale(0.95);
+}
+
+/* It fills with light while it is held. */
+.screen .hold {
+  border: 1px solid rgb(255 255 255 / 55%);
+  background: linear-gradient(
+    to right,
+    var(--brand-gold) var(--lit),
+    rgb(255 255 255 / 18%) var(--lit)
+  );
+  color: #fff;
+  text-shadow: 0 1px 5px #000;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+[dir='rtl'] .screen .hold {
+  background: linear-gradient(
+    to left,
+    var(--brand-gold) var(--lit),
+    rgb(255 255 255 / 18%) var(--lit)
+  );
+}

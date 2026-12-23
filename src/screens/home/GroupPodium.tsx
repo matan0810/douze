@@ -1,5 +1,6 @@
 import type { GroupGames } from '../../../shared/groups';
-import type { Mark } from '../../domain/marks';
+import { countryById } from '../../domain/archive';
+import { UNKNOWN } from '../../domain/marks';
 import { memberName } from '../../domain/groupYear';
 import { podium } from '../../domain/podium';
 import { routeHash } from '../../domain/routes';
@@ -7,13 +8,21 @@ import { useI18n } from '../../i18n/context';
 import { PlayerBall } from '../../stage/PlayerBall';
 import { resultYear, useShown } from '../../state/shown';
 import { useMarks } from '../../state/useMarks';
+import { Flag } from '../../ui/Flag';
+import { PodiumColumn } from '../../ui/PodiumColumn';
 import { Token } from '../../ui/Token';
 import styles from './GroupPodium.module.css';
-import { PodiumColumn } from './PodiumColumn';
 
-const UNKNOWN: Mark = { initial: '?', piece: 'violet' };
 /** Balls for a new group up to this many; a larger one is a row of small ones. */
 const BALLS = 9;
+/** The beams of the first three, on phones of every height. */
+const HEIGHTS = [
+  'clamp(118px, 19.2dvh, 152px)',
+  'clamp(93px, 15.2dvh, 120px)',
+  'clamp(76px, 12.4dvh, 98px)',
+];
+/** The first in the middle; read, and moved through by keyboard, in their order. */
+const PLACES = [styles.at1, styles.at2, styles.at3];
 
 /**
  * Who the group is, on the stage: the first three on the podium and everyone after them in a
@@ -62,14 +71,26 @@ export function GroupPodium({ source }: { source: GroupGames }) {
     <section className={styles.podium} aria-label={t.home.podium}>
       <ol className={styles.columns}>
         {first.map((row, i) => (
+          // People who share a place still stand one beside the other.
           <PodiumColumn
             key={row.id}
-            row={row}
-            position={i === 0 ? 1 : i === 1 ? 2 : 3}
             mark={marks.get(row.id) ?? UNKNOWN}
-            by={found.by}
+            ball={i === 0 ? 104 : 82}
+            height={HEIGHTS[i] ?? '0'}
+            className={PLACES[i]}
             href={href(row.id)}
-          />
+          >
+            <span className="visually-hidden">{t.home.place(row.rank)}</span>
+            <strong className={styles.name}>{row.name[language]}</strong>
+            <span className={styles.what}>
+              {found.by === 'titles' ? t.home.titles(row.titles) : t.points(row.points)}
+            </span>
+            <span className={styles.won}>
+              {row.won.slice(-3).map((id, k) => (
+                <Flag key={k} country={countryById.get(id)} size="lg" />
+              ))}
+            </span>
+          </PodiumColumn>
         ))}
       </ol>
       {rest.length > 0 && (

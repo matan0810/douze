@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 import type { Badge } from '../../domain/badges';
-import type { Piece } from '../../domain/pieces';
+import { UNKNOWN } from '../../domain/marks';
 import { routeHash } from '../../domain/routes';
 import type { Standing } from '../../domain/scoring';
 import { useCountUp } from '../../hooks/useCountUp';
 import { useI18n } from '../../i18n/context';
+import { useMarks } from '../../state/useMarks';
 import { pieceColour } from '../../ui/pieceColour';
 import { Token } from '../../ui/Token';
 import { BadgeStickers } from './BadgeStickers';
@@ -14,7 +15,6 @@ interface Props {
   year: number;
   table: Standing[];
   names: ReadonlyMap<string, string>;
-  pieces: ReadonlyMap<string, Piece>;
   badges: ReadonlyMap<string, Badge[]>;
   /** Whether each row opens the player's breakdown (a group's year has none yet). */
   linked?: boolean;
@@ -43,21 +43,18 @@ function Row({
   year,
   standing: s,
   names,
-  pieces,
   badges,
   linked = true,
   landsAt,
 }: Props & { standing: Standing; landsAt: number }) {
   const { t } = useI18n();
+  const mark = useMarks().get(s.player) ?? UNKNOWN;
   const name = names.get(s.player) ?? s.player;
   const percent = Math.round(s.share * 100);
   const first = s.rank === 1;
   const points = useCountUp(s.total, (landsAt + 0.3) * 1000);
   return (
-    <li
-      className="land"
-      style={{ ...pieceColour(pieces.get(s.player) ?? 'violet'), animationDelay: `${landsAt}s` }}
-    >
+    <li className="land" style={{ ...pieceColour(mark.piece), animationDelay: `${landsAt}s` }}>
       <Link
         href={linked ? routeHash({ name: 'player', year, id: s.player }) : undefined}
         className={`${styles.row} piece-card ${first ? 'piece-card-first' : ''}`}
@@ -66,7 +63,7 @@ function Row({
           {String(s.rank).padStart(2, '0')}
         </span>
         <span className="visually-hidden">{t.ordinal(s.rank)}</span>
-        <Token name={name} piece={pieces.get(s.player) ?? 'violet'} />
+        <Token mark={mark} />
         <span className={styles.info}>
           <span className={styles.name}>
             {name}

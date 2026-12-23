@@ -1,6 +1,15 @@
 import { css, mix, WHITE, type Rgb } from './colour';
 import { BRAND, lookFor, showKey, type Look, type Show } from './look';
-import { paintBall, paintReflections, paintRoom, type Reflection, type RoomLight } from './paint';
+import {
+  paintBall,
+  paintConfetti,
+  paintRays,
+  paintReflections,
+  paintRoom,
+  type Confetto,
+  type Reflection,
+  type RoomLight,
+} from './paint';
 import { seeded } from './random';
 import { mirrors } from './sphere';
 
@@ -10,6 +19,9 @@ const ROOM_SCALE = 0.4;
 const CALM = 30;
 /** How much light is left on the screens without the ball. */
 const AWAY = 0.5;
+
+/** The light of a hit and of a champion. */
+export const GOLD: Rgb = [255, 230, 109];
 
 const PLAIN = mirrors(21);
 const LETTER = mirrors(34);
@@ -22,6 +34,15 @@ const REFLECTIONS: Reflection[] = Array.from({ length: 46 }, () => ({
   size: 5 + random() * 13,
   light: Math.floor(random() * 3),
   speed: 0.3 + random(),
+}));
+
+const CONFETTI: Confetto[] = Array.from({ length: 90 }, (_, i) => ({
+  x: random(),
+  y: random(),
+  size: 5 + random() * 8,
+  speed: 0.05 + random() * 0.08,
+  angle: random() * 6.28,
+  colour: i,
 }));
 
 interface Spark {
@@ -69,6 +90,11 @@ export class Stage {
   private fresh = true;
   private level = AWAY;
   private boost = 0;
+  /** The light a scene asked for, in place of what the ball gives by itself. */
+  private light: number | undefined;
+  private charge = 0;
+  private flashing = 0;
+  private confetti: readonly Rgb[] = [];
   private turn = 0;
   private speed = 0;
   private held = false;
@@ -154,8 +180,21 @@ export class Stage {
     if (this.still.matches) return;
     this.speed += 0.09;
     this.boost = 1;
-    const [colour] = this.look.lights;
-    for (let i = 0; i < 30; i++) {
+    this.burst(x, y, 30, this.look.lights[0]);
+  }
+
+  /** The ball itself, cheered: it spins up and throws mirrors, wherever it is. */
+  cheer(count = 24): void {
+    if (this.still.matches) return;
+    this.speed += 0.03;
+    this.boost = 1;
+    this.burst(this.at.x, this.at.y, count, GOLD);
+  }
+
+  /** A handful of mirrors thrown from a place on the screen. */
+  burst(x: number, y: number, count: number, colour: Rgb = GOLD): void {
+    if (this.still.matches) return;
+    for (let i = 0; i < count; i++) {
       const angle = Math.random() * 6.28;
       const v = 2 + Math.random() * 7;
       this.sparks.push({
@@ -169,6 +208,33 @@ export class Stage {
         colour,
       });
     }
+    this.wake();
+  }
+
+  /** The light of a scene, 0 to 1; undefined gives it back to the ball. */
+  dim(light: number | undefined): void {
+    this.light = light;
+    this.painted = '';
+    this.wake();
+  }
+
+  /** The dark before the champion: the ball swells and its rays grow, 0 to 1. */
+  setCharge(charge: number): void {
+    this.charge = charge;
+    this.wake();
+  }
+
+  /** One flash of light, as the champion is shown. */
+  flash(): void {
+    if (this.still.matches) return;
+    this.flashing = 0.9;
+    this.boost = 1.4;
+    this.wake();
+  }
+
+  /** Confetti in these colours, falling until it is given none. */
+  celebrate(colours: readonly Rgb[]): void {
+    this.confetti = colours;
     this.wake();
   }
 
@@ -224,6 +290,9 @@ export class Stage {
       this.held ||
       this.pulled !== undefined ||
       this.sparks.length > 0 ||
+      this.confetti.length > 0 ||
+      this.charge > 0 ||
+      this.flashing > 0.02 ||
       this.boost > 0.05 ||
       this.into < 1 ||
       Math.abs(this.speed) > 0.002 ||
@@ -248,6 +317,7 @@ export class Stage {
     this.time = 3;
     this.into = 1;
     this.boost = 0;
+    this.flashing = 0;
     this.speed = 0;
     this.lag = { x: 0, y: 0, r: 0 };
     this.level = this.wanted();
@@ -257,7 +327,8 @@ export class Stage {
     const keep = (share: number) => Math.pow(share, step);
     this.time += step / 60;
     this.into = Math.min(1, this.into + 0.045 * step);
-    this.boost *= keep(0.95);
+    this.boost = Math.max(this.boost * keep(0.95), this.charge * 0.7);
+    this.flashing *= keep(0.93);
     if (!this.held) this.speed *= keep(0.965);
     this.turn += (0.22 / 60 + this.speed + this.boost * 0.012) * step;
     const left = keep(0.88);
@@ -274,6 +345,7 @@ export class Stage {
 
   /** Full light with the ball on the screen, less as the page scrolls it away. */
   private wanted(): number {
+    if (this.light !== undefined) return this.light + this.charge * 1.1;
     if (!this.slot) return AWAY;
     const { y, r } = this.home();
     const showing = Math.max(0, Math.min(1, (y + r) / (r * 1.4)));
@@ -289,9 +361,10 @@ export class Stage {
       y: home.y + this.lag.y,
       r: Math.max(0, home.r + this.lag.r),
     };
-    const { x, y, r } = this.pulled ?? this.at;
+    const { x, y, r: size } = this.pulled ?? this.at;
+    const r = size * (1 + this.charge * 0.12);
     if (this.still.matches) {
-      const now = [this.key, this.look === BRAND, width, height, x, y, r, !!this.pulled].join();
+      const now = [this.key, this.look === BRAND, width, height, x, y, r, this.level].join();
       if (now === this.painted) return;
       this.painted = now;
     } else this.painted = 'moving';
@@ -317,6 +390,7 @@ export class Stage {
     if (!pen) return;
     pen.clearRect(0, 0, width, height);
     paintReflections(pen, REFLECTIONS, scene);
+    paintRays(pen, scene, this.charge);
     const turning = { turn: this.turn, time: this.time, from: this.from, into: this.into };
     const set = this.look.letter ? LETTER : r < 60 ? SMALL : PLAIN;
     front.hidden = !this.pulled;
@@ -332,6 +406,12 @@ export class Stage {
       pen.fillStyle = css(mix(s.colour, WHITE, 0.2), s.life);
       pen.fillRect(-s.size / 2, -s.size / 2, s.size, s.size * 0.8);
       pen.restore();
+    }
+    if (this.confetti.length && !this.still.matches)
+      paintConfetti(pen, CONFETTI, this.confetti, width, height, this.time);
+    if (this.flashing > 0.02) {
+      pen.fillStyle = css(WHITE, this.flashing);
+      pen.fillRect(0, 0, width, height);
     }
     // The small balls turn slowly: every other picture is enough for them.
     this.odd = !this.odd;

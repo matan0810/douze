@@ -1,0 +1,83 @@
+.title {
+  margin-block-start: -0.1em;
+  font-size: min(88px, 12dvh);
+  text-align: center;
+}
+
+.columns {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The first in the middle; read in their order. */
+.at1 {
+  order: 2;
+}
+
+.at2 {
+  order: 1;
+}
+
+.at3 {
+  order: 3;
+}
+
+.total {
+  font-size: min(1.8rem, 7.4vw);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.at1 .total {
+  font-size: 2.3rem;
+}
+
+.name {
+  overflow: hidden;
+  max-width: 78%;
+  font-size: 1.1rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.word {
+  max-width: 76%;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.rest {
+  display: flex;
+  gap: 10px;
+  flex: none;
+  overflow-x: auto;
+  width: 100%;
+  margin: 8px 0 0;
+  padding: 4px 2px;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.rest > :first-child {
+  margin-inline-start: auto;
+}
+
+.rest > :last-child {
+  margin-inline-end: auto;
+}
+
+.next {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+}

@@ -1,4 +1,5 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import type { Piece } from '../domain/pieces';
 import { useI18n } from '../i18n/context';
 import { Icon } from './Icon';
 import styles from './Dialog.module.css';
@@ -11,6 +12,8 @@ interface Props {
   header: ReactNode;
   footer?: ReactNode;
   wide?: boolean;
+  /** A player's card: lit in their colour, and a sheet from the foot of a phone's screen. */
+  piece?: Piece;
   children: ReactNode;
 }
 
@@ -18,7 +21,7 @@ interface Props {
  * The browser's own modal <dialog>: focus is trapped, Esc closes it and focus returns to
  * the opener, with no code of ours. A click on the backdrop closes it too.
  */
-export function Dialog({ open, onClose, label, header, footer, wide, children }: Props) {
+export function Dialog({ open, onClose, label, header, footer, wide, piece, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const { t } = useI18n();
 
@@ -32,7 +35,8 @@ export function Dialog({ open, onClose, label, header, footer, wide, children }:
   return (
     <dialog
       ref={ref}
-      className={`${styles.dialog} ${wide ? styles.wide : ''}`}
+      className={`${styles.dialog} ${wide ? styles.wide : ''} ${piece ? styles.sheet : ''}`}
+      style={piece && ({ '--pc': `var(--piece-${piece})` } as CSSProperties)}
       aria-label={label}
       onClose={onClose}
       onClick={(e) => {

@@ -186,3 +186,51 @@ export function paintReflections(g: Pen, list: readonly Reflection[], room: Room
     g.restore();
   }
 }
+
+/** The rays that grow from the ball while the champion's light is held on. */
+export function paintRays(g: Pen, room: RoomLight, charge: number) {
+  if (charge < 0.03) return;
+  const [x, y, r] = room.ball;
+  const long = r * (1.3 + charge * 3.4);
+  for (let i = 0; i < 14; i++) {
+    const a = (i * TURN) / 14 + room.time * 0.8;
+    halo(g, x, y, r, long, [255, 240, 170], charge * 0.9);
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x + Math.cos(a - 0.09) * long, y + Math.sin(a - 0.09) * long);
+    g.lineTo(x + Math.cos(a + 0.09) * long, y + Math.sin(a + 0.09) * long);
+    g.fill();
+  }
+}
+
+/** One paper of the confetti: its place and speed in shares of the screen. */
+export interface Confetto {
+  x: number;
+  y: number;
+  size: number;
+  speed: number;
+  angle: number;
+  colour: number;
+}
+
+export function paintConfetti(
+  g: Pen,
+  list: readonly Confetto[],
+  colours: readonly Rgb[],
+  width: number,
+  height: number,
+  time: number,
+) {
+  for (const c of list) {
+    g.save();
+    g.translate(
+      c.x * width + Math.sin(time * 1.3 + c.angle) * 16,
+      ((c.y + time * c.speed) % 1.1) * height - 20,
+    );
+    g.rotate(time * 12 * c.speed + c.angle);
+    g.scale(1, Math.cos(time * 3 + c.angle));
+    g.fillStyle = css(colours[c.colour % colours.length] ?? WHITE);
+    g.fillRect(-c.size / 2, -c.size / 2, c.size, c.size);
+    g.restore();
+  }
+}

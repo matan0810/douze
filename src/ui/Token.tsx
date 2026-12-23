@@ -3,7 +3,7 @@ import type { Mark } from '../domain/marks';
 import type { Piece } from '../domain/pieces';
 import styles from './Token.module.css';
 
-type Props = { size?: 'sm' | 'md' | 'lg' } & (
+type Props = { size?: 'sm' | 'md' | 'lg' | 'xl' } & (
   { mark: Mark; name?: never; piece?: never } | { mark?: never; name: string; piece: Piece }
 );
 

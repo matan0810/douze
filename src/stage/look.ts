@@ -185,3 +185,8 @@ export function lookFor(show: Show): Promise<Look> {
   looks.set(key, made);
   return made;
 }
+
+/** Gets a picture ready before its turn on the stage. */
+export function prepare(show: Show): void {
+  void lookFor(show);
+}
