@@ -1,4 +1,7 @@
 import { LIMITS } from '../../shared/config';
+import { parseMoved } from '../../shared/groups';
+import { newId } from '../../shared/ids';
+import { freePiece } from '../../shared/pieces';
 import {
   isCompleteEntry,
   isStage,
@@ -432,5 +435,73 @@ export async function saveEntry(
       Date.now(),
     )
     .run();
+  return json(await yearView(sql, groupId, year, who.member.id));
+}
+
+/**
+ * POST /groups/:id/years/:year/entries: one person's predictions, moved in by a manager from a
+ * game that was played on their device. It only ever fills in: a prediction the group has
+ * stays, and a name another account holds is refused, since that person saves their own.
+ * A name the group does not know yet joins it, waiting for its person.
+ */
+export async function moveEntries(
+  request: Request,
+  env: Env,
+  groupId: string,
+  year: number,
+): Promise<Response> {
+  const sql = env.DB;
+  const who = await writer(request, env, groupId);
+  allow(who, 'settings.write');
+  const found = await stages(sql, groupId, year);
+  if (!found.length) throw new HttpError(404, 'No such year', 'not-found');
+  const setups = new Map(found.map((s) => [s.stage, s.setup]));
+  const moved = await body(request, (value) => parseMoved(value, setups));
+  const people = await all(
+    sql
+      .prepare('SELECT id, name, account_id, piece FROM members WHERE group_id = ?1')
+      .bind(groupId),
+  );
+  const held = people.find((row) => text(row, 'name') === moved.name);
+  if (held && textOrNull(held, 'account_id') !== null && text(held, 'id') !== who.member.id)
+    throw new HttpError(409, 'This name is taken', 'name-taken');
+  if (!held && people.length >= LIMITS.membersPerGroup)
+    throw new HttpError(409, 'The group is full', 'group-full');
+  const memberId = held ? text(held, 'id') : newId();
+  const now = Date.now();
+  await sql.batch([
+    ...(held
+      ? []
+      : [
+          sql
+            .prepare(
+              "INSERT INTO members (id, group_id, name, role, joined_at, piece) VALUES (?1, ?2, ?3, 'member', ?4, ?5)",
+            )
+            .bind(
+              memberId,
+              groupId,
+              moved.name,
+              now,
+              freePiece(people.map((row) => textOrNull(row, 'piece'))),
+            ),
+        ]),
+    ...moved.entries.map(({ stage, entry }) =>
+      sql
+        .prepare(
+          `INSERT OR IGNORE INTO entries (group_id, year, stage, member_id, body, complete, updated_at)
+           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)`,
+        )
+        .bind(
+          groupId,
+          year,
+          stage,
+          memberId,
+          JSON.stringify(entry),
+          isCompleteEntry(entry, setups.get(stage)?.countries ?? []) ? 1 : 0,
+          now,
+        ),
+    ),
+    ...log(sql, groupId, who.member.name, 'entries.move', moved.name),
+  ]);
   return json(await yearView(sql, groupId, year, who.member.id));
 }

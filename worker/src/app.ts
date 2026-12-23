@@ -20,6 +20,7 @@ import { corsHeaders, guard, HttpError, json } from './http';
 import {
   closeStage,
   listYears,
+  moveEntries,
   readGames,
   readYear,
   removeStage,
@@ -74,6 +75,11 @@ const ROUTES: [method: string, path: string, run: Handler][] = [
     'PUT',
     '/groups/:id/years/:year',
     (r, e, [g = '', y]) => setYear(r, e, g, yearStage(y, 'final')[0]),
+  ],
+  [
+    'POST',
+    '/groups/:id/years/:year/entries',
+    (r, e, [g = '', y]) => moveEntries(r, e, g, yearStage(y, 'final')[0]),
   ],
   [
     'PUT',

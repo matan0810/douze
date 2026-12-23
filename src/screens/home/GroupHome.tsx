@@ -5,6 +5,7 @@ import { playerPieces } from '../../domain/pieces';
 import { gameStandings } from '../../domain/stats';
 import { useI18n } from '../../i18n/context';
 import { resultYear, useShown } from '../../state/shown';
+import { DeviceGames } from '../groups/DeviceGames';
 import { Leaderboard } from '../results/Leaderboard';
 import { Countdown } from './Countdown';
 import styles from './GroupHome.module.css';
@@ -23,6 +24,7 @@ export function GroupHome({ source }: { source: GroupGames }) {
     <div className={styles.page}>
       <div className={`${styles.column} rise`}>
         <TurnCard source={source} />
+        <DeviceGames key={source.group.id} source={source} />
         <Countdown />
       </div>
       <div className={styles.column}>

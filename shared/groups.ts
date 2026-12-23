@@ -4,7 +4,18 @@ import { isId, isSecret } from './ids';
 import { record } from './json';
 import { cleanName } from './names';
 import { isPiece, type Piece } from './pieces';
-import { MAX_GROUP_YEARS, parseYears, parseYearView, type YearView } from './years';
+import {
+  isStage,
+  MAX_GROUP_YEARS,
+  parseEntry,
+  parseYears,
+  parseYearView,
+  STAGES,
+  type Entry,
+  type Stage,
+  type StageSetup,
+  type YearView,
+} from './years';
 
 /**
  * What the site and the Worker say to each other about groups: one parser per message,
@@ -160,6 +171,32 @@ export function parsePreview(value: unknown): Preview | undefined {
   return members.length === json.members.length ? { name, members } : undefined;
 }
 
+/** One person's predictions of a year, moved into the group from a manager's device. */
+export interface Moved {
+  name: string;
+  entries: { stage: Stage; entry: Entry }[];
+}
+
+/** Each prediction is checked against its stage by the server, which alone knows the setup. */
+export function parseMoved(
+  value: unknown,
+  setups: ReadonlyMap<Stage, Pick<StageSetup, 'countries' | 'joker'>>,
+): Moved | undefined {
+  const json = record(value, ['name', 'entries']);
+  const name = parseName(json?.name);
+  if (!json || !name || !Array.isArray(json.entries)) return undefined;
+  if (!json.entries.length || json.entries.length > STAGES.length) return undefined;
+  const entries = json.entries.flatMap((raw): Moved['entries'] => {
+    const item = record(raw, ['stage', 'entry']);
+    if (!item || !isStage(item.stage)) return [];
+    const setup = setups.get(item.stage);
+    const entry = setup && parseEntry(item.stage, item.entry, setup);
+    return entry ? [{ stage: item.stage, entry }] : [];
+  });
+  const stages = new Set(entries.map((e) => e.stage));
+  return stages.size === json.entries.length ? { name, entries } : undefined;
+}
+
 export interface AuditEntry {
   at: number;
   actor: string | null;
@@ -180,6 +217,7 @@ export const AUDIT_ACTIONS = [
   'stage.close',
   'result.set',
   'year.set',
+  'entries.move',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

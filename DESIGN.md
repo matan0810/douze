@@ -157,8 +157,18 @@ the whole site is their group.
 - **Home, in a group**: first a card with what waits for the person (`myTurn.ts`): their
   prediction to start, finish or change; predictions closed and the result awaited; or the next
   year, which a manager opens. Then the countdown, the group's last table, and how scoring works.
-- **Still on the device**, until the next steps of issue #6: the players page, the settings, planning
-  mode and a new final, reached by a manager from the group's page.
+- **Planning in the group** (`#/<year>/plan`, from _My prediction_): one's own, until the final
+  closes. While the group has no prediction of theirs, or just what the plan made (`followsPlan`),
+  each step is saved there; one made another way changes only when the plan is saved in its
+  place. Starting over never clears what was saved. The drawers themselves stay on the device.
+- **Games on the device are offered for a move** (`deviceMove.ts`; the owner, 2026-12-23), on the
+  home page and always on the group's page: each year changed on the device with predictions the
+  group lacks. A player moves their own, into stages still open; a manager moves everyone's, in
+  closed ones too, and a name the group does not know waits for its person. The group's own
+  predictions always win. Then the person chooses to keep the copy or delete it, told first
+  whose predictions are only there.
+- **Still on the device**, until the last step of issue #6: the players page, the settings and a
+  new final, reached by a manager from the group's page.
 - **Two roles** in words: whoever opened the group and whoever they named are both _managers_,
   the rest _players_. Only the opener names managers, renews the link and deletes the group;
   below they are the _owner_ and the _admins_, as the server calls them.

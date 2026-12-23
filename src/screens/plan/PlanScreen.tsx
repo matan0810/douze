@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { archive } from '../../domain/archive';
+import { setOrder } from '../../domain/game';
 import { playerPieces } from '../../domain/pieces';
+import { planKey } from '../../domain/plan';
+import { navigate } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
-import { useGame } from '../../state/context';
+import { useGame, useGames } from '../../state/context';
 import { PageTitle } from '../../ui/PageTitle';
 import { pieceColour } from '../../ui/pieceColour';
 import { Token } from '../../ui/Token';
@@ -10,9 +13,10 @@ import { YearSelect } from '../../ui/YearSelect';
 import { PlanBoard } from './PlanBoard';
 import styles from './PlanScreen.module.css';
 
-/** Planning mode: who is planning, then their drawers, song by song in the running order. */
+/** Planning mode on a build without a server: who is planning, then their drawers, song by song in the running order. */
 export function PlanScreen({ year }: { year: number }) {
   const { t, language } = useI18n();
+  const { update } = useGames();
   const game = useGame(year);
   const [who, setWho] = useState<string | null>(null);
   if (!game) return null;
@@ -34,8 +38,14 @@ export function PlanScreen({ year }: { year: number }) {
         <PlanBoard
           key={player.id}
           game={game}
-          player={player}
+          storageKey={planKey(year, player.id)}
           piece={pieces.get(player.id) ?? 'violet'}
+          saveLabel={t.plan.save(player.name[language])}
+          onSave={(order) => {
+            update(year, (g) => setOrder(g, player.id, order));
+            navigate({ name: 'final', year, view: 'players' });
+            return Promise.resolve(true);
+          }}
           onDone={() => setWho(null)}
         />
       ) : (

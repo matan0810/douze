@@ -10,6 +10,7 @@ import {
   planRanking,
   skip,
   undo,
+  followsPlan,
 } from './plan';
 
 describe('planning mode', () => {
@@ -69,5 +70,19 @@ describe('planning mode', () => {
     ).toEqual(['c']);
     expect(parsePlan({ drawers: {} }, ['a'])).toBeUndefined();
     expect(parsePlan(null, ['a'])).toBeUndefined();
+  });
+});
+
+describe('saving along', () => {
+  const plan = place(emptyPlan(), 'israel', 'win', 0);
+
+  it('follows the plan when nothing was saved, or just what it made', () => {
+    expect(followsPlan([], plan)).toBe(true);
+    expect(followsPlan(['israel'], plan)).toBe(true);
+  });
+
+  it('leaves a prediction made another way alone', () => {
+    expect(followsPlan(['italy', 'israel'], plan)).toBe(false);
+    expect(followsPlan(['israel'], emptyPlan())).toBe(false);
   });
 });

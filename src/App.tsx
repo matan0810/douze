@@ -18,6 +18,7 @@ import { MineScreen } from './screens/mine/MineScreen';
 import { NewFinalScreen } from './screens/new/NewFinalScreen';
 import { OpeningScreen } from './screens/opening/OpeningScreen';
 import { PlayersScreen } from './screens/players/PlayersScreen';
+import { GroupPlan } from './screens/plan/GroupPlan';
 import { PlanScreen } from './screens/plan/PlanScreen';
 import { RevealScreen } from './screens/reveal/RevealScreen';
 import { SeasonScreen } from './screens/season/SeasonScreen';
@@ -180,7 +181,12 @@ function screen(route: Route, known: boolean, source: GroupGames | undefined) {
         return <ResultsScreen key={route.year} year={route.year} open={route.id} />;
       if (route.view === 'players') return <PlayersScreen key={route.year} year={route.year} />;
       if (route.view === 'stats') return <StatsScreen key={route.year} year={route.year} />;
-      if (route.view === 'plan') return <PlanScreen key={route.year} year={route.year} />;
+      if (route.view === 'plan')
+        return source ? (
+          <GroupPlan source={source} year={route.year} />
+        ) : (
+          <PlanScreen key={route.year} year={route.year} />
+        );
       if (route.view === 'reveal') return <RevealScreen key={route.year} year={route.year} />;
       if (route.view === 'season') return <SeasonScreen key={route.year} year={route.year} />;
       if (route.view === 'settings') return <SettingsScreen key={route.year} year={route.year} />;

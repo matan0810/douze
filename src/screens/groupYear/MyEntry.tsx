@@ -15,11 +15,13 @@ import styles from './GroupYear.module.css';
 interface Props {
   stage: StageView;
   me: string;
+  /** Planning mode's address, for the final. */
+  plan?: string | undefined;
   onSave: (entry: Entry) => Promise<boolean>;
 }
 
 /** This member's own prediction of the stage: how far it is, and the editor until the lock. */
-export function MyEntry({ stage, me, onSave }: Props) {
+export function MyEntry({ stage, me, plan, onSave }: Props) {
   const { t } = useI18n();
   const [editing, setEditing] = useState(false);
   const entry = stage.entries.find((e) => e.member === me)?.entry;
@@ -48,6 +50,12 @@ export function MyEntry({ stage, me, onSave }: Props) {
           <Icon name="edit" size={16} />
           {entry ? t.groupYear.edit : t.groupYear.enter}
         </button>
+      )}
+      {!stage.locked && plan && (
+        <a className="btn btn-line" href={plan}>
+          <Icon name="plan" size={16} />
+          {t.plan.open}
+        </a>
       )}
       {editing && stage.stage === 'final' && (
         <PredictionEditor

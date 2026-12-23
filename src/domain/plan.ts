@@ -18,6 +18,13 @@ export interface Plan {
   skipped: string[];
 }
 
+/** Where a plan in progress is kept on this device, one per final and person. */
+export const PLAN_PREFIX = 'eurorank:plan:';
+
+export function planKey(year: number, player: string): string {
+  return `${PLAN_PREFIX}${year}:${player}`;
+}
+
 export function emptyPlan(): Plan {
   return { drawers: { win: [], top: [], middle: [], bottom: [] }, placed: [], skipped: [] };
 }
@@ -84,6 +91,14 @@ function removed(plan: Plan, song: string): Plan['drawers'] {
 /** The prediction the drawers make: each drawer in turn, top to bottom. */
 export function planRanking(plan: Plan): string[] {
   return DRAWERS.flatMap((drawer) => plan.drawers[drawer]);
+}
+
+/**
+ * Whether the prediction in the group may move with the plan: there is none yet, or it is just
+ * what the plan made. One made another way is never overwritten step by step.
+ */
+export function followsPlan(saved: readonly string[], plan: Plan): boolean {
+  return !saved.length || saved.join() === planRanking(plan).join();
 }
 
 /**

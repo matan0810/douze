@@ -77,6 +77,10 @@ const he = {
     confirmRestart: 'למחוק את התכנון ולהתחיל מחדש?',
     allPlaced: 'כל השירים במגירות. אפשר לשמור כחיזוי ולהמשיך לסדר בגרירה.',
     save: (name: string) => `שמירה כחיזוי של ${name}`,
+    saveMine: 'שמירה כניחוש שלי',
+    toMine: 'לניחוש שלי',
+    savedAlong: 'כל צעד נשמר בקבוצה כניחוש שלך, תוך כדי.',
+    savedApart: 'הניחוש השמור שלך לא ישתנה עד שהתכנון יושלם ותשמרו אותו.',
     empty: 'ריקה',
     drawer: {
       win: 'מועמדים לזכייה',
@@ -216,6 +220,7 @@ const he = {
       'stage.close': 'סגר את הניחושים של',
       'result.set': 'הזין את התוצאה של',
       'year.set': 'קבע את פרטי השנה',
+      'entries.move': 'העביר לקבוצה מהמכשיר את הניחושים של',
     },
     signedOut: 'החשבון הזה לא חבר בקבוצה. בקשו קישור הזמנה.',
     back: 'חזרה לקבוצות',
@@ -369,6 +374,28 @@ const he = {
     manage: 'ניהול הקבוצה',
     theGroup: 'הקבוצה',
     another: 'קבוצה נוספת',
+  },
+  move: {
+    title: (year: number) => `ניחושים של ${year} שמורים במכשיר הזה`,
+    movedTitle: (year: number) => `הניחושים של ${year} עברו לקבוצה`,
+    everyone: (names: string) =>
+      `של ${names}. אפשר להעביר אותם לקבוצה. מה שכבר יש בקבוצה לא ישתנה.`,
+    mine: (names: string) =>
+      `של ${names}. אפשר להעביר לקבוצה את הניחוש שלך. מה שכבר יש בקבוצה לא ישתנה.`,
+    who: 'מי מהם זה אתם?',
+    none: 'אף אחד',
+    openFirst: (year: number) => `קודם פותחים את ${year} בניהול הקבוצה, ואז אפשר להעביר.`,
+    move: 'העברה לקבוצה',
+    keep: 'השארה במכשיר',
+    nothing: 'אין מה להעביר: הניחושים כבר בקבוצה, או שהשלב נסגר.',
+    done: 'הניחושים עברו לקבוצה',
+    left: (names: string) =>
+      `נשארו רק במכשיר הזה: הניחושים של ${names}. כל אחד מעביר את שלו, או שמנהל מעביר בשביל מי שעוד לא הצטרף.`,
+    confirmLose: (year: number, names: string) =>
+      `הניחושים של ${names} ל-${year} לא עברו לקבוצה, והם נמצאים רק כאן. למחוק אותם בכל זאת? אי אפשר לבטל.`,
+    copy: 'העותק במכשיר עדיין כאן. להשאיר אותו או למחוק?',
+    delete: 'מחיקה מהמכשיר',
+    confirmDelete: (year: number) => `למחוק מהמכשיר את העותק של ${year}? בקבוצה הוא נשאר.`,
   },
   turn: {
     notOpen: 'השנה עוד לא נפתחה',
@@ -664,6 +691,10 @@ const en: Strings = {
     allPlaced:
       'Every song is in a drawer. Save it as the prediction, then fine-tune it by dragging.',
     save: (name) => `Save as ${name}'s prediction`,
+    saveMine: 'Save as my prediction',
+    toMine: 'To my prediction',
+    savedAlong: 'Every step is saved in the group as your prediction, as you go.',
+    savedApart: 'Your saved prediction stays as it is until the plan is finished and saved.',
     empty: 'Empty',
     drawer: {
       win: 'Could win',
@@ -808,6 +839,7 @@ const en: Strings = {
       'stage.close': 'closed the predictions of',
       'result.set': 'entered the result of',
       'year.set': 'set the details of',
+      'entries.move': 'moved in from a device the predictions of',
     },
     signedOut: 'This account is not in the group. Ask for an invitation.',
     back: 'Back to the groups',
@@ -961,6 +993,28 @@ const en: Strings = {
     manage: 'Manage the group',
     theGroup: 'The group',
     another: 'Another group',
+  },
+  move: {
+    title: (year) => `Predictions for ${year} are kept on this device`,
+    movedTitle: (year) => `The predictions for ${year} are in the group`,
+    everyone: (names) =>
+      `By ${names}. They can move into the group. What the group already has stays as it is.`,
+    mine: (names) =>
+      `By ${names}. Yours can move into the group. What the group already has stays as it is.`,
+    who: 'Which of them is you?',
+    none: 'None',
+    openFirst: (year) => `First open ${year} where the group is managed, then move them.`,
+    move: 'Move to the group',
+    keep: 'Keep on the device',
+    nothing: 'Nothing to move: they are in the group already, or the stage is closed.',
+    done: 'The predictions are in the group',
+    left: (names) =>
+      `Only on this device still: the predictions by ${names}. Each moves their own, or a manager does for whoever has not joined yet.`,
+    confirmLose: (year, names) =>
+      `The predictions by ${names} for ${year} are not in the group: they are only here. Delete them anyway? This cannot be undone.`,
+    copy: 'The copy on this device is still here. Keep it or delete it?',
+    delete: 'Delete from the device',
+    confirmDelete: (year) => `Delete this device's copy of ${year}? The group keeps its own.`,
   },
   turn: {
     notOpen: 'This year is not open yet',

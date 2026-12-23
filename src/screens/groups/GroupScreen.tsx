@@ -5,10 +5,12 @@ import { memberName } from '../../domain/groupYear';
 import { useI18n } from '../../i18n/context';
 import { api } from '../../net/api';
 import { useAccount } from '../../state/account';
+import { useShown } from '../../state/shown';
 import { forgetInvite } from '../../state/invites';
 import { PageTitle } from '../../ui/PageTitle';
 import { useToast } from '../../ui/toastContext';
 import { AuditLog } from './AuditLog';
+import { DeviceGames } from './DeviceGames';
 import { InviteBox } from './InviteBox';
 import { MemberList } from './MemberList';
 import { useGroupView } from './useGroupView';
@@ -21,6 +23,7 @@ export function GroupScreen({ id }: { id: string }) {
   const toast = useToast();
   const { state, reload, show } = useGroupView(id);
   const account = useAccount();
+  const { source } = useShown();
 
   if (state.kind !== 'ready')
     return (
@@ -77,6 +80,7 @@ export function GroupScreen({ id }: { id: string }) {
       />
       <div className={styles.stack}>
         <YearsSection view={view} />
+        {source?.group.id === id && <DeviceGames source={source} all />}
         <MemberList view={view} onChange={show} />
         <InviteBox view={view} onRenewed={() => void reload()} />
         {can(view.me.role, 'audit.read') && <AuditLog group={id} />}

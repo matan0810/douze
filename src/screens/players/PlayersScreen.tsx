@@ -4,6 +4,7 @@ import { addPlayer, removePlayer, setJoker, setOrder } from '../../domain/game';
 import { playerPieces } from '../../domain/pieces';
 import { routeHash } from '../../domain/routes';
 import { useI18n } from '../../i18n/context';
+import { useAccount } from '../../state/account';
 import { useGame, useGames } from '../../state/context';
 import { Icon } from '../../ui/Icon';
 import { PageTitle } from '../../ui/PageTitle';
@@ -17,6 +18,8 @@ import styles from './PlayersScreen.module.css';
 export function PlayersScreen({ year }: { year: number }) {
   const { t, language } = useI18n();
   const { update } = useGames();
+  // In a group each person plans their own, from "My prediction".
+  const local = useAccount().state.kind === 'local';
   const game = useGame(year);
   const [name, setName] = useState('');
   const [editing, setEditing] = useState<string | null>(null);
@@ -68,7 +71,7 @@ export function PlayersScreen({ year }: { year: number }) {
             </div>
           </form>
 
-          {game.players.length > 0 && game.finalists.length > 0 && (
+          {local && game.players.length > 0 && game.finalists.length > 0 && (
             <a
               className={`btn btn-line ${styles.plan}`}
               href={routeHash({ name: 'final', year, view: 'plan' })}

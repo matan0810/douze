@@ -39,7 +39,7 @@ export function NavBar({ route, year }: Props) {
           icon: 'plan',
           label: t.nav.mine,
           hash: routeHash({ name: 'mine' }),
-          on: route.name === 'mine' || route.name === 'groupYear',
+          on: route.name === 'mine' || route.name === 'groupYear' || view === 'plan',
         },
     {
       icon: 'results',

@@ -11,6 +11,7 @@ Update it whenever any of these change (CLAUDE.md, section 4).
 | `eurorank:game:<year>`          | A final changed or created on this device, not its results |
 | `eurorank:plan:<year>:<player>` | A plan in progress in planning mode, until it is saved     |
 | `eurorank:session`              | The signed-in session: a token and the first name          |
+| `eurorank:kept`                 | Years whose predictions the person chose to keep here      |
 | `eurorank:group`                | The group on show, by its id                               |
 | `eurorank:invites`              | The invitation links this device made, per group           |
 
@@ -117,6 +118,7 @@ set out below. No name from Google, no email and no internet address.
 | Seeing predictions before closing  | Others' predictions are left out of every answer until the close time has passed                      | unit (`worker/src/years.test.ts`), e2e                    |
 | Changing a prediction after it     | The server refuses a prediction once its stage has closed, by its own clock                           | unit (`worker/src/years.test.ts`)                         |
 | A deleted person coming back       | The archive's group is seeded once; a second run changes nothing                                      | unit (`worker/src/seed.test.ts`)                          |
+| A manager rewriting predictions    | Moving in from a device only fills what is missing, never a name its person holds; it is logged       | unit (`worker/src/years.test.ts`)                         |
 | A stranger in a group              | An invitation secret; a new link ends the old; joins and wrong secrets capped                         | unit (`worker/src/groups.test.ts`), e2e                   |
 | Taking someone's name              | A name an account holds is never offered or claimed; only a free name is claimed                      | unit (`worker/src/groups.test.ts`), e2e                   |
 | A forged or replayed sign-in       | Single-use state; issuer, audience, expiry, nonce and verified email checked; return only to the site | unit (`worker/src/google.test.ts`)                        |
@@ -126,10 +128,12 @@ set out below. No name from Google, no email and no internet address.
 
 ## Known limits, accepted
 
-- Devices do not sync: a final entered on one phone stays there; groups share their members
-  and their predictions, not yet the results (issue #1).
+- Devices do not sync: a final edited on one phone, and a plan in progress, stay there until
+  moved or saved into the group.
 - A player who leaves a group, or whose account is deleted for being idle, leaves their name and
   predictions in it, so the group's history stays whole; only "Delete my account" removes them.
+- A manager can add a missing prediction, for themselves or for a name nobody holds, also after a
+  stage closed (a year played on one phone): the log shows it to the managers.
 - A member is their Google account: whoever holds the session on a device, or a copy of the
   token from its storage, acts as that member until the session ends. A freed name can be
   claimed by anyone with the invitation, so the owner renews the link when it has gone too

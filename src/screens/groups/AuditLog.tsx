@@ -5,6 +5,9 @@ import { api } from '../../net/api';
 import { useToast } from '../../ui/toastContext';
 import styles from './Groups.module.css';
 
+/** Actions whose subject is a person, named after them. */
+const SUBJECTS: readonly AuditEntry['action'][] = ['member.release', 'role.change', 'entries.move'];
+
 /** The group's log, for its managers: who did what, and when. */
 export function AuditLog({ group }: { group: string }) {
   const { t, language } = useI18n();
@@ -38,8 +41,7 @@ export function AuditLog({ group }: { group: string }) {
           {entries.map((e, i) => (
             <li key={`${e.at}-${i}`}>
               <span className={styles.muted}>{when.format(e.at)}</span> {e.actor ?? ''}{' '}
-              {t.group.action[e.action]}{' '}
-              {e.action === 'member.release' || e.action === 'role.change' ? e.subject : ''}
+              {t.group.action[e.action]} {SUBJECTS.includes(e.action) ? e.subject : ''}
             </li>
           ))}
         </ul>

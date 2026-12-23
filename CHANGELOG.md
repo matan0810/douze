@@ -23,6 +23,11 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 - _My prediction_, one tap away: the newest year the group plays.
 - The home page opens with what waits for you (predict, finish, wait for the result, or open the
   next year), above the group's last table.
+- Planning mode in the group, from _My prediction_: with nothing saved yet, every step is saved
+  as your prediction as you go; a prediction you already have stays until you save the plan.
+- Predictions kept on a device are offered for a move into the group: a player moves their own, a
+  manager everyone's. What the group has never changes, and the copy on the device is deleted
+  only if you say so.
 - A group keeps each person's colour, and each year's host, final date, running order and season
   table, so every phone shows the same.
 

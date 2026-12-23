@@ -315,3 +315,65 @@ describe("a year's details", () => {
       expect((await call('PUT', base, { token: owner.token, body: bad })).status).toBe(400);
   });
 });
+
+describe("predictions moved in from a manager's device", () => {
+  const entry = (order: string[]) => ({ stage: 'final', entry: { order, joker: null } });
+
+  it('fill in a name the group does not know, which waits for its person', async () => {
+    const { owner, player, base } = await season();
+    const body = { name: 'נועה', entries: [entry(final)] };
+    expect((await call('POST', `${base}/entries`, { token: owner.token, body })).status).toBe(200);
+    await call('POST', `${base}/final/close`, { token: owner.token });
+    const games = parseGroupGames(
+      await (await call('GET', `/groups/${owner.group.id}/games`, { token: player.token })).json(),
+    );
+    const noa = games?.group.members.find((m) => m.name === 'נועה');
+    expect(noa).toMatchObject({ role: 'member', piece: 'violet' });
+    expect(games?.years[0]?.stages[0]?.entries).toEqual([
+      { member: noa?.id, entry: { order: final, joker: null } },
+    ]);
+  });
+
+  it('never change a prediction the group has', async () => {
+    const { owner, base } = await season();
+    const send = (order: string[]) =>
+      call('POST', `${base}/entries`, {
+        token: owner.token,
+        body: { name: 'נועה', entries: [entry(order)] },
+      });
+    await send(final);
+    expect((await send([...final].reverse())).status).toBe(200);
+    const closed = await view(await call('POST', `${base}/final/close`, { token: owner.token }));
+    expect(closed.stages[0]?.entries.map((e) => e.entry)).toEqual([{ order: final, joker: null }]);
+  });
+
+  it('are refused for a name its person holds, from a player, and from outside', async () => {
+    const { owner, player, base } = await season();
+    const send = (token: string | undefined, name: string) =>
+      call('POST', `${base}/entries`, {
+        ...(token ? { token } : {}),
+        body: { name, entries: [entry(final)] },
+      });
+    const taken = await send(owner.token, 'עדי');
+    expect(taken.status).toBe(409);
+    expect(await taken.json()).toMatchObject({ code: 'name-taken' });
+    expect((await send(player.token, 'נועה')).status).toBe(403);
+    expect((await send(undefined, 'נועה')).status).toBe(401);
+  });
+
+  it('are checked like any other: the field, the stage, each once, a year that is played', async () => {
+    const { owner, base } = await season();
+    const send = (body: unknown, at = base) =>
+      call('POST', `${at}/entries`, { token: owner.token, body });
+    for (const entries of [
+      [],
+      [entry(['sweden'])],
+      [entry(final), entry(final)],
+      [{ stage: 'semi-2', entry: { picks: [], reserve: null } }],
+      [{ ...entry(final), more: 1 }],
+    ])
+      expect((await send({ name: 'נועה', entries })).status).toBe(400);
+    const good = { name: 'נועה', entries: [entry(final)] };
+    expect((await send(good, base.replace('2027', '2031'))).status).toBe(404);
+  });
+});

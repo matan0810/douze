@@ -16,7 +16,7 @@ export const FINAL_VIEWS = [
 export type FinalView = (typeof FINAL_VIEWS)[number];
 
 /** The views that work on this device's own finals; the rest show the group's. */
-export const DEVICE_VIEWS: readonly FinalView[] = ['players', 'settings', 'plan'];
+export const DEVICE_VIEWS: readonly FinalView[] = ['players', 'settings'];
 
 /** The view of a year's semi, by its index. */
 export function semiView(index: number): FinalView {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { countryById } from '../../domain/archive';
-import { setOrder, type Game, type GamePlayer } from '../../domain/game';
+import type { Game } from '../../domain/game';
 import type { Piece } from '../../domain/pieces';
 import {
   DRAWERS,
@@ -14,44 +14,59 @@ import {
   skip,
   undo,
   type Drawer,
+  type Plan,
 } from '../../domain/plan';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
-import { navigate } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
-import { useGames } from '../../state/context';
 import { Flag } from '../../ui/Flag';
 import { pieceColour } from '../../ui/pieceColour';
 import { DrawerList } from './DrawerList';
 import styles from './PlanScreen.module.css';
 
-/** Where a plan in progress is kept on this device, one per final and player. */
-export const PLAN_PREFIX = 'eurorank:plan:';
-
 interface Props {
   game: Game;
-  player: GamePlayer;
+  /** Where the plan in progress is kept (`planKey`). */
+  storageKey: string;
   piece: Piece;
-  onDone: () => void;
+  /** A line above the songs: whether the plan is saved as it goes. */
+  note?: (plan: Plan) => string;
+  saveLabel: string;
+  /** A step was made. Starting over is not one: what was saved stays until the next save. */
+  onChange?: (before: Plan, after: Plan) => void;
+  /** Saves the ranking as the prediction; true once it is safe to forget the plan. */
+  onSave: (order: string[]) => Promise<boolean>;
+  /** Back to choosing who is planning, where several share the device. */
+  onDone?: () => void;
 }
 
 /** One player's plan: the song on stage, its drawer, its place there, and the drawers so far. */
-export function PlanBoard({ game, player, piece, onDone }: Props) {
+export function PlanBoard({
+  game,
+  storageKey,
+  piece,
+  note,
+  saveLabel,
+  onChange,
+  onSave,
+  onDone,
+}: Props) {
   const { t, language } = useI18n();
-  const { update } = useGames();
-  const [plan, setPlan] = useLocalStorage(
-    `${PLAN_PREFIX}${game.year}:${player.id}`,
-    emptyPlan(),
-    (value) => parsePlan(value, game.finalists),
+  const [plan, setPlan] = useLocalStorage(storageKey, emptyPlan(), (value) =>
+    parsePlan(value, game.finalists),
   );
+  const [saving, setSaving] = useState(false);
+  const step = (next: Plan) => {
+    setPlan(next);
+    onChange?.(plan, next);
+  };
   const [drawer, setDrawer] = useState<Drawer | null>(null);
   const order = planOrder(game);
   const song = nextSong(plan, order);
   const country = song ? countryById.get(song) : undefined;
-  const name = player.name[language];
 
   const put = (into: Drawer, index: number) => {
     if (!song) return;
-    setPlan(place(plan, song, into, index));
+    step(place(plan, song, into, index));
     setDrawer(null);
   };
   const choose = (into: Drawer) => (plan.drawers[into].length ? setDrawer(into) : put(into, 0));
@@ -61,6 +76,7 @@ export function PlanBoard({ game, player, piece, onDone }: Props) {
       {game.runningOrder.length < game.finalists.length && (
         <p className="note note-info">{t.plan.noRunningOrder}</p>
       )}
+      {note && <p className="note note-info">{note(plan)}</p>}
       {song ? (
         <section className={`piece-card ${styles.stage}`} aria-live="polite">
           <span className="eyebrow">
@@ -108,13 +124,14 @@ export function PlanBoard({ game, player, piece, onDone }: Props) {
           <button
             type="button"
             className="btn btn-primary"
-            onClick={() => {
-              update(game.year, (g) => setOrder(g, player.id, planRanking(plan)));
-              setPlan(emptyPlan());
-              navigate({ name: 'final', year: game.year, view: 'players' });
+            disabled={saving}
+            onClick={async () => {
+              setSaving(true);
+              if (await onSave(planRanking(plan))) setPlan(emptyPlan());
+              else setSaving(false);
             }}
           >
-            {t.plan.save(name)}
+            {saveLabel}
           </button>
         </section>
       )}
@@ -146,7 +163,7 @@ export function PlanBoard({ game, player, piece, onDone }: Props) {
           type="button"
           className="btn btn-line"
           disabled={!plan.placed.length}
-          onClick={() => setPlan(undo(plan))}
+          onClick={() => step(undo(plan))}
         >
           {t.plan.undo}
         </button>
@@ -160,9 +177,11 @@ export function PlanBoard({ game, player, piece, onDone }: Props) {
         >
           {t.plan.restart}
         </button>
-        <button type="button" className="btn btn-quiet" onClick={onDone}>
-          {t.plan.who}
-        </button>
+        {onDone && (
+          <button type="button" className="btn btn-quiet" onClick={onDone}>
+            {t.plan.who}
+          </button>
+        )}
       </div>
     </div>
   );

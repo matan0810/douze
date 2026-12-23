@@ -114,7 +114,15 @@ export function GroupYearScreen({ id, year, stage: wanted }: Props) {
           stage={stage}
           onClose={can(view.me.role, 'settings.write') ? () => void close() : undefined}
         />
-        <MyEntry key={stage.stage} stage={stage} me={view.me.id} onSave={save} />
+        <MyEntry
+          key={stage.stage}
+          stage={stage}
+          me={view.me.id}
+          plan={
+            stage.stage === 'final' ? routeHash({ name: 'final', year, view: 'plan' }) : undefined
+          }
+          onSave={save}
+        />
         <WhoIsDone stage={stage} members={view.members} />
         {stage.locked && can(view.me.role, 'results.write') && (
           <ResultEntry

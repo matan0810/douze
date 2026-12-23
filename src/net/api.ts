@@ -9,6 +9,7 @@ import {
   type ErrorCode,
   type GroupGames,
   type GroupView,
+  type Moved,
   type Joined,
   type Preview,
 } from '../../shared/groups';
@@ -151,6 +152,11 @@ export const api = {
         path: `/groups/${id}/years/${year}/${stage}/result`,
         body: { result },
       },
+      parseYearView,
+    ),
+  moveIn: (id: string, year: number, moved: Moved) =>
+    call(
+      { method: 'POST', path: `/groups/${id}/years/${year}/entries`, body: moved },
       parseYearView,
     ),
   saveEntry: (id: string, year: number, stage: Stage, entry: Entry) =>

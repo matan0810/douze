@@ -99,6 +99,11 @@ a.card:hover {
   font-size: 0.8rem;
 }
 
+.moveTitle {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
 .danger {
   display: flex;
   flex-wrap: wrap;
