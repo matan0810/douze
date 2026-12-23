@@ -15,6 +15,8 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-23
+
 ### Fixed
 
 - Leaving a group, or an account deleted after 24 idle months, no longer deletes the person's
