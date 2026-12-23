@@ -1,7 +1,9 @@
 import { createContext, useContext } from 'react';
 import type { GroupGames } from '../../shared/groups';
 import type { Game } from '../domain/game';
+import { groupGame } from '../domain/groupYear';
 import type { Failure } from '../net/api';
+import { waitingYear } from './watched';
 
 /**
  * The finals on show: the group's, read from the server, on every viewing screen (home,
@@ -20,6 +22,17 @@ export interface Shown {
   /** Its ceremony was watched to the champion, or skipped. */
   onWatched: (year: number) => void;
   reload: () => void;
+}
+
+/** A group as the server sent it, as finals on show; `known` is the newest whose end was seen. */
+export function showing(
+  source: GroupGames,
+  known: number | undefined,
+): Omit<Shown, 'onWatched' | 'reload'> {
+  const games = new Map(source.years.map((y) => [y.year, groupGame(y, source.group.members)]));
+  const years = source.years.map((y) => y.year);
+  const waiting = waitingYear(games, years, known);
+  return { state: 'ready', games, years, source, ...(waiting !== undefined && { waiting }) };
 }
 
 export const ShownContext = createContext<Shown | null>(null);

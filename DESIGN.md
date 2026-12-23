@@ -254,7 +254,7 @@ the whole site is their group.
   4. In a group of more than three, everyone after the third place, each with their praise.
   5. Third, then second, each with a scene of their own (people level on a place share it).
   6. The dark: a button held until the light comes on, and the champion. From a keyboard too.
-  7. Everyone on the stage. Every ball leads to its card.
+  7. Everyone on the stage, people level on a place as high as each other. Every ball leads to its card.
 
   A card opened before step 4 shows only what was predicted, so nothing is given away.
   Applause is counted on the device and is not kept.
@@ -274,6 +274,15 @@ the whole site is their group.
   invitation to the ceremony; the home page invites to it, and its podium, all the years and the
   group's year leave that final out. Only the newest year waits, per group: once the next year opens, it is history.
   A new device asks once more.
+
+- **The dress rehearsal** (`src/domain/rehearsal.ts`, the admin's alone; the owner, 2026-12-23): a
+  made-up group of 3 to 40 with a made-up result, among the countries of the newest final in the archive and
+  in a year the group does not have, in the shape the server sends, so the screens of the evening
+  run as they will. It ends in a clear win (at least 5 points), a close one (1 or 2) or a tie, and
+  the one watching stands in the middle of the table. It lives in memory: the address ends it, since any page but
+  home, the results, the reveal, the statistics, a card and all the years is the real group's
+  (some write to it), and so does a reload. A gold pill in place of the group's name says it is on
+  and leads out; on the full screen there is no bar, as on the evening.
 
 - **Stages**: a year with semis shows chips above the champion, _Final · Semi-final 1 ·
   Semi-final 2 · Season_.
@@ -379,7 +388,7 @@ the whole site is their group.
 `#/` home, `#/<year>` results (`#/<year>/results`, once an edit address, opens the same),
 `#/<year>/stats`, `#/<year>/semi-1`, `#/<year>/semi-2`,
 `#/<year>/season`, `#/<year>/reveal`, `#/<year>/plan`, `#/<year>/player/<id>` a player's card over the results,
-`#/history`, `#/groups`, `#/mine` one's own prediction, `#/group/<id>`, `#/group/<id>/<year>` and `#/group/<id>/<year>/semi-1` a group's year, `#/admin` and `#/admin/<year>` the official years (home for anyone but the admin), `#/join/<id>/<secret>` an invitation (the
+`#/history`, `#/groups`, `#/mine` one's own prediction, `#/group/<id>`, `#/group/<id>/<year>` and `#/group/<id>/<year>/semi-1` a group's year, `#/admin` and `#/admin/<year>` the official years and `#/admin/rehearsal` the dress rehearsal (home for anyone but the admin), `#/join/<id>/<secret>` an invitation (the
 address is replaced by the group's page once joined, so the secret leaves the history). Unknown
 addresses show home and are rewritten, and so does an unknown path under the site: Pages'
 404 page is a copy of the site.

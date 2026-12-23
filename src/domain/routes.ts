@@ -40,6 +40,8 @@ export type Route =
   /** Where the site's admin prepares and publishes the official years, for every group. */
   | { name: 'admin' }
   | { name: 'adminYear'; year: number }
+  /** Where the admin sets up a rehearsal of the evening (`rehearsal.ts`). */
+  | { name: 'rehearsal' }
   /** An invitation: the secret rides in the hash, which never reaches a server's log. */
   | { name: 'join'; id: string; secret: string }
   /** Back from Google: the one-time code to collect a session with, or `failed`. */
@@ -58,6 +60,7 @@ export function parseRoute(hash: string): Route {
   if (first === 'history') return { name: 'history' };
   if (first === 'mine') return { name: 'mine' };
   if (first === 'groups') return { name: 'groups' };
+  if (first === 'admin' && second === 'rehearsal') return { name: 'rehearsal' };
   if (first === 'admin') {
     const year = /^\d{4}$/.test(second ?? '') ? Number(second) : NaN;
     return isYear(year) ? { name: 'adminYear', year } : { name: 'admin' };
@@ -101,6 +104,8 @@ export function routeHash(route: Route): string {
       return '#/admin';
     case 'adminYear':
       return `#/admin/${route.year}`;
+    case 'rehearsal':
+      return '#/admin/rehearsal';
     case 'join':
       return `#/join/${route.id}/${route.secret}`;
     case 'signedIn':

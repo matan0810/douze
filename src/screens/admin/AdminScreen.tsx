@@ -65,6 +65,18 @@ export function AdminScreen() {
             {missing.map((year) => row(year, t.admin.prepare(year), t.admin.fromArchive, 'plus'))}
           </ul>
         </section>
+        <section className={styles.section} aria-labelledby="rehearsal">
+          <h2 id="rehearsal" className="section-label">
+            {t.rehearsal.section}
+          </h2>
+          <a className={list.card} href={routeHash({ name: 'rehearsal' })}>
+            <Icon name="live" size={20} />
+            <span className={list.name}>
+              {t.rehearsal.name}
+              <span className={list.years}>{t.rehearsal.hint}</span>
+            </span>
+          </a>
+        </section>
         <OfficialLog />
       </div>
     </div>

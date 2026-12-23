@@ -35,6 +35,9 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 - The reveal on a computer or a television: around the stage, the countries told so far and everyone's
   points as the table changes, then each of the first three on the whole screen with their first ten
   in numbers. It can fill the screen, and the space bar, an arrow or a presenter's remote goes on.
+- A dress rehearsal, for the site's admin: the whole evening (the invitation, the reveal, the results
+  and the cards) with 3 to 40 made-up players and a clear, close or tied end. Nothing of it is kept
+  or sent.
 - An invitation to the reveal: once a result is in, nothing says who won until the ceremony was
   watched on this device, or skipped.
 - A card for each player: a good word about their prediction, their first ten with the hits marked,

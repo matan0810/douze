@@ -1,6 +1,7 @@
 import type { GroupGames } from '../../../shared/groups';
 import { useI18n } from '../../i18n/context';
 import { StageBall } from '../../stage/StageBall';
+import { useRehearsal } from '../../state/rehearsal';
 import { resultYear, useShown } from '../../state/shown';
 import { DeviceGames } from '../groups/DeviceGames';
 import styles from './GroupHome.module.css';
@@ -12,6 +13,7 @@ import { TurnCard } from './TurnCard';
 export function GroupHome({ source }: { source: GroupGames }) {
   const { t } = useI18n();
   const shown = useShown();
+  const { on } = useRehearsal();
   const year = resultYear(shown);
   const size = year === undefined ? 0 : (shown.games.get(year)?.finalists.length ?? 0);
 
@@ -23,7 +25,8 @@ export function GroupHome({ source }: { source: GroupGames }) {
         <GroupPodium source={source} />
         <TurnCard source={source} />
       </div>
-      <DeviceGames key={source.group.id} source={source} />
+      {/* It saves into the group, and a rehearsal's is made up. */}
+      {!on && <DeviceGames key={source.group.id} source={source} />}
       <ScoringRules size={size || 25} />
     </div>
   );

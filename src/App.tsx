@@ -4,6 +4,7 @@ import { useRoute } from './hooks/useRoute';
 import { useI18n } from './i18n/context';
 import { NavBar } from './layout/NavBar';
 import { AdminScreen } from './screens/admin/AdminScreen';
+import { RehearsalScreen } from './screens/admin/RehearsalScreen';
 import { AdminYearScreen } from './screens/admin/AdminYearScreen';
 import { GroupYearScreen } from './screens/groupYear/GroupYearScreen';
 import { GroupScreen } from './screens/groups/GroupScreen';
@@ -23,6 +24,8 @@ import { Invitation } from './screens/results/Invitation';
 import { ResultsScreen } from './screens/results/ResultsScreen';
 import { StatsScreen } from './screens/stats/StatsScreen';
 import { useAccount, useIsAdmin, type Account } from './state/account';
+import { useRehearsal } from './state/rehearsal';
+import { RehearsalProvider } from './state/RehearsalProvider';
 import { resultYear, useShown, type Shown } from './state/shown';
 import { Failed } from './ui/Failed';
 import { Loading } from './ui/Loading';
@@ -34,10 +37,19 @@ function yearOf(route: Route): number | undefined {
 
 export function App() {
   const route = useRoute();
+  return (
+    <RehearsalProvider route={route}>
+      <Site route={route} />
+    </RehearsalProvider>
+  );
+}
+
+function Site({ route }: { route: Route }) {
   const { t } = useI18n();
   const shown = useShown();
   const account = useAccount();
   const admin = useIsAdmin();
+  const { on: rehearsing } = useRehearsal();
   const { choose } = account;
   const latest = resultYear(shown) ?? new Date().getFullYear();
   const year = yearOf(route) ?? latest;
@@ -67,6 +79,7 @@ export function App() {
       signedIn: t.signIn.titleStart + t.signIn.titleEnd,
       privacy: t.privacy.titleStart + t.privacy.titleEnd,
       admin: t.admin.open,
+      rehearsal: t.rehearsal.name,
     };
     const views: Record<FinalView, string> = {
       table: t.nav.results,
@@ -94,7 +107,8 @@ export function App() {
     <div className={styles.app}>
       <NavBar route={route} year={shown.games.has(year) ? year : latest} />
       <main className={styles.main}>
-        {gate(route, account, shown) ?? screen(route, known, shown, admin)}
+        {(rehearsing ? undefined : gate(route, account, shown)) ??
+          screen(route, known, shown, admin)}
       </main>
       <footer className={styles.footer}>
         <span>{t.brand}</span>
@@ -109,8 +123,8 @@ export function App() {
 
 /** The pages of one group, by its address: they load what they need themselves. */
 const OWN_GROUP: readonly Route['name'][] = ['group', 'groupYear'];
-/** The official years, for the site's admin alone; anyone else sees home at their address. */
-const ADMIN: readonly Route['name'][] = ['admin', 'adminYear'];
+/** The official years and the rehearsal, for the site's admin alone; anyone else sees home at their address. */
+const ADMIN: readonly Route['name'][] = ['admin', 'adminYear', 'rehearsal'];
 /** The screens that need no group: the way in, and what is kept about a person. */
 const OPEN: readonly Route['name'][] = ['signedIn', 'join', 'privacy'];
 
@@ -159,6 +173,8 @@ function screen(route: Route, known: boolean, { source, waiting }: Shown, admin:
       return admin ? <AdminScreen /> : home;
     case 'adminYear':
       return admin ? <AdminYearScreen key={route.year} year={route.year} /> : home;
+    case 'rehearsal':
+      return admin ? <RehearsalScreen /> : home;
     case 'signedIn':
       return <SignedScreen code={route.code} />;
     case 'privacy':

@@ -519,6 +519,60 @@ async function main() {
   await page.goto(`${base}/`);
   step('admin: closed to everyone else, open to the account named by its code');
 
+  // A dress rehearsal: the whole evening with a made-up group, and nothing of it kept or sent.
+  const writes = [];
+  const listen = (request) => {
+    if (!['GET', 'OPTIONS'].includes(request.method())) writes.push(request.url());
+  };
+  const kept = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
+  await page.goto(`${base}/admin`);
+  await page.getByRole('link', { name: /חזרה גנרלית/ }).click();
+  const before = await kept();
+  page.on('request', listen);
+  await page.getByRole('slider', { name: 'כמה שחקנים' }).fill('5');
+  await page.getByRole('button', { name: 'תיקו בראש' }).click();
+  await page.getByRole('button', { name: 'מתחילים חזרה' }).click();
+  await atHash(page, '#/');
+  const out = bar.getByRole('link', { name: 'סיום החזרה הגנרלית' });
+  await out.waitFor();
+  await page.getByRole('heading', { level: 2, name: 'התוצאות הגיעו' }).waitFor();
+  await page.getByRole('link', { name: 'טקס החשיפה' }).click();
+  await page.getByRole('heading', { level: 1, name: /חמישה שחקנים|5 שחקנים/ }).waitFor();
+  const light = page.getByRole('button', { name: 'להחזיק, עד שהאור נדלק' });
+  for (let i = 0; i < 30 && !(await light.isVisible()); i++)
+    await page.locator('main button.stage-cta').click();
+  await light.focus();
+  await page.keyboard.down('Enter');
+  // Two champions share the scene.
+  await page.getByText(/^אליפות 20\d\d$/).waitFor();
+  await page.keyboard.up('Enter');
+  await page.getByRole('heading', { level: 1, name: / ו/ }).waitFor();
+  await page.getByRole('button', { name: 'כולם לבמה' }).click();
+  await page.getByRole('heading', { level: 1, name: 'כל הכבוד!' }).waitFor();
+  // Level on the place, level on the stage.
+  const tops = page.getByRole('main').getByRole('listitem').filter({ hasText: 'מקום 1' });
+  const heights = await tops.evaluateAll((all) =>
+    all.map((li) => li.querySelector('[class*=beam]')?.getBoundingClientRect().height),
+  );
+  assert.equal(heights.length, 2);
+  assert.equal(heights[0], heights[1], 'two champions stand as high as each other');
+  await page
+    .getByRole('button', { name: 'לתוצאות' })
+    .or(page.getByRole('link', { name: 'לתוצאות' }))
+    .click();
+  await bar.getByRole('link', { name: 'סטטיסטיקה' }).click();
+  await out.waitFor();
+  // Any other page is the real group's again, and so is home after it.
+  await bar.getByRole('link', { name: 'הניחוש שלי' }).click();
+  await out.waitFor({ state: 'detached' });
+  await page.goto(`${base}/`);
+  await page.getByRole('heading', { level: 2, name: 'השנה עוד לא נפתחה' }).waitFor();
+  assert.equal(await out.count(), 0);
+  assert.deepEqual(writes, [], 'a rehearsal sends nothing');
+  assert.equal(await kept(), before, 'and keeps nothing');
+  page.off('request', listen);
+  step('admin: a dress rehearsal from the invitation to a tie, with nothing kept or sent');
+
   // ---------- Groups, through the real Worker (tests/e2e/api.mjs) ----------
   await account(page).click();
   await menu.getByRole('link', { name: 'ניהול הקבוצה' }).click();
@@ -806,7 +860,7 @@ async function main() {
         (l) => localStorage.setItem('eurorank:language', JSON.stringify(l)),
         language,
       );
-      for (const screen of ['/admin', '/admin/2027', '/admin/2028']) {
+      for (const screen of ['/admin', '/admin/2027', '/admin/2028', '/admin/rehearsal']) {
         await phone.goto(`${base}${screen}`);
         await phone.getByRole('heading', { level: 1 }).waitFor();
         await noOverflow(phone, `${language} ${screen}`);

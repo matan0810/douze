@@ -59,6 +59,12 @@
   border-color: rgb(249 168 212 / 50%);
 }
 
+.rehearsal {
+  border-color: transparent;
+  background: var(--brand-gold);
+  color: var(--on-piece);
+}
+
 .groupName {
   overflow: hidden;
   text-overflow: ellipsis;

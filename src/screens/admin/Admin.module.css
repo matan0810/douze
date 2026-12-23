@@ -175,3 +175,27 @@
   font-size: 1.05rem;
   font-weight: 800;
 }
+
+.slide {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-width: 480px;
+}
+
+.slide input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap);
+  accent-color: var(--brand-gold);
+}
+
+.slide output {
+  min-width: 2ch;
+  font-size: 1.8rem;
+  font-weight: 900;
+}
+
+.begin {
+  max-width: 320px;
+}

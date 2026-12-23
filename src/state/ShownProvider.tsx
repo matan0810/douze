@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { GroupGames } from '../../shared/groups';
-import { groupGame } from '../domain/groupYear';
 import { parseRoute } from '../domain/routes';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { api, GROUP_CHANGED, type Result } from '../net/api';
 import { useAccount } from './account';
-import { ShownContext, type Shown } from './shown';
-import { parseWatched, waitingYear, WATCHED_KEY, withWatched } from './watched';
+import { ShownContext, showing, type Shown } from './shown';
+import { parseWatched, WATCHED_KEY, withWatched } from './watched';
 
 /** What is on the screen is asked for again when the person comes back to it after this. */
 const STALE = 15_000;
@@ -73,19 +72,8 @@ export function ShownProvider({ children }: { children: ReactNode }) {
     const answer = known && known.id === id ? known.answer : undefined;
     if (!answer) return { state: 'loading', ...none };
     if (!answer.ok) return { state: 'failed', error: answer.error, ...none };
-    const { group: view } = answer.value;
-    const games = new Map(answer.value.years.map((y) => [y.year, groupGame(y, view.members)]));
-    const years = answer.value.years.map((y) => y.year);
-    const waiting = waitingYear(games, years, watched[view.id]);
-    return {
-      state: 'ready',
-      games,
-      years,
-      source: answer.value,
-      ...(waiting !== undefined && { waiting }),
-      onWatched,
-      reload,
-    };
+    const source = answer.value;
+    return { ...showing(source, watched[source.group.id]), onWatched, reload };
   }, [known, id, load, watched, setWatched]);
   return <ShownContext.Provider value={value}>{children}</ShownContext.Provider>;
 }
