@@ -19,12 +19,14 @@ await writeFile(file('public/favicon.svg'), favicon);
 const font = async (path: string) =>
   `data:font/woff2;base64,${(await readFile(file(`node_modules/${path}`))).toString('base64')}`;
 const syne = await font('@fontsource/syne/files/syne-latin-800-normal.woff2');
-const rubik = await font('@fontsource-variable/rubik/files/rubik-hebrew-wght-normal.woff2');
+const stage = await font('@fontsource/karantina/files/karantina-hebrew-700-normal.woff2');
+const stageLatin = await font('@fontsource/karantina/files/karantina-latin-700-normal.woff2');
 const svg = (text: string) => `data:image/svg+xml;base64,${Buffer.from(text).toString('base64')}`;
 const SKY = 'background:radial-gradient(ellipse at 25% 45%,#2d0a4e 0%,#0d0221 55%,#1a0038 100%)';
 const page = (body: string) => `<!doctype html><meta charset="utf-8"><style>
   @font-face{font-family:Syne;src:url(${syne});font-weight:800}
-  @font-face{font-family:Rubik;src:url(${rubik});font-weight:300 900}
+  @font-face{font-family:Stage;src:url(${stage});unicode-range:U+0590-05FF}
+  @font-face{font-family:Stage;src:url(${stageLatin});unicode-range:U+0000-00FF}
   *{box-sizing:border-box}body{margin:0;overflow:hidden}
   .word{font-family:Syne;font-weight:800;line-height:1;letter-spacing:-.01em;
     -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
@@ -52,15 +54,26 @@ const icon = (size: number, ball = 0.76) =>
     ${stars(Math.round(size / 12), size, size)}
     <img src="${svg(favicon)}" style="position:absolute;inset:${(size * (1 - ball)) / 2}px;width:${size * ball}px;height:${size * ball}px"></div>`);
 
+/** The arena behind the site's own ball: its beams from the ball in the wordmark, in three lights. */
+const BEAMS = ['255,63,164', '123,44,245', '47,107,255'];
+const beams = `repeating-conic-gradient(from 8deg at 38% 43%,${BEAMS.map(
+  (c, i) =>
+    `rgba(${c},0) ${i * 40}deg,rgba(${c},.62) ${i * 40 + 7}deg,rgba(${c},0) ${i * 40 + 14}deg,rgba(${c},0) ${i * 40 + 40}deg`,
+).join(',')})`;
+const ARENA = `background:radial-gradient(circle at 38% 43%,rgba(7,4,15,0) 0,rgba(7,4,15,.82) 780px),
+  radial-gradient(circle at 38% 43%,rgba(255,120,220,.6) 0,rgba(255,63,164,0) 300px),${beams},
+  radial-gradient(circle at 0% 20%,rgba(255,63,164,.6),transparent 620px),
+  radial-gradient(circle at 100% 45%,rgba(123,44,245,.75),transparent 680px),
+  radial-gradient(circle at 45% 105%,rgba(47,107,255,.6),transparent 620px),#07040f`;
+
 const card =
-  page(`<div style="position:relative;width:1200px;height:630px;${SKY};overflow:hidden;font-family:Rubik">
-  ${stars(80, 1200, 630)}
-  <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px">
-    <div dir="ltr" style="display:flex;align-items:flex-end;filter:drop-shadow(0 6px 30px rgba(236,72,153,.45))">
+  page(`<div style="position:relative;width:1200px;height:630px;${ARENA};overflow:hidden">
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px">
+    <div dir="ltr" style="display:flex;align-items:flex-end;filter:drop-shadow(0 4px 18px rgba(0,0,0,.75))">
       <span class="word start" style="font-size:190px">D</span>
       <img src="${svg(ball)}" style="width:182px;height:182px;margin:0 -6px -18px">
       <span class="word end" style="font-size:190px">uze</span></div>
-    <div dir="rtl" style="color:#f5f3ff;font-size:58px;font-weight:800">מי באמת מבין באירוויזיון?</div>
+    <div dir="rtl" style="color:#fff;font-family:Stage;font-size:108px;line-height:1;text-shadow:0 4px 18px rgba(0,0,0,.8)">מי באמת מבין באירוויזיון?</div>
   </div></div>`);
 
 const browser = await chromium.launch();
