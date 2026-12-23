@@ -15,7 +15,9 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ## [Unreleased]
 
-### Changed
+## [0.11.1] - 2026-12-23
+
+### Fixed
 
 - A year that is over can no longer be edited: once the final's result is in, the season table and
   the jokers stay as the group chose them, and the admin's page no longer offers its details.
