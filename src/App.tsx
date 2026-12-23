@@ -5,6 +5,8 @@ import { useRoute } from './hooks/useRoute';
 import { useI18n } from './i18n/context';
 import { NavBar } from './layout/NavBar';
 import { StarBackground } from './layout/StarBackground';
+import { AdminScreen } from './screens/admin/AdminScreen';
+import { AdminYearScreen } from './screens/admin/AdminYearScreen';
 import { GroupYearScreen } from './screens/groupYear/GroupYearScreen';
 import { GroupScreen } from './screens/groups/GroupScreen';
 import { GroupsScreen } from './screens/groups/GroupsScreen';
@@ -19,10 +21,9 @@ import { GroupPlan } from './screens/plan/GroupPlan';
 import { RevealScreen } from './screens/reveal/RevealScreen';
 import { SeasonScreen } from './screens/season/SeasonScreen';
 import { SemiScreen } from './screens/semi/SemiScreen';
-import { YearSetupScreen } from './screens/setup/YearSetupScreen';
 import { ResultsScreen } from './screens/results/ResultsScreen';
 import { StatsScreen } from './screens/stats/StatsScreen';
-import { useAccount, type Account } from './state/account';
+import { useAccount, useIsAdmin, type Account } from './state/account';
 import { resultYear, useShown, type Shown } from './state/shown';
 import { Failed } from './ui/Failed';
 import { Loading } from './ui/Loading';
@@ -37,6 +38,7 @@ export function App() {
   const { t } = useI18n();
   const shown = useShown();
   const account = useAccount();
+  const admin = useIsAdmin();
   const { choose } = account;
   const latest = resultYear(shown) ?? new Date().getFullYear();
   const year = yearOf(route) ?? latest;
@@ -65,6 +67,7 @@ export function App() {
       join: t.join.titleStart + t.join.titleEnd,
       signedIn: t.signIn.titleStart + t.signIn.titleEnd,
       privacy: t.privacy.titleStart + t.privacy.titleEnd,
+      admin: t.admin.open,
     };
     const views: Record<FinalView, string> = {
       table: t.nav.results,
@@ -80,8 +83,8 @@ export function App() {
         ? `${views[route.view]} · ${t.final(route.year)}`
         : route.name === 'groupYear'
           ? `${t.nav.groups} · ${route.year}`
-          : route.name === 'setup'
-            ? `${t.setup.detailsStart} · ${route.year}`
+          : route.name === 'adminYear'
+            ? `${t.admin.open} · ${route.year}`
             : names[route.name];
     // The tab carries the page, not the name: the mark beside it already says whose it is, and
     // a Latin name beside Hebrew words scrambles the order of the tab (owner, 2026-11-27).
@@ -93,7 +96,7 @@ export function App() {
       <StarBackground />
       <NavBar route={route} year={shown.games.has(year) ? year : latest} />
       <main className={styles.main}>
-        {gate(route, account, shown) ?? screen(route, known, shown.source)}
+        {gate(route, account, shown) ?? screen(route, known, shown.source, admin)}
       </main>
       <footer className={styles.footer}>
         <span>{t.brand}</span>
@@ -107,7 +110,9 @@ export function App() {
 }
 
 /** The pages of one group, by its address: they load what they need themselves. */
-const OWN_GROUP: readonly Route['name'][] = ['group', 'groupYear', 'setup'];
+const OWN_GROUP: readonly Route['name'][] = ['group', 'groupYear'];
+/** The official years, for the site's admin alone; anyone else sees home at their address. */
+const ADMIN: readonly Route['name'][] = ['admin', 'adminYear'];
 /** The screens that need no group: the way in, and what is kept about a person. */
 const OPEN: readonly Route['name'][] = ['signedIn', 'join', 'privacy'];
 
@@ -117,6 +122,7 @@ function gate(route: Route, { state, reload: retry }: Account, shown: Shown) {
   if (state.kind === 'out') return <OpeningScreen />;
   if (state.kind === 'loading') return <Loading />;
   if (state.kind === 'failed') return <Failed error={state.error} onRetry={() => void retry()} />;
+  if (state.admin && ADMIN.includes(route.name)) return undefined;
   if (!state.groups.length) return <GroupsScreen />;
   // The group's own pages load what they need; the rest wait for the group on show.
   if (route.name === 'groups' || OWN_GROUP.includes(route.name)) return undefined;
@@ -126,7 +132,7 @@ function gate(route: Route, { state, reload: retry }: Account, shown: Shown) {
   return undefined;
 }
 
-function screen(route: Route, known: boolean, source: GroupGames | undefined) {
+function screen(route: Route, known: boolean, source: GroupGames | undefined, admin: boolean) {
   const home = source ? <GroupHome source={source} /> : null;
   switch (route.name) {
     case 'home':
@@ -148,8 +154,10 @@ function screen(route: Route, known: boolean, source: GroupGames | undefined) {
           stage={route.stage}
         />
       );
-    case 'setup':
-      return <YearSetupScreen key={`${route.id}-${route.year}`} id={route.id} year={route.year} />;
+    case 'admin':
+      return admin ? <AdminScreen /> : home;
+    case 'adminYear':
+      return admin ? <AdminYearScreen key={route.year} year={route.year} /> : home;
     case 'signedIn':
       return <SignedScreen code={route.code} />;
     case 'privacy':

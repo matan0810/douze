@@ -1,0 +1,54 @@
+import type { Official, OfficialStage } from '../../../shared/official';
+import { knownResult } from '../../domain/groupYear';
+import { useI18n } from '../../i18n/context';
+import { officialApi, type Result } from '../../net/api';
+import { useGame } from '../../state/context';
+import { LockLine } from '../groupYear/LockLine';
+import { ResultEntry } from './ResultEntry';
+import { useStageName } from './useStageName';
+import styles from './Admin.module.css';
+
+interface Props {
+  year: number;
+  groups: number;
+  stages: readonly OfficialStage[];
+  run: (change: Promise<Result<Official>>, done: string) => Promise<boolean>;
+}
+
+/** The night itself, for every group at once: closing each stage, then entering its result. */
+export function LiveStages({ year, groups, stages, run }: Props) {
+  const { t } = useI18n();
+  const stageName = useStageName();
+  const base = useGame(year);
+  const close = (stage: OfficialStage) => {
+    if (window.confirm(t.admin.closeConfirm(stageName(stage.stage), groups)))
+      void run(officialApi.close(year, stage.stage), t.admin.closed);
+  };
+  return (
+    <section className={styles.section} aria-labelledby="live">
+      <h2 id="live" className="section-label">
+        {t.admin.live}
+      </h2>
+      {stages.map((stage) => (
+        <div
+          key={stage.stage}
+          className={styles.stage}
+          role="group"
+          aria-label={stageName(stage.stage)}
+        >
+          <h3>{stageName(stage.stage)}</h3>
+          <LockLine stage={stage} onClose={() => close(stage)} />
+          {stage.locked && (
+            <ResultEntry
+              stage={stage}
+              known={knownResult(stage, base)}
+              onSave={(result) =>
+                run(officialApi.setResult(year, stage.stage, result), t.admin.resultSaved)
+              }
+            />
+          )}
+        </div>
+      ))}
+    </section>
+  );
+}

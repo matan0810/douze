@@ -1,7 +1,7 @@
 /**
  * The archive (`src/data/`) as a standard group in the server's database (issue #6): a plain
  * group like any other, whose members are the archive's players, with every year already
- * closed, its result and everyone's prediction. Nothing special about it: its owner is the
+ * closed, its result (the official years', the same in every group) and everyone's prediction. Nothing special about it: its owner is the
  * Google account with the owner's email, and the others take their names by joining with
  * the owner's invitation; the group goes on with 2027 and beyond.
  *
@@ -23,7 +23,6 @@ export const OWNER_EMAIL_HASH_PLACEHOLDER = '__OWNER_EMAIL_HASH__';
 /** An archived stage is said to have closed at the end of May of its year. */
 const closedAt = (year: number) => Date.UTC(year, 4, 31, 23, 59);
 const CREATED_AT = Date.UTC(2026, 10, 28);
-const QUALIFIERS = 10;
 
 interface Player {
   id: string;
@@ -97,57 +96,42 @@ export function archiveSeedSql(players: readonly Player[], editions: readonly Ed
       `UPDATE members SET name_en = ${english}, piece = ${piece}, joined_at = ${joined} WHERE id = ${id} AND ${NOT_YET};`,
     );
   }
-  const stage = (
-    year: number,
-    kind: string,
-    countries: string[],
-    joker: boolean,
-    result: string[] | null,
-  ) =>
+  const stage = (year: number, kind: string, countries: string[], result: string[] | null) =>
     lines.push(
       insert(
-        'stages (group_id, year, stage, countries, lock_at, joker, result)',
-        `${quote(ARCHIVE_GROUP_ID)}, ${year}, ${quote(kind)}, ${list(countries)}, ${closedAt(year)}, ${joker ? 1 : 0}, ${list(result)}`,
+        'official_stages (year, stage, countries, lock_at, result)',
+        `${year}, ${quote(kind)}, ${list(countries)}, ${closedAt(year)}, ${list(result)}`,
       ),
     );
-  const entry = (year: number, kind: string, player: string, body: object, complete: boolean) =>
+  const entry = (year: number, kind: string, player: string, body: object) =>
     lines.push(
       insert(
-        'entries (group_id, year, stage, member_id, body, complete, updated_at)',
-        `${quote(ARCHIVE_GROUP_ID)}, ${year}, ${quote(kind)}, ${quote(memberId(player))}, ${quote(JSON.stringify(body))}, ${complete ? 1 : 0}, ${CREATED_AT}`,
+        'predictions (group_id, year, stage, member_id, body, updated_at)',
+        `${quote(ARCHIVE_GROUP_ID)}, ${year}, ${quote(kind)}, ${quote(memberId(player))}, ${quote(JSON.stringify(body))}, ${CREATED_AT}`,
       ),
     );
   for (const e of [...editions].sort((a, b) => a.year - b.year)) {
     lines.push(
       insert(
-        'years (group_id, year, host_country, final_date, season, running_order)',
-        `${quote(ARCHIVE_GROUP_ID)}, ${e.year}, ${e.hostCountry ? quote(e.hostCountry) : 'NULL'}, ${quote(e.final)}, ${(e.season ?? true) ? 1 : 0}, ${list(e.runningOrder ?? [])}`,
+        'official_years (year, host_country, final_date, running_order, published_at)',
+        `${e.year}, ${e.hostCountry ? quote(e.hostCountry) : 'NULL'}, ${quote(e.final)}, ${list(e.runningOrder ?? [])}, ${CREATED_AT}`,
+      ),
+      insert(
+        'group_years (group_id, year, joker, season)',
+        `${quote(ARCHIVE_GROUP_ID)}, ${e.year}, ${e.joker ? 1 : 0}, ${(e.season ?? true) ? 1 : 0}`,
       ),
     );
     if (e.finalists.length >= 2) {
-      stage(e.year, 'final', e.finalists, !!e.joker, e.result);
+      stage(e.year, 'final', e.finalists, e.result);
       for (const p of e.predictions)
-        entry(
-          e.year,
-          'final',
-          p.player,
-          { order: p.order, joker: p.joker ?? null },
-          p.order.length === e.finalists.length,
-        );
+        entry(e.year, 'final', p.player, { order: p.order, joker: p.joker ?? null });
     }
     e.semis.forEach((semi, i) => {
       if (semi.countries.length < 2) return;
       const kind = i === 0 ? 'semi-1' : 'semi-2';
-      stage(e.year, kind, semi.countries, false, semi.qualifiers);
-      const need = Math.max(0, Math.min(QUALIFIERS, semi.countries.length - 1));
+      stage(e.year, kind, semi.countries, semi.qualifiers);
       for (const p of semi.predictions)
-        entry(
-          e.year,
-          kind,
-          p.player,
-          { picks: p.picks, reserve: p.reserve },
-          p.picks.length === need && p.reserve !== null,
-        );
+        entry(e.year, kind, p.player, { picks: p.picks, reserve: p.reserve });
     });
   }
   lines.push(`INSERT OR IGNORE INTO seeded (name, at) VALUES ('archive', ${CREATED_AT});`);

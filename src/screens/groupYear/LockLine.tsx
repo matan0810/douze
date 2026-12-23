@@ -4,14 +4,14 @@ import { Icon } from '../../ui/Icon';
 import styles from './GroupYear.module.css';
 
 interface Props {
-  stage: StageView;
-  /** A manager may close the stage now. */
+  stage: Pick<StageView, 'locked' | 'lockAt'>;
+  /** The admin may close the stage now, for every group. */
   onClose?: () => void;
 }
 
 /**
- * Whether predictions are still open: through the show, until the results are read and a
- * manager closes them, or until the stage closes by itself; or when they closed.
+ * Whether predictions are still open: through the show, until the results are read and the
+ * admin closes them, or until the stage closes by itself; or when they closed.
  */
 export function LockLine({ stage, onClose }: Props) {
   const { t, language } = useI18n();

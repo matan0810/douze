@@ -6,7 +6,7 @@ import { cleanName } from './names';
 import { isPiece, type Piece } from './pieces';
 import {
   isStage,
-  MAX_GROUP_YEARS,
+  MAX_YEARS,
   parseEntry,
   parseYears,
   parseYearView,
@@ -130,7 +130,7 @@ export interface GroupGames {
 export function parseGroupGames(value: unknown): GroupGames | undefined {
   const json = record(value, ['group', 'years']);
   const group = parseGroupView(json?.group);
-  if (!json || !group || !Array.isArray(json.years) || json.years.length > MAX_GROUP_YEARS)
+  if (!json || !group || !Array.isArray(json.years) || json.years.length > MAX_YEARS)
     return undefined;
   const years = json.years.map(parseYearView);
   return years.every((y): y is YearView => !!y) ? { group, years } : undefined;
@@ -222,6 +222,7 @@ export const AUDIT_ACTIONS = [
   'result.set',
   'year.set',
   'entries.move',
+  'options.set',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
@@ -244,6 +245,7 @@ export const ERROR_CODES = [
   'owner-stays',
   'locked',
   'not-closed',
+  'in-use',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

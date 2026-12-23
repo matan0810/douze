@@ -14,6 +14,11 @@ export interface Env {
   GOOGLE_TOKEN_URL?: string;
   /** The key every stored hash about a person is an HMAC under: made by the deploy, once. */
   ACCOUNT_PEPPER?: string;
+  /**
+   * The site's admin, by the account code `GET /me` tells them: a secret the deploy sets from the
+   * repository's. Without it nobody is the admin, and nobody can become one from the site.
+   */
+  ADMIN_ACCOUNT?: string;
   /** The site's address, where sign-in sends people home (and only there). */
   SITE_URL?: string;
 }

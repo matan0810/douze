@@ -1,20 +1,17 @@
 import { useState } from 'react';
 import { archive } from '../../domain/archive';
-import { setDate, setHostCountry, setOptions, setRunningOrder, type Game } from '../../domain/game';
+import { setDate, setHostCountry, setRunningOrder, type Game } from '../../domain/game';
 import { useI18n } from '../../i18n/context';
-import { Switch } from '../../ui/Switch';
 import { PredictionEditor } from '../../picker/PredictionEditor';
-import styles from './YearSetup.module.css';
+import styles from './Admin.module.css';
 
 interface Props {
   game: Game;
-  /** The final has closed: whether it has jokers stays as it was. */
-  closed: boolean;
   onChange: (change: (game: Game) => Game) => void;
 }
 
-/** The year's details: its date and host, the running order, and what is switched on. */
-export function DetailsSection({ game, closed, onChange }: Props) {
+/** The year's details: its date and host, and the running order. */
+export function DetailsSection({ game, onChange }: Props) {
   const { t, language } = useI18n();
   const known = new Set(archive.countries.map((c) => c.id));
   const countries = [...archive.countries].sort((a, b) =>
@@ -23,7 +20,7 @@ export function DetailsSection({ game, closed, onChange }: Props) {
   const [ordering, setOrdering] = useState(false);
   return (
     <section className={styles.section}>
-      <h2 className="section-label">{t.settings.game}</h2>
+      <h2 className="section-label">{t.admin.details}</h2>
       <div>
         <label className={styles.field}>
           <span className={styles.text}>
@@ -74,21 +71,6 @@ export function DetailsSection({ game, closed, onChange }: Props) {
             {t.edit}
           </button>
         </div>
-        {game.semis.length > 0 && (
-          <Switch
-            label={t.settings.season}
-            hint={t.settings.seasonHint}
-            on={game.options.season}
-            onChange={(season) => onChange((g) => setOptions(g, { season }))}
-          />
-        )}
-        <Switch
-          disabled={closed}
-          label={t.settings.joker}
-          hint={t.settings.jokerHint}
-          on={game.options.joker}
-          onChange={(joker) => onChange((g) => setOptions(g, { joker }))}
-        />
       </div>
       {ordering && (
         <PredictionEditor

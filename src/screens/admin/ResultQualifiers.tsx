@@ -10,7 +10,7 @@ interface Props {
   onSave: (qualifiers: string[] | null) => void;
 }
 
-/** A manager marks who qualified from a closed semi, by tapping the countries. */
+/** The admin marks who qualified from a closed semi, by tapping the countries. */
 export function ResultQualifiers({ semi, onSave }: Props) {
   const { t } = useI18n();
   const count = qualifierCount(semi.countries);
@@ -26,7 +26,7 @@ export function ResultQualifiers({ semi, onSave }: Props) {
   return (
     <section className={styles.panel}>
       <div className={styles.head}>
-        <h2 className="section-label">{t.semi.qualifiers}</h2>
+        <h3 className="section-label">{t.semi.qualifiers}</h3>
         {draft ? (
           <span className={`${styles.count} num`}>{t.semi.counted(draft.length, count)}</span>
         ) : (
@@ -35,7 +35,7 @@ export function ResultQualifiers({ semi, onSave }: Props) {
           </button>
         )}
       </div>
-      {draft && <p className={styles.hint}>{t.groupYear.qualifiersHint(count)}</p>}
+      {draft && <p className={styles.hint}>{t.admin.qualifiersHint(count)}</p>}
       <CountryChips
         countries={semi.countries}
         state={(id) => (shown.includes(id) ? 'on' : 'off')}

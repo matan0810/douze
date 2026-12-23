@@ -61,3 +61,12 @@
   font-size: 0.88rem;
   font-weight: 500;
 }
+
+/* The account's code: nobody needs it but whoever names an admin or asks for help. */
+.code {
+  margin: 0;
+  padding: 8px 12px 4px;
+  border-block-start: 1px solid var(--line);
+  color: var(--faint);
+  font-size: 0.75rem;
+}

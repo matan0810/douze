@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { GroupGames } from '../../../shared/groups';
 import type { Movable, Offer } from '../../domain/deviceMove';
-import { routeHash } from '../../domain/routes';
 import { useI18n } from '../../i18n/context';
 import { useToast } from '../../ui/toastContext';
 import { moveOffer } from './moveOffer';
@@ -22,7 +21,7 @@ interface Props {
 export function MoveCard({ offer, source, manager, left, onMoved, onKeep, onDelete }: Props) {
   const { t, language } = useI18n();
   const toast = useToast();
-  const { me, id } = source.group;
+  const { me } = source.group;
   const [who, setWho] = useState(offer.people.find((p) => p.member?.id === me.id)?.id ?? '');
   const [busy, setBusy] = useState(false);
   const { year } = offer;
@@ -69,36 +68,26 @@ export function MoveCard({ offer, source, manager, left, onMoved, onKeep, onDele
       ) : (
         <>
           <p className={styles.muted}>{manager ? t.move.everyone(names) : t.move.mine(names)}</p>
-          {offer.open ? (
-            <label className={styles.field}>
-              <span>{t.move.who}</span>
-              <select className="input" value={who} onChange={(e) => setWho(e.target.value)}>
-                <option value="">{t.move.none}</option>
-                {offer.people.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name[language]}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : (
-            <p className={styles.muted}>{t.move.openFirst(year)}</p>
-          )}
+          <label className={styles.field}>
+            <span>{t.move.who}</span>
+            <select className="input" value={who} onChange={(e) => setWho(e.target.value)}>
+              <option value="">{t.move.none}</option>
+              {offer.people.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name[language]}
+                </option>
+              ))}
+            </select>
+          </label>
           <div className={styles.actions}>
-            {offer.open ? (
-              <button
-                type="button"
-                className="btn btn-primary"
-                disabled={busy || (!manager && !who)}
-                onClick={() => void move()}
-              >
-                {t.move.move}
-              </button>
-            ) : (
-              <a className="btn btn-primary" href={routeHash({ name: 'setup', id, year })}>
-                {t.setup.openYear(year)}
-              </a>
-            )}
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={busy || (!manager && !who)}
+              onClick={() => void move()}
+            >
+              {t.move.move}
+            </button>
             <button type="button" className="btn btn-quiet" onClick={onKeep}>
               {t.move.keep}
             </button>

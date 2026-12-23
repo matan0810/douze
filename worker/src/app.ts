@@ -19,16 +19,15 @@ import {
 import { corsHeaders, guard, HttpError, json } from './http';
 import {
   closeStage,
-  listYears,
-  moveEntries,
-  readGames,
-  readYear,
-  removeStage,
-  saveEntry,
+  discardDraft,
+  publish,
+  readOfficial,
+  readOfficialLog,
+  saveDraft,
   setResult,
-  setStage,
-  setYear,
-} from './years';
+  withdraw,
+} from './official';
+import { listYears, moveEntries, readGames, readYear, saveEntry, setOptions } from './years';
 
 /** The service's name, as the health address reports it. */
 export const SERVICE = 'douze-api';
@@ -74,7 +73,7 @@ const ROUTES: [method: string, path: string, run: Handler][] = [
   [
     'PUT',
     '/groups/:id/years/:year',
-    (r, e, [g = '', y]) => setYear(r, e, g, yearStage(y, 'final')[0]),
+    (r, e, [g = '', y]) => setOptions(r, e, g, yearStage(y, 'final')[0]),
   ],
   [
     'POST',
@@ -83,29 +82,18 @@ const ROUTES: [method: string, path: string, run: Handler][] = [
   ],
   [
     'PUT',
-    '/groups/:id/years/:year/:stage',
-    (r, e, [g = '', y, s]) => setStage(r, e, g, ...yearStage(y, s)),
-  ],
-  [
-    'DELETE',
-    '/groups/:id/years/:year/:stage',
-    (r, e, [g = '', y, s]) => removeStage(r, e, g, ...yearStage(y, s)),
-  ],
-  [
-    'PUT',
-    '/groups/:id/years/:year/:stage/result',
-    (r, e, [g = '', y, s]) => setResult(r, e, g, ...yearStage(y, s)),
-  ],
-  [
-    'POST',
-    '/groups/:id/years/:year/:stage/close',
-    (r, e, [g = '', y, s]) => closeStage(r, e, g, ...yearStage(y, s)),
-  ],
-  [
-    'PUT',
     '/groups/:id/years/:year/:stage/entry',
     (r, e, [g = '', y, s]) => saveEntry(r, e, g, ...yearStage(y, s)),
   ],
+  // The site's admin only: every one of these asks `official.ts` who is calling, first.
+  ['GET', '/official', (r, e) => readOfficial(r, e)],
+  ['GET', '/official/log', (r, e) => readOfficialLog(r, e)],
+  ['PUT', '/official/:year', (r, e, [y]) => saveDraft(r, e, Number(y))],
+  ['DELETE', '/official/:year', (r, e, [y]) => withdraw(r, e, Number(y))],
+  ['DELETE', '/official/:year/draft', (r, e, [y]) => discardDraft(r, e, Number(y))],
+  ['POST', '/official/:year/publish', (r, e, [y]) => publish(r, e, Number(y))],
+  ['POST', '/official/:year/:stage/close', (r, e, [y, s]) => closeStage(r, e, ...yearStage(y, s))],
+  ['PUT', '/official/:year/:stage/result', (r, e, [y, s]) => setResult(r, e, ...yearStage(y, s))],
 ];
 
 /** The ids in `path` if it fits `pattern`, or undefined. */

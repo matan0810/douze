@@ -1,24 +1,16 @@
 import type { Member } from '../../shared/groups';
-import {
-  isFinalEntry,
-  type Stage,
-  type StageSetup,
-  type StageView,
-  type YearInfo,
-  type YearView,
-} from '../../shared/years';
+import { isFinalEntry, type Stage, type StageView, type YearView } from '../../shared/years';
 import { emptyGame, sameCountries, type Game, type GamePlayer } from './game';
 import type { Semi } from './semis';
 
 /**
- * A group's year on the site (DESIGN.md, section 4, "Groups"): the stages a manager sets
- * from the year on their device, and the group's predictions turned into a final the site
- * already knows how to score and show.
+ * A group's year on the site (DESIGN.md, section 4, "Groups"): when its stages close, and the
+ * group's predictions turned into a final the site already knows how to score and show.
  */
 
 /**
  * Predictions stay open through the show, while the songs are sung, and close when the
- * results start to be read (the owner's rule, 2026-11-27). A manager closes a stage by hand
+ * results start to be read (the owner's rule, 2026-11-27). The admin closes a stage by hand
  * at that moment; these are the times it closes by itself if no one does, on the device's
  * own clock, which is Israel's for the group: the final's voting ends near 00:30 the night
  * after its date, a semi's qualifiers are read near 23:50 on its evening. The semis are on
@@ -65,31 +57,8 @@ export function autoClose(stage: Stage, date: string): number | undefined {
 }
 
 /**
- * The stages of a year as this device has it, for a final on `date`: the final and each
- * semi, each closing by itself after its show (`autoClose`). A stage with fewer than two
- * countries is left out.
- */
-export function stagesFromGame(game: Game, date: string): [Stage, StageSetup][] {
-  const all: [Stage, readonly string[], boolean][] = [
-    ['final', game.finalists, game.options.joker],
-    ...game.semis.map((semi, i): [Stage, readonly string[], boolean] => [
-      i === 0 ? 'semi-1' : 'semi-2',
-      semi.countries,
-      false,
-    ]),
-  ];
-  return all.flatMap(([stage, countries, joker]): [Stage, StageSetup][] => {
-    const lockAt = autoClose(stage, date);
-    return countries.length >= 2 && lockAt !== undefined
-      ? [[stage, { countries: [...countries], lockAt, joker }]]
-      : [];
-  });
-}
-
-/**
  * The group's year as a final the site can score: the predictions it may see, and the
- * results a manager entered on the server. The group's results are its own: a phone's copy
- * of the year does not stand in for them.
+ * official results from the server. A phone's copy of the year does not stand in for them.
  */
 export function groupGame(view: YearView, members: readonly Member[]): Game {
   const game = emptyGame(view.year);
@@ -148,21 +117,14 @@ export function memberName(member: Member, language: 'he' | 'en'): string {
   return (language === 'en' && member.nameEn) || member.name;
 }
 
-/** What a manager sends with a year's stages: its own details, as this device has them. */
-export function infoFromGame(game: Game, date: string | null): YearInfo {
-  return {
-    hostCountry: game.hostCountry,
-    date,
-    season: game.options.season,
-    runningOrder: game.runningOrder,
-  };
-}
-
 /**
- * What a manager starts from when entering a stage's result: what the site knows of it, when
+ * What the admin starts from when entering a stage's result: what the site knows of it, when
  * it knows the same stage with the same countries (the archive, for a past year).
  */
-export function knownResult(stage: StageView, base: Game | undefined): string[] | null {
+export function knownResult(
+  stage: Pick<StageView, 'stage' | 'countries'>,
+  base: Game | undefined,
+): string[] | null {
   if (!base) return null;
   if (stage.stage === 'final')
     return base.result && sameCountries(base.finalists, stage.countries) ? base.result : null;

@@ -270,9 +270,8 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
   `.github/workflows/deploy-worker.yml` from `master` once the `CLOUDFLARE_API_TOKEN` and
   `CLOUDFLARE_ACCOUNT_ID` secrets exist (until then the job skips and passes). It follows
   the template's `SERVER.md`: `shared/` holds what the site and the Worker both use (limits,
-  roles, secrets, names) and stays free of DOM and Worker APIs. Sign-in (Google, on `dev`, not yet
-  released) is being brought to the owner's one method; what is still missing is listed in
-  issue #1.
+  roles, secrets, names) and stays free of DOM and Worker APIs. What is still missing is
+  listed in issue #1.
 - **Commands:** `npm run dev` (local site), `npm run worker:dev` (the Worker locally), `npm run check` (types, lint, format, unit tests),
   `npm run build && npm run e2e` (browser test), `npm run bump -- patch|minor|major` (release).
 - **Layout:** `src/domain/` the rules with no UI (scoring, data checks, games,
@@ -295,6 +294,9 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
   - A competition lives only in a group (issue #6, the owner's decision, 2026-11-28): people
     sign in with Google and join groups on the server; the repository's data is the archive,
     seeded into the server as a standard group.
+  - A year is official (`DESIGN.md`, section 4, "The official year"): the site's admin enters it
+    once and every group plays it as it is (issue #10, the owner's decision, 2026-12-23). A
+    change to it never writes to anyone's predictions.
   - The Worker's main file, `worker/src/index.ts`, exports only the default handler: Cloudflare
     treats every named export of it as an entry point. The logic is in `worker/src/app.ts`,
     tested in plain Node with web-standard `Request` and `Response`, and tried in the real

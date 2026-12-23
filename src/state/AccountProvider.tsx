@@ -50,7 +50,7 @@ function stateOf(
   if (!token || !apiOrigin()) return { kind: 'out' };
   if (known?.token !== token) return { kind: 'loading' };
   const { answer } = known;
-  return answer.ok
-    ? { kind: 'ready', groups: answer.value.groups }
-    : { kind: 'failed', error: answer.error };
+  if (!answer.ok) return { kind: 'failed', error: answer.error };
+  const { groups, code, admin = false } = answer.value;
+  return { kind: 'ready', groups, code, admin };
 }

@@ -296,7 +296,7 @@ describe('leaving and deleting', () => {
     addPrediction(made.group.id, adi.group.me.id);
     await call('DELETE', `/groups/${made.group.id}/members/me`, { token: adi.token });
     expect(memberAccount(adi.group.me.id)).toBeNull();
-    expect(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM entries').get()).toEqual({ n: 1 });
+    expect(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM predictions').get()).toEqual({ n: 1 });
   });
 
   it('deletes the group only for the owner who types its name, and everything goes', async () => {

@@ -102,6 +102,10 @@ export async function startApi() {
     signInAs: (email, name) => {
       next = { email, name, sub: `sub-${email}` };
     },
+    /** Names the site's admin by the code their account menu shows, as the owner does. */
+    nameAdmin: (code) => {
+      env.ADMIN_ACCOUNT = code;
+    },
     /** Lets the site's origin call the API, once the preview server has its port. */
     allow: (origin) => {
       env.ALLOWED_ORIGINS = origin;

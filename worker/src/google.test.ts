@@ -244,7 +244,7 @@ describe('deleting what has had its time', () => {
       env.DB.raw.prepare('SELECT COUNT(*) AS n FROM accounts WHERE id = ?').get(adi.account),
     ).toEqual({ n: 0 });
     expect(memberAccount(adi.group.me.id)).toBeNull();
-    expect(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM entries').get()).toEqual({ n: 1 });
+    expect(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM predictions').get()).toEqual({ n: 1 });
   });
 
   it('keeps an idle account that owns a group others are in', async () => {

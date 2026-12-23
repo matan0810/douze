@@ -36,9 +36,10 @@ else. A new host needs a reason, a change to the policy and a line here.
 
 The Worker `douze-api` (`worker/`, on Cloudflare; the standard is the template's `SERVER.md`)
 keeps the groups in a D1 database (`worker/migrations/`): each group's name, its members'
-names and roles, the hash of the invitation, the log, and each year's stages (countries, when
-they close, the official result) and members' predictions of them; and the accounts, as
-set out below. No name from Google, no email and no internet address.
+names and roles, the hash of the invitation, the log, its two choices for a year and its
+members' predictions; the official years, the same for every group (their stages, countries,
+when they close and results, a draft of the admin's, and a log of what was changed and when);
+and the accounts, as set out below. No name from Google, no email and no internet address.
 
 - **Who is who.** A Google account, by the owner's one method for every site (the template's
   `SERVER.md`, part 2, "Sign-in"). The Worker runs the authorization-code flow with PKCE and its
@@ -72,14 +73,19 @@ set out below. No name from Google, no email and no internet address.
   session the server no longer knows, clears it.
 - **Who may do what.** One table of roles and actions, deny by default, checked before
   anything else in every handler (`shared/capabilities.ts`, `worker/src/auth.ts`).
+- **The site's admin** (`worker/src/official.ts`) is one account: the one whose code
+  (`GET /me`, shown in the account's menu) is in the Worker secret `ADMIN_ACCOUNT`. Without the
+  secret, or with one that is not a code, there is no admin. The code is no key: knowing it opens
+  nothing without that person's own Google sign-in. Every official endpoint checks it first, on
+  every call; no one can be made admin from the site. The tables `stages`, `years` and `entries`
+  hold the groups' years as they were in 0.9.0, unread, as a copy until a later migration.
 - **Every value checked.** Bodies are parsed against closed shapes, unknown fields refused
   (`shared/groups.ts`); names cleaned of control and direction characters, 1 to 30
   characters (`shared/names.ts`); ids and secrets by their exact form.
 - **Predictions stay private until a stage closes.** The server answers a member's own
   prediction and only the list of who has finished; everyone's only once the stage's close
   time, by the server's clock, has passed (`worker/src/years.ts`). A prediction is refused
-  once it has. Only managers set stages, close them and enter results, and a result only
-  once its stage has closed.
+  once it has. A result is refused until its stage has closed.
 - **Limits** (`shared/limits.ts`, `shared/config.ts`), counted in the database
   (`worker/src/rate.ts`): bodies 32 KiB; 40 members a group, ten groups an account; thirty sign-ins an hour from one address; five new
   groups a day from one address and 2000 in all; ten joins or wrong secrets an hour from
@@ -98,7 +104,7 @@ set out below. No name from Google, no email and no internet address.
   Its invitation starts as a hash nobody knows, and the owner makes a link. A freed name can be
   claimed with the invitation, a freed admin is a player again.
 - **Deploying.** The deploy token (`CLOUDFLARE_API_TOKEN`, Workers Scripts and D1, edit), the
-  account id and the Google client's id and secret are repository secrets, used only by `deploy-worker.yml`, which has
+  account id, the Google client's id and secret and the admin's code are repository secrets, used only by `deploy-worker.yml`, which has
   read-only permissions and keeps no checkout token; it creates the database once and
   applies the migrations before the code that needs them.
 
@@ -119,6 +125,8 @@ set out below. No name from Google, no email and no internet address.
 | Changing a prediction after it     | The server refuses a prediction once its stage has closed, by its own clock                           | unit (`worker/src/years.test.ts`)                         |
 | A deleted person coming back       | The archive's group is seeded once; a second run changes nothing                                      | unit (`worker/src/seed.test.ts`)                          |
 | A manager rewriting predictions    | Moving in from a device only fills what is missing, never a name its person holds; it is logged       | unit (`worker/src/years.test.ts`)                         |
+| Someone else changing the year     | Every official endpoint refuses all but the admin's account, groups' own managers too                 | unit (`worker/src/official.test.ts`), e2e                 |
+| A change losing predictions        | Official changes never write to predictions; each is fitted to the year when read                     | unit (`worker/src/official.test.ts`, `years.test.ts`)     |
 | A stranger in a group              | An invitation secret; a new link ends the old; joins and wrong secrets capped                         | unit (`worker/src/groups.test.ts`), e2e                   |
 | Taking someone's name              | A name an account holds is never offered or claimed; only a free name is claimed                      | unit (`worker/src/groups.test.ts`), e2e                   |
 | A forged or replayed sign-in       | Single-use state; issuer, audience, expiry, nonce and verified email checked; return only to the site | unit (`worker/src/google.test.ts`)                        |
@@ -133,6 +141,8 @@ set out below. No name from Google, no email and no internet address.
   predictions in it, so the group's history stays whole; only "Delete my account" removes them.
 - A manager can add a missing prediction, for themselves or for a name nobody holds, also after a
   stage closed (a year played on one phone): the log shows it to the managers.
+- Whoever holds the admin's session can close a stage or enter a wrong result in every group. The
+  log shows it, a result can be corrected, and a closed stage cannot be opened again.
 - A member is their Google account: whoever holds the session on a device, or a copy of the
   token from its storage, acts as that member until the session ends. A freed name can be
   claimed by anyone with the invitation, so the owner renews the link when it has gone too

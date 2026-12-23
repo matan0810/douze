@@ -20,8 +20,6 @@ export interface Movable {
 
 export interface Offer {
   year: number;
-  /** Whether the group plays the year: until a manager opens it there is nowhere to move to. */
-  open: boolean;
   people: Movable[];
 }
 
@@ -56,7 +54,7 @@ function hasPrediction(game: Game, player: GamePlayer): boolean {
  * keeps those it has, whatever is sent. */
 export function offerOf(
   game: Game,
-  view: YearView | undefined,
+  view: YearView,
   { members }: Pick<GroupView, 'members'>,
 ): Offer | undefined {
   const people = game.players.flatMap((player): Movable[] => {
@@ -68,25 +66,24 @@ export function offerOf(
     const entries = entriesOf(
       game,
       player,
-      (view?.stages ?? []).filter((stage) => !has(stage)),
+      view.stages.filter((stage) => !has(stage)),
     );
-    if (view && !entries.length) return [];
+    if (!entries.length) return [];
     return [{ id: player.id, name: player.name, ...(member ? { member } : {}), entries }];
   });
-  return people.length ? { year: game.year, open: !!view, people } : undefined;
+  return people.length ? { year: game.year, people } : undefined;
 }
 
-/** Every final changed on this device that holds something the group lacks, newest first. */
+/**
+ * Every final changed on this device that holds something the group lacks, newest first. A
+ * year the group does not play has nowhere to move to: it waits on the device.
+ */
 export function offers(games: readonly Game[], { group, years }: GroupGames): Offer[] {
   return games
-    .flatMap(
-      (game) =>
-        offerOf(
-          game,
-          years.find((y) => y.year === game.year),
-          group,
-        ) ?? [],
-    )
+    .flatMap((game) => {
+      const view = years.find((y) => y.year === game.year);
+      return (view && offerOf(game, view, group)) ?? [];
+    })
     .sort((a, b) => b.year - a.year);
 }
 

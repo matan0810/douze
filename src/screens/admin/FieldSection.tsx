@@ -1,7 +1,7 @@
 import { countryById } from '../../domain/archive';
 import { useI18n } from '../../i18n/context';
 import { Flag } from '../../ui/Flag';
-import styles from './YearSetup.module.css';
+import styles from './Admin.module.css';
 
 interface Props {
   title: string;
@@ -21,14 +21,14 @@ export function FieldSection({ title, countries, onEdit }: Props) {
         </h2>
         {onEdit ? (
           <button type="button" className="btn btn-line" onClick={onEdit}>
-            {countries.length ? t.edit : t.setup.choose}
+            {countries.length ? t.edit : t.admin.choose}
           </button>
         ) : (
-          <span className={styles.none}>{t.setup.stageClosed}</span>
+          <span className={styles.none}>{t.admin.stageClosed}</span>
         )}
       </div>
       {countries.length === 0 ? (
-        <p className={styles.none}>{t.setup.noCountries}</p>
+        <p className={styles.none}>{t.admin.noCountries}</p>
       ) : (
         <ul className={styles.flags}>
           {countries.map((id) => (

@@ -15,6 +15,7 @@ import { accountCode, partFromGroups } from './account';
 import { allow, caller, signedIn, type Caller } from './auth';
 import type { Env } from './env';
 import { HttpError, json, readJson } from './http';
+import { isAdmin } from './official';
 import { address, hit, sweep } from './rate';
 import { all, first, int, text, textOrNull, type Sql, type Statement } from './sql';
 
@@ -145,6 +146,7 @@ export async function myGroups(request: Request, env: Env): Promise<Response> {
     ).bind(who.account.id),
   );
   return json({
+    ...((await isAdmin(env, who.account.id)) ? { admin: true } : {}),
     code: account ? accountCode(text(account, 'google_sub')) : null,
     groups: rows.map((row) => {
       const role = row.role;
@@ -177,7 +179,7 @@ export async function preview(request: Request, env: Env, groupId: string): Prom
   const rows = await all(
     env.DB.prepare(
       `SELECT name, role, (account_id IS NOT NULL) AS held,
-         (SELECT group_concat(DISTINCT year) FROM entries WHERE member_id = members.id) AS years
+         (SELECT group_concat(DISTINCT year) FROM predictions WHERE member_id = members.id) AS years
        FROM members WHERE group_id = ?1 ORDER BY joined_at, id`,
     ).bind(groupId),
   );

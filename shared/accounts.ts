@@ -50,19 +50,22 @@ export interface Me {
   /** The code to tell the owner who this account is (12 characters in three groups). */
   code: string;
   groups: MyGroup[];
+  /** The site's admin, who enters the official years (`official.ts`). */
+  admin?: true;
 }
 
 /** As many groups as one account may belong to. */
 const MAX_GROUPS = 50;
 
 export function parseMe(value: unknown): Me | undefined {
-  const json = record(value, ['code', 'groups']);
+  const json = record(value, ['code', 'groups', 'admin']);
   if (
     !json ||
     typeof json.code !== 'string' ||
     !/^[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}$/.test(json.code)
   )
     return undefined;
+  if (json.admin !== undefined && json.admin !== true) return undefined;
   if (!Array.isArray(json.groups) || json.groups.length > MAX_GROUPS) return undefined;
   const groups = json.groups.map((raw): MyGroup | undefined => {
     const g = record(raw, ['id', 'name', 'me']);
@@ -73,5 +76,7 @@ export function parseMe(value: unknown): Me | undefined {
       ? { id: g.id, name: groupName, me: { id: me.id, name: myName, role: me.role } }
       : undefined;
   });
-  return groups.every((g): g is MyGroup => !!g) ? { code: json.code, groups } : undefined;
+  return groups.every((g): g is MyGroup => !!g)
+    ? { code: json.code, groups, ...(json.admin ? { admin: true } : {}) }
+    : undefined;
 }

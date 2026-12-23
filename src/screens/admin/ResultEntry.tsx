@@ -1,22 +1,21 @@
 import { useState } from 'react';
-import type { StageView } from '../../../shared/years';
+import type { OfficialStage } from '../../../shared/official';
 import { useI18n } from '../../i18n/context';
 import { Icon } from '../../ui/Icon';
 import { useToast } from '../../ui/toastContext';
 import { PredictionEditor } from '../../picker/PredictionEditor';
 import { ResultQualifiers } from './ResultQualifiers';
-import styles from './GroupYear.module.css';
 
 interface Props {
-  stage: StageView;
+  stage: OfficialStage;
   /** This phone's copy of the result, to start from (`knownResult`). */
   known: string[] | null;
   onSave: (result: string[] | null) => Promise<boolean>;
 }
 
 /**
- * A manager enters the official result of a closed stage, once; correcting it is there for
- * a mistake, not for following the night. Everyone else only sees it (the owner, 2026-11-28).
+ * The admin enters the official result of a closed stage, once, for every group; correcting it
+ * is there for a mistake, not for following the night (the owner, 2026-11-28).
  */
 export function ResultEntry({ stage, known, onSave }: Props) {
   const { t } = useI18n();
@@ -32,20 +31,20 @@ export function ResultEntry({ stage, known, onSave }: Props) {
     );
 
   const save = async (order: string[]) => {
-    if (order.length !== stage.countries.length) return toast(t.groupYear.resultHint);
+    if (order.length !== stage.countries.length) return toast(t.admin.resultHint);
     if (await onSave(order)) setEditing(false);
   };
   return (
-    <div className={styles.result}>
+    <div>
       <button type="button" className="btn btn-primary" onClick={() => setEditing(true)}>
         <Icon name="results" size={16} />
-        {stage.result ? t.groupYear.editResult : t.groupYear.enterResult}
+        {stage.result ? t.admin.editResult : t.admin.enterResult}
       </button>
       {editing && (
         <PredictionEditor
-          title={t.groupYear.resultTitle}
-          hint={t.groupYear.resultHint}
-          saveLabel={t.groupYear.saveResult}
+          title={t.admin.resultTitle}
+          hint={t.admin.resultHint}
+          saveLabel={t.admin.saveResult}
           field={stage.countries}
           initial={stage.result ?? known ?? []}
           onSave={(order) => void save(order)}

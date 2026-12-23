@@ -26,7 +26,7 @@ Live at https://matan0810.github.io/douze.
 | `src/data/`              | Countries, players, and one file per year in `editions/`                                                          |
 | `src/state/`             | The account, the group on show, and what this device keeps                                                        |
 | `src/net/`               | Calls to the server, each answer parsed                                                                           |
-| `src/screens/`           | One folder per screen: home, players, results, semi, season, settings, plan, reveal, stats, groups, groupYear, …  |
+| `src/screens/`           | One folder per screen: home, results, semi, season, plan, reveal, stats, groups, groupYear, admin, …              |
 | `src/picker/`            | Building a ranking: search, keyboard, drag                                                                        |
 | `src/ui/`, `src/layout/` | Shared pieces: flags, dialog, titles, the sky, the bar                                                            |
 | `src/export/`            | The table as an image, downloads                                                                                  |
@@ -61,6 +61,11 @@ People sign in with Google, by the owner's one method for every site (the templa
    `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `ARCHIVE_OWNER_EMAIL` (the Google email of
    the archive group's owner). `CLOUDFLARE_API_TOKEN` is a Cloudflare _account_ token for this
    project alone (issue #9).
+
+The site's admin, who enters each official year for every group (`#/admin`): the owner signs in on
+the site, copies the _account code_ at the foot of their account's menu into the repository secret
+`ADMIN_ACCOUNT`, and runs **Actions → Deploy Worker → Run workflow**. The menu then has _Manage
+the site_.
 
 The deploy hands the Google pair to the Worker, makes its hashing key (`ACCOUNT_PEPPER`) the
 first time and never replaces it, and seeds the archive group (2024 to 2026, our history): a

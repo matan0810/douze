@@ -7,12 +7,12 @@ import { isFinalEntry, qualifierCount, type Stage, type StageView } from '../../
  * then the semis do, one after the other.
  */
 export type MyTurn =
-  /** The newest year is over (or there is none): the next one is for a manager to open. */
+  /** The newest year is over (or there is none): the next one is not open yet. */
   | { kind: 'next'; year: number }
   | { kind: 'predict'; year: number; stage: Stage; placed: number; of: number }
   /** Predictions have closed and the result is not in yet. */
   | { kind: 'closed'; year: number; stage: Stage }
-  /** The semis are over, and a manager has still to set the final's countries. */
+  /** The semis are over, and the final's countries are not set yet. */
   | { kind: 'field'; year: number };
 
 export function myTurn({ group, years }: GroupGames, thisYear: number): MyTurn {

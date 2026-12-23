@@ -62,9 +62,19 @@ describe('the addresses of groups', () => {
       { name: 'privacy' } as const,
       { name: 'groupYear', id, year: 2027, stage: 'final' } as const,
       { name: 'groupYear', id, year: 2027, stage: 'semi-2' } as const,
-      { name: 'setup', id, year: 2027 } as const,
+      { name: 'admin' } as const,
+      { name: 'adminYear', year: 2027 } as const,
     ])
       expect(parseRoute(routeHash(route))).toEqual(route);
+  });
+
+  it('lead on from where a manager used to open a year, to the year itself', () => {
+    expect(parseRoute(`#/group/${id}/2027/setup`)).toEqual({
+      name: 'groupYear',
+      id,
+      year: 2027,
+      stage: 'final',
+    });
   });
 
   it('fall back to home with a malformed id or secret', () => {

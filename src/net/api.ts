@@ -22,10 +22,16 @@ import {
   parseYearView,
   type Entry,
   type Stage,
-  type StageSetup,
-  type YearInfo,
+  type YearOptions,
   type YearView,
 } from '../../shared/years';
+import {
+  parseOfficial,
+  parseOfficialLog,
+  type Official,
+  type OfficialDraft,
+  type OfficialLogEntry,
+} from '../../shared/official';
 
 /**
  * The server, as the site sees it (SERVER.md; the Worker in `worker/`). Its address comes from
@@ -40,7 +46,10 @@ export function apiOrigin(): string | undefined {
   return serverOrigin(import.meta.env.VITE_API_URL);
 }
 
-/** Announced after anything in a group was changed from here: what is on show is read again. */
+/**
+ * Announced after anything in a group was changed from here, or an official year, which is in
+ * every group: what is on show is read again.
+ */
 export const GROUP_CHANGED = 'eurorank:group-changed';
 
 const TIMEOUT = 10_000;
@@ -83,7 +92,7 @@ async function call<T>(
       typeof data === 'object' && data !== null && 'code' in data ? data.code : undefined;
     return { ok: false, error: isErrorCode(code) ? code : 'unknown' };
   }
-  if (method !== 'GET' && path.startsWith('/groups/'))
+  if (method !== 'GET' && /^\/(groups|official)\//.test(path))
     window.dispatchEvent(new Event(GROUP_CHANGED));
   const value = parse(data);
   return value === undefined ? { ok: false, error: 'unknown' } : { ok: true, value };
@@ -134,26 +143,8 @@ export const api = {
     call({ method: 'GET', path: `/groups/${id}/years` }, parseYears),
   readYear: (id: string, year: number): Promise<Result<YearView>> =>
     call({ method: 'GET', path: `/groups/${id}/years/${year}` }, parseYearView),
-  setYear: (id: string, year: number, info: YearInfo) =>
-    call({ method: 'PUT', path: `/groups/${id}/years/${year}`, body: info }, parseYearView),
-  setStage: (id: string, year: number, stage: Stage, setup: StageSetup) =>
-    call(
-      { method: 'PUT', path: `/groups/${id}/years/${year}/${stage}`, body: setup },
-      parseYearView,
-    ),
-  removeStage: (id: string, year: number, stage: Stage) =>
-    call({ method: 'DELETE', path: `/groups/${id}/years/${year}/${stage}` }, parseYearView),
-  closeStage: (id: string, year: number, stage: Stage) =>
-    call({ method: 'POST', path: `/groups/${id}/years/${year}/${stage}/close` }, parseYearView),
-  setResult: (id: string, year: number, stage: Stage, result: string[] | null) =>
-    call(
-      {
-        method: 'PUT',
-        path: `/groups/${id}/years/${year}/${stage}/result`,
-        body: { result },
-      },
-      parseYearView,
-    ),
+  setOptions: (id: string, year: number, options: YearOptions) =>
+    call({ method: 'PUT', path: `/groups/${id}/years/${year}`, body: options }, parseYearView),
   moveIn: (id: string, year: number, moved: Moved) =>
     call(
       { method: 'POST', path: `/groups/${id}/years/${year}/entries`, body: moved },
@@ -163,6 +154,27 @@ export const api = {
     call(
       { method: 'PUT', path: `/groups/${id}/years/${year}/${stage}/entry`, body: entry },
       parseYearView,
+    ),
+};
+
+/** The official years, for the site's admin alone. Every change answers with all of them. */
+export const officialApi = {
+  read: (): Promise<Result<Official>> => call({ method: 'GET', path: '/official' }, parseOfficial),
+  log: (): Promise<Result<OfficialLogEntry[]>> =>
+    call({ method: 'GET', path: '/official/log' }, parseOfficialLog),
+  saveDraft: (year: number, draft: OfficialDraft) =>
+    call({ method: 'PUT', path: `/official/${year}`, body: draft }, parseOfficial),
+  discardDraft: (year: number) =>
+    call({ method: 'DELETE', path: `/official/${year}/draft` }, parseOfficial),
+  publish: (year: number) =>
+    call({ method: 'POST', path: `/official/${year}/publish` }, parseOfficial),
+  withdraw: (year: number) => call({ method: 'DELETE', path: `/official/${year}` }, parseOfficial),
+  close: (year: number, stage: Stage) =>
+    call({ method: 'POST', path: `/official/${year}/${stage}/close` }, parseOfficial),
+  setResult: (year: number, stage: Stage, result: string[] | null) =>
+    call(
+      { method: 'PUT', path: `/official/${year}/${stage}/result`, body: { result } },
+      parseOfficial,
     ),
 };
 

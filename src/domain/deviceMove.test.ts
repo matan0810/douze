@@ -37,7 +37,7 @@ function device(): Game {
 describe('what this device holds and the group lacks', () => {
   it('is offered person by person, with only the countries of the stage', () => {
     const [offer] = offers([device()], group(stage()));
-    expect(offer).toMatchObject({ year: 2027, open: true });
+    expect(offer).toMatchObject({ year: 2027 });
     expect(offer?.people.map((p) => [p.name.he, p.member?.id, p.entries])).toEqual([
       ['מתן', me.id, [{ stage: 'final', entry: { order: ['israel', 'italy'], joker: null } }]],
       ['נועה', undefined, [{ stage: 'final', entry: { order: ['france'], joker: null } }]],
@@ -69,11 +69,9 @@ describe('what this device holds and the group lacks', () => {
     expect(offers([device()], group(stage({ done: [me.id] })))[0]?.people).toHaveLength(1);
   });
 
-  it('waits, without being lost, for a year the group does not play yet', () => {
-    const [offer] = offers([device()], group());
-    expect(offer).toMatchObject({ open: false });
-    expect(offer?.people).toHaveLength(2);
-    expect(offers([emptyGame(2028)], group())).toEqual([]);
+  it('says nothing of a year the group does not play: it waits on the device', () => {
+    expect(offers([device()], group())).toEqual([]);
+    expect(offers([emptyGame(2027)], group(stage()))).toEqual([]);
   });
 
   it('lets a player save only their own, and only while the stage is open', () => {

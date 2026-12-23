@@ -10,7 +10,8 @@ export type AccountState =
   | { kind: 'out' }
   | { kind: 'loading' }
   | { kind: 'failed'; error: Failure }
-  | { kind: 'ready'; groups: MyGroup[] };
+  /** `code` names the account to the owner; `admin` is the site's admin (`shared/accounts.ts`). */
+  | { kind: 'ready'; groups: MyGroup[]; code: string; admin: boolean };
 
 export interface Account {
   state: AccountState;
@@ -31,6 +32,12 @@ export function groupOnShow(
 }
 
 export const AccountContext = createContext<Account | null>(null);
+
+/** Whether the person here is the site's admin; the server checks it again on every call. */
+export function useIsAdmin(): boolean {
+  const { state } = useAccount();
+  return state.kind === 'ready' && state.admin;
+}
 
 export function useAccount(): Account {
   const account = useContext(AccountContext);

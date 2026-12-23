@@ -1,11 +1,12 @@
-import { isCountry } from './countries';
+import { COUNTRY_IDS, isCountry } from './countries';
 import { isId } from './ids';
 import { record } from './json';
 
 /**
  * A group's years (SERVER.md, part 3; DESIGN.md, section 4, "Groups"): for each year its
- * stages, the final and up to two semis, each with its countries and the moment it locks;
- * and each member's prediction of each stage, hidden from the others until that moment.
+ * stages, the final and up to two semis, each with its countries and the moment it locks,
+ * the same in every group (`official.ts`); the group's own choices; and each member's
+ * prediction of each stage, hidden from the others until that moment.
  * One parser per message, used by the site and the Worker alike.
  */
 
@@ -16,8 +17,8 @@ export const MAX_YEAR = 2100;
 export const MAX_FIELD = 40;
 /** How many countries a semi sends to the final, unless its field is smaller. */
 export const QUALIFIERS = 10;
-/** The most years one group keeps. */
-export const MAX_GROUP_YEARS = 30;
+/** The most years the site keeps, and so the most a group plays. */
+export const MAX_YEARS = 30;
 
 /** A lock is a moment in milliseconds, between these two (2000 to 2200). */
 const EARLIEST = Date.UTC(2000, 0, 1);
@@ -117,6 +118,33 @@ export function parseEntry(
   return { picks, reserve };
 }
 
+/** Every country there is: what a stored prediction may name, whatever its stage holds now. */
+const ANY_FIELD = { countries: [...COUNTRY_IDS], joker: true };
+
+/**
+ * A stored prediction, as the stage stands now: when its countries changed after it was made,
+ * what still fits stays. Undefined for one that was never a prediction of this stage.
+ */
+export function fitEntry(
+  stage: Stage,
+  value: unknown,
+  setup: Pick<StageSetup, 'countries' | 'joker'>,
+): Entry | undefined {
+  const entry = parseEntry(stage, value, ANY_FIELD);
+  if (!entry) return undefined;
+  const field = new Set(setup.countries);
+  if (isFinalEntry(entry)) {
+    const joker = setup.joker && entry.joker && field.has(entry.joker) ? entry.joker : null;
+    return { order: entry.order.filter((id) => field.has(id)), joker };
+  }
+  const picks = entry.picks.filter((id) => field.has(id)).slice(0, qualifierCount(setup.countries));
+  const reserve =
+    entry.reserve && field.has(entry.reserve) && !picks.includes(entry.reserve)
+      ? entry.reserve
+      : null;
+  return { picks, reserve };
+}
+
 /** Whether a prediction is finished: every country placed, or every qualifier and a reserve. */
 export function isCompleteEntry(entry: Entry, countries: readonly string[]): boolean {
   if (isFinalEntry(entry)) return entry.order.length === countries.length;
@@ -124,8 +152,8 @@ export function isCompleteEntry(entry: Entry, countries: readonly string[]): boo
 }
 
 /**
- * The official result of a stage: the final's whole order, or a semi's qualifiers. Only a
- * manager sets it, once the stage has closed; it is a fact, not something everyone edits.
+ * The official result of a stage: the final's whole order, or a semi's qualifiers. Only the
+ * site's admin sets it, once the stage has closed; it is a fact, not something everyone edits.
  */
 export function parseResult(stage: Stage, value: unknown, countries: readonly string[]) {
   const field = new Set(countries);
@@ -135,7 +163,7 @@ export function parseResult(stage: Stage, value: unknown, countries: readonly st
   return list.length === size ? list : undefined;
 }
 
-/** What a manager sends: a result, or null to take it back. */
+/** What the admin sends: a result, or null to take it back. */
 export function parseSetResult(stage: Stage, value: unknown, countries: readonly string[]) {
   const json = record(value, ['result']);
   if (!json) return undefined;
@@ -144,16 +172,34 @@ export function parseSetResult(stage: Stage, value: unknown, countries: readonly
   return result ? { result } : undefined;
 }
 
-/** A year's own details, apart from its stages: what a manager sets when opening it. */
-export interface YearInfo {
+/** A year's own details, apart from its stages: the same in every group. */
+export interface YearDetails {
   hostCountry: string | null;
   /** The date of the final, YYYY-MM-DD, or null when not known. */
   date: string | null;
-  /** Whether the semis and the final add up to a season table. */
-  season: boolean;
   /** The order the final's songs are performed in; may be empty. */
   runningOrder: string[];
 }
+
+/** What a group's manager chooses for a year; the rest of it is official. */
+export interface YearOptions {
+  /** Each player names a joker in the final. */
+  joker: boolean;
+  /** Whether the semis and the final add up to a season table. */
+  season: boolean;
+}
+
+export const DEFAULT_YEAR_OPTIONS: Readonly<YearOptions> = { joker: false, season: true };
+
+export function parseYearOptions(value: unknown): YearOptions | undefined {
+  const json = record(value, ['joker', 'season']);
+  return typeof json?.joker === 'boolean' && typeof json.season === 'boolean'
+    ? { joker: json.joker, season: json.season }
+    : undefined;
+}
+
+/** A year's details as a group has them: the official ones, and its choice of a season. */
+export type YearInfo = YearDetails & Pick<YearOptions, 'season'>;
 
 /** A day that exists, as YYYY-MM-DD. */
 function isDay(value: unknown): value is string {
@@ -162,13 +208,21 @@ function isDay(value: unknown): value is string {
   return !Number.isNaN(at) && new Date(at).toISOString().startsWith(value);
 }
 
-export function parseYearInfo(value: unknown): YearInfo | undefined {
-  const json = record(value, ['hostCountry', 'date', 'season', 'runningOrder']);
+export function parseYearDetails(value: unknown): YearDetails | undefined {
+  const json = record(value, ['hostCountry', 'date', 'runningOrder']);
   const runningOrder = countryList(json?.runningOrder, MAX_FIELD);
-  if (!json || !runningOrder || typeof json.season !== 'boolean') return undefined;
+  if (!json || !runningOrder) return undefined;
   if (json.hostCountry !== null && !isCountry(json.hostCountry)) return undefined;
   if (json.date !== null && !isDay(json.date)) return undefined;
-  return { hostCountry: json.hostCountry, date: json.date, season: json.season, runningOrder };
+  return { hostCountry: json.hostCountry, date: json.date, runningOrder };
+}
+
+export function parseYearInfo(value: unknown): YearInfo | undefined {
+  const json = record(value, ['hostCountry', 'date', 'season', 'runningOrder']);
+  if (!json || typeof json.season !== 'boolean') return undefined;
+  const { season, ...rest } = json;
+  const details = parseYearDetails(rest);
+  return details && { ...details, season };
 }
 
 export interface StageView extends StageSetup {
@@ -179,7 +233,7 @@ export interface StageView extends StageSetup {
   done: string[];
   /** This member's prediction, and everyone's once the stage is locked. */
   entries: { member: string; entry: Entry }[];
-  /** The official result, once a manager has entered it. */
+  /** The official result, once it has been entered. */
   result: string[] | null;
 }
 
@@ -187,7 +241,7 @@ export interface YearView {
   year: number;
   /** The server's clock when it answered, so a countdown does not trust the phone's. */
   now: number;
-  /** The year's details; null for one opened before they were kept. */
+  /** The year's details; null for a year the group does not play. */
   info: YearInfo | null;
   stages: StageView[];
 }
@@ -243,7 +297,7 @@ export function parseYearView(value: unknown): YearView | undefined {
 /** The years a group plays, newest first. */
 export function parseYears(value: unknown): number[] | undefined {
   const years = record(value, ['years'])?.years;
-  if (!Array.isArray(years) || years.length > MAX_GROUP_YEARS) return undefined;
+  if (!Array.isArray(years) || years.length > MAX_YEARS) return undefined;
   const list = years.filter(isYear);
   return list.length === years.length ? list : undefined;
 }

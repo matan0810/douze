@@ -39,7 +39,6 @@ describe('who may do what', () => {
     'group.read': ['owner', 'admin', 'member'],
     'entry.write': ['owner', 'admin', 'member'],
     'settings.write': ['owner', 'admin'],
-    'results.write': ['owner', 'admin'],
     'live.drive': ['owner', 'admin'],
     'member.release': ['owner', 'admin'],
     'member.approve': ['owner', 'admin'],

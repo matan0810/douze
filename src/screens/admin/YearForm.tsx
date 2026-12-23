@@ -1,43 +1,46 @@
 import { useState } from 'react';
-import type { Stage, YearView } from '../../../shared/years';
+import type { OfficialYear } from '../../../shared/official';
+import type { Stage } from '../../../shared/years';
 import { setFinalists, setSemiCount, setSemiCountries, type Game } from '../../domain/game';
 import { MAX_SEMIS } from '../../domain/semis';
-import { changesOf, draftOf, fewestSemis } from '../../domain/yearSetup';
+import { fewestSemis, missing } from '../../domain/yearSetup';
 import { useI18n } from '../../i18n/context';
 import { Dialog } from '../../ui/Dialog';
 import { FinalistsChooser } from '../../ui/FinalistsChooser';
+import { useToast } from '../../ui/toastContext';
 import { DetailsSection } from './DetailsSection';
 import { FieldSection } from './FieldSection';
-import { useYearSave } from './useYearSave';
-import styles from './YearSetup.module.css';
+import styles from './Admin.module.css';
 
 /** What is being chosen in the dialog: the final's field, or a semi's. */
 type Choosing = { stage: 'final' } | { stage: 'semi'; index: number };
 
 interface Props {
-  group: string;
-  view: YearView;
-  /** What this device knows of the year, for one the group does not play yet. */
-  known: Game | undefined;
-  onView: (view: YearView) => void;
+  form: Game;
+  published: OfficialYear['published'];
+  canSave: boolean;
+  onChange: (change: (form: Game) => Game) => void;
+  onSave: () => void;
 }
 
 /**
- * The year as a manager edits it, all on one page: its details, and the countries of the final
+ * The year as the admin edits it, all on one page: its details, and the countries of the final
  * and of each semi, set apart since the host and the big five reach the final without a semi.
- * Nothing changes in the group until it is saved.
+ * Saving keeps a draft; no group sees it until it is published.
  */
-export function YearForm({ group, view, known, onView }: Props) {
+export function YearForm({ form, published, canSave, onChange, onSave }: Props) {
   const { t } = useI18n();
-  const [game, setGame] = useState(() => draftOf(view, known));
+  const toast = useToast();
   const [choosing, setChoosing] = useState<Choosing | null>(null);
   const [chosen, setChosen] = useState<string[]>([]);
-  const { busy, save } = useYearSave(group, view, onView);
-  const closed = (stage: Stage) => view.stages.some((s) => s.stage === stage && s.locked);
-  const opening = !view.stages.length;
-  const { set, remove, info } = changesOf(view, game);
-  const changed = opening || set.length > 0 || remove.length > 0 || !!info;
+  const closed = (stage: Stage) => published?.stages.some((s) => s.stage === stage && s.locked);
 
+  const save = () => {
+    const lacking = missing(form, published);
+    // A draft may still lack its countries; what it does have needs a date to be kept by.
+    if (lacking && lacking !== 'countries') toast(t.admin.missing[lacking]);
+    else onSave();
+  };
   const open = (what: Choosing, current: string[]) => {
     setChosen([...current]);
     setChoosing(what);
@@ -45,7 +48,7 @@ export function YearForm({ group, view, known, onView }: Props) {
   // A country is in one semi only: in the other semi's chooser it is taken.
   const taken = new Map<string, string>();
   if (choosing?.stage === 'semi')
-    game.semis.forEach((semi, i) => {
+    form.semis.forEach((semi, i) => {
       if (i !== choosing.index)
         semi.countries.forEach((id) => taken.set(id, t.settings.inOther(i + 1)));
     });
@@ -55,12 +58,12 @@ export function YearForm({ group, view, known, onView }: Props) {
   return (
     <>
       <div className={styles.stack}>
-        <DetailsSection game={game} closed={closed('final')} onChange={setGame} />
+        <DetailsSection game={form} onChange={onChange} />
 
         <FieldSection
           title={t.settings.final}
-          countries={game.finalists}
-          onEdit={closed('final') ? undefined : () => open({ stage: 'final' }, game.finalists)}
+          countries={form.finalists}
+          onEdit={closed('final') ? undefined : () => open({ stage: 'final' }, form.finalists)}
         />
 
         <section className={styles.section}>
@@ -72,11 +75,11 @@ export function YearForm({ group, view, known, onView }: Props) {
                 key={n}
                 type="button"
                 className={
-                  n === game.semis.length ? `${styles.option} ${styles.on}` : styles.option
+                  n === form.semis.length ? `${styles.option} ${styles.on}` : styles.option
                 }
-                aria-pressed={n === game.semis.length}
-                disabled={n < fewestSemis(view)}
-                onClick={() => setGame((g) => setSemiCount(g, n))}
+                aria-pressed={n === form.semis.length}
+                disabled={n < fewestSemis(published)}
+                onClick={() => onChange((g) => setSemiCount(g, n))}
               >
                 {n === 0 ? t.settings.none : n}
               </button>
@@ -84,7 +87,7 @@ export function YearForm({ group, view, known, onView }: Props) {
           </div>
         </section>
 
-        {game.semis.map((semi, i) => (
+        {form.semis.map((semi, i) => (
           <FieldSection
             key={i}
             title={t.settings.semiCountries(i + 1)}
@@ -97,14 +100,9 @@ export function YearForm({ group, view, known, onView }: Props) {
           />
         ))}
 
-        <div className={styles.save}>
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={busy || !changed}
-            onClick={() => void save(game)}
-          >
-            {opening ? t.setup.open : t.setup.save}
+        <div className={canSave ? `${styles.save} ${styles.waiting}` : styles.save}>
+          <button type="button" className="btn btn-primary" disabled={!canSave} onClick={save}>
+            {t.admin.saveDraft}
           </button>
         </div>
       </div>
@@ -126,7 +124,7 @@ export function YearForm({ group, view, known, onView }: Props) {
                 className="btn btn-primary"
                 disabled={chosen.length < 2}
                 onClick={() => {
-                  setGame((g) =>
+                  onChange((g) =>
                     choosing.stage === 'final'
                       ? setFinalists(g, chosen)
                       : setSemiCountries(g, choosing.index, chosen),

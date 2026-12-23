@@ -1,0 +1,72 @@
+import type { OfficialYear } from '../../../shared/official';
+import { archive } from '../../domain/archive';
+import { routeHash } from '../../domain/routes';
+import { nextYear } from '../../domain/yearSetup';
+import { useI18n } from '../../i18n/context';
+import { Failed } from '../../ui/Failed';
+import { Icon } from '../../ui/Icon';
+import { Loading } from '../../ui/Loading';
+import { PageTitle } from '../../ui/PageTitle';
+import list from '../groups/Groups.module.css';
+import styles from './Admin.module.css';
+import { OfficialLog } from './OfficialLog';
+import { useOfficial } from './useOfficial';
+
+/** The site's admin: the official years, each prepared once and played by every group. */
+export function AdminScreen() {
+  const { t } = useI18n();
+  const { state, reload } = useOfficial();
+  if (state.kind === 'loading') return <Loading />;
+  if (state.kind === 'failed') return <Failed error={state.error} onRetry={() => void reload()} />;
+
+  const { groups, years } = state.official;
+  const known = years.map((y) => y.year);
+  const next = nextYear(known, new Date());
+  // Years the site's archive holds and the server does not: a server that was never seeded.
+  const missing = archive.editions.map((e) => e.year).filter((y) => y < next && !known.includes(y));
+  const status = ({ published, draft }: OfficialYear): string => {
+    if (!published) return t.admin.onlyDraft;
+    const { stages } = published;
+    const now = stages.some((s) => s.locked && !s.result)
+      ? t.admin.waiting
+      : stages.some((s) => s.stage === 'final' && s.result)
+        ? t.admin.over
+        : t.admin.playing;
+    return draft ? `${now} · ${t.admin.hasDraft}` : now;
+  };
+  const row = (year: number, title: string, hint: string, icon: 'history' | 'plus') => (
+    <li key={year}>
+      <a className={list.card} href={routeHash({ name: 'adminYear', year })}>
+        <Icon name={icon} size={20} />
+        <span className={list.name}>
+          {title}
+          <span className={list.years}>{hint}</span>
+        </span>
+      </a>
+    </li>
+  );
+
+  return (
+    <div className={styles.page}>
+      <PageTitle
+        eyebrow={t.eyebrow.admin}
+        start={t.admin.titleStart}
+        end={t.admin.titleEnd}
+        lead={t.admin.lead(groups)}
+      />
+      <div className={styles.stack}>
+        <section className={styles.section} aria-labelledby="official">
+          <h2 id="official" className="section-label">
+            {t.admin.years}
+          </h2>
+          <ul className={list.list}>
+            {row(next, t.admin.prepare(next), t.admin.prepareHint, 'plus')}
+            {years.map((y) => row(y.year, t.eurovision(y.year), status(y), 'history'))}
+            {missing.map((year) => row(year, t.admin.prepare(year), t.admin.fromArchive, 'plus'))}
+          </ul>
+        </section>
+        <OfficialLog />
+      </div>
+    </div>
+  );
+}

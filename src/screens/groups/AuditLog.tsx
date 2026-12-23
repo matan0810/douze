@@ -5,8 +5,13 @@ import { api } from '../../net/api';
 import { useToast } from '../../ui/toastContext';
 import styles from './Groups.module.css';
 
-/** Actions whose subject is a person, named after them. */
-const SUBJECTS: readonly AuditEntry['action'][] = ['member.release', 'role.change', 'entries.move'];
+/** Actions that name what they were done to: a person, or a year. */
+const SUBJECTS: readonly AuditEntry['action'][] = [
+  'member.release',
+  'role.change',
+  'entries.move',
+  'options.set',
+];
 
 /** The group's log, for its managers: who did what, and when. */
 export function AuditLog({ group }: { group: string }) {

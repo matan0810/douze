@@ -24,13 +24,7 @@ export function DeviceGames({ source, all = false }: Props) {
   const found = offers(
     [...games.values()].filter((g) => edited(g.year)),
     source,
-  ).filter(
-    (o) =>
-      // Only a manager can open a year, so only they are told of one that waits for it.
-      (o.open || manager) &&
-      (all || !isKept(id, o.year)) &&
-      !moved.some((m) => m.offer.year === o.year),
-  );
+  ).filter((o) => (all || !isKept(id, o.year)) && !moved.some((m) => m.offer.year === o.year));
   const shown = [...moved.map((m) => m.offer), ...found].filter((o) => !hidden.includes(o.year));
   if (!shown.length) return null;
   const leave = (year: number) => {

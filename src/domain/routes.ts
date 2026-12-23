@@ -37,8 +37,9 @@ export type Route =
   | { name: 'group'; id: string }
   /** A group's year, on one of its stages. */
   | { name: 'groupYear'; id: string; year: number; stage: Stage }
-  /** Where a manager opens a year in the group, or changes it. */
-  | { name: 'setup'; id: string; year: number }
+  /** Where the site's admin prepares and publishes the official years, for every group. */
+  | { name: 'admin' }
+  | { name: 'adminYear'; year: number }
   /** An invitation: the secret rides in the hash, which never reaches a server's log. */
   | { name: 'join'; id: string; secret: string }
   /** Back from Google: the one-time code to collect a session with, or `failed`. */
@@ -57,10 +58,13 @@ export function parseRoute(hash: string): Route {
   if (first === 'history') return { name: 'history' };
   if (first === 'mine') return { name: 'mine' };
   if (first === 'groups') return { name: 'groups' };
+  if (first === 'admin') {
+    const year = /^\d{4}$/.test(second ?? '') ? Number(second) : NaN;
+    return isYear(year) ? { name: 'adminYear', year } : { name: 'admin' };
+  }
   if (first === 'group' && isId(second)) {
     const year = /^\d{4}$/.test(third ?? '') ? Number(third) : NaN;
     if (!isYear(year)) return { name: 'group', id: second };
-    if (fourth === 'setup') return { name: 'setup', id: second, year };
     return { name: 'groupYear', id: second, year, stage: isStage(fourth) ? fourth : 'final' };
   }
   if (first === 'join' && isId(second) && isSecret(third))
@@ -93,8 +97,10 @@ export function routeHash(route: Route): string {
       return `#/group/${route.id}`;
     case 'groupYear':
       return `#/group/${route.id}/${route.year}${route.stage === 'final' ? '' : `/${route.stage}`}`;
-    case 'setup':
-      return `#/group/${route.id}/${route.year}/setup`;
+    case 'admin':
+      return '#/admin';
+    case 'adminYear':
+      return `#/admin/${route.year}`;
     case 'join':
       return `#/join/${route.id}/${route.secret}`;
     case 'signedIn':

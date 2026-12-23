@@ -1,7 +1,10 @@
 import { beforeEach, expect, vi } from 'vitest';
+import { parseMe } from '../../shared/accounts';
 import { parseJoined } from '../../shared/groups';
 import { newId } from '../../shared/ids';
+import type { OfficialDraft } from '../../shared/official';
 import { newToken } from '../../shared/tokens';
+import type { YearDetails } from '../../shared/years';
 import { keyed } from '../src/pepper';
 import { handle } from '../src/app';
 import type { Env } from '../src/env';
@@ -21,6 +24,7 @@ let ip = 0;
 
 beforeEach(() => {
   env.DB = testDatabase();
+  delete env.ADMIN_ACCOUNT;
   vi.spyOn(console, 'log').mockImplementation(() => undefined);
 });
 
@@ -105,17 +109,33 @@ export async function joined(groupId: string, invite: string, name: string) {
   return { ...made, token: who.token, account: who.id };
 }
 
+/** The site's admin: a new account, named in the Worker's secret as the owner does it. */
+export async function admin() {
+  const who = await account();
+  const me = parseMe(await (await call('GET', '/me', { token: who.token })).json());
+  env.ADMIN_ACCOUNT = me?.code;
+  return who;
+}
+
+/** A year published by the admin for every group; the details are left unknown unless given. */
+export async function publishYear(
+  token: string,
+  year: number,
+  stages: OfficialDraft['stages'],
+  details: YearDetails = { hostCountry: null, date: null, runningOrder: [] },
+) {
+  const saved = await call('PUT', `/official/${year}`, { token, body: { details, stages } });
+  expect(saved.status).toBe(200);
+  const published = await call('POST', `/official/${year}/publish`, { token });
+  expect(published.status).toBe(200);
+}
+
 /** A finished prediction of a past year, straight in the database. */
 export function addPrediction(groupId: string, memberId: string) {
   env.DB.raw
     .prepare(
-      "INSERT INTO stages (group_id, year, stage, countries, lock_at, joker) VALUES (?, 2024, 'final', '[]', 1, 0)",
-    )
-    .run(groupId);
-  env.DB.raw
-    .prepare(
-      `INSERT INTO entries (group_id, year, stage, member_id, body, complete, updated_at)
-       VALUES (?, 2024, 'final', ?, '{}', 1, 1)`,
+      `INSERT INTO predictions (group_id, year, stage, member_id, body, updated_at)
+       VALUES (?, 2024, 'final', ?, '{}', 1)`,
     )
     .run(groupId, memberId);
 }

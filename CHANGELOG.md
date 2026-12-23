@@ -15,6 +15,21 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ## [Unreleased]
 
+### Added
+
+- _Manage the site_, for the site's admin: each Eurovision is entered once (date, host, countries,
+  semis, running order), kept as a draft, and published to every group at once, after a list of
+  what will change. The same page closes the predictions on the night and takes the results, for
+  every group.
+- The account's code, at the foot of the account's menu, for naming the admin.
+
+### Changed
+
+- A year opens by itself in every group. A group's managers no longer open years, close
+  predictions or enter results; they choose jokers and the season table, on the group's page.
+- A country taken out of a year and put back returns to its place in everyone's prediction.
+- Predictions kept on a device are offered for a move only into years the group plays.
+
 ## [0.9.0] - 2026-12-23
 
 ### Added

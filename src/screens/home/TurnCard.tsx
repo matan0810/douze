@@ -1,19 +1,19 @@
-import { can } from '../../../shared/capabilities';
 import type { GroupGames } from '../../../shared/groups';
 import { myTurn } from '../../domain/myTurn';
 import { comingYear } from '../../domain/yearSetup';
 import { routeHash } from '../../domain/routes';
 import { useI18n } from '../../i18n/context';
+import { useIsAdmin } from '../../state/account';
 import styles from './GroupHome.module.css';
 
 /** The first card of the home page: what waits for this person now, and the way to it. */
 export function TurnCard({ source }: { source: GroupGames }) {
   const { t } = useI18n();
   const turn = myTurn(source, comingYear(new Date()));
-  const { me, id } = source.group;
-  const setup = routeHash({ name: 'setup', id, year: turn.year });
+  // A year is the site's admin's to open and to fill, for every group; the rest wait for it.
+  const admin = useIsAdmin();
+  const setup = routeHash({ name: 'adminYear', year: turn.year });
   const mine = routeHash({ name: 'mine' });
-  const manager = can(me.role, 'settings.write');
   const card = (title: string, text: string, link?: { href: string; label: string }) => (
     <section className={styles.turn}>
       <p className={styles.small}>
@@ -35,14 +35,14 @@ export function TurnCard({ source }: { source: GroupGames }) {
     case 'next':
       return card(
         t.turn.notOpen,
-        manager ? t.turn.openIt : t.turn.waitForIt,
-        manager ? { href: setup, label: t.setup.openYear(turn.year) } : undefined,
+        admin ? t.turn.openIt : t.turn.waitForIt,
+        admin ? { href: setup, label: t.admin.prepare(turn.year) } : undefined,
       );
     case 'field':
       return card(
         t.turn.noField,
-        manager ? t.turn.setField : t.turn.waitForField,
-        manager ? { href: setup, label: t.setup.details } : undefined,
+        admin ? t.turn.setField : t.turn.waitForField,
+        admin ? { href: setup, label: t.admin.details } : undefined,
       );
     case 'closed':
       return card(t.turn.closed, t.turn.closedText, { href: mine, label: t.turn.everyone });

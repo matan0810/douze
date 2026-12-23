@@ -83,8 +83,8 @@
   color: var(--velvet);
 }
 
-/* Always in reach: the form is long, and nothing is saved without it. */
-.save {
+/* In reach while there is something to save: the form is long, and nothing is kept without it. */
+.waiting {
   position: sticky;
   inset-block-end: calc(var(--tabs) + env(safe-area-inset-bottom));
   padding-block: 12px;
@@ -134,4 +134,44 @@
 
 .option:disabled {
   opacity: 0.4;
+}
+
+/* What publishing changes: a list to read before it reaches every group. */
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--brand-gold);
+  border-radius: 20px;
+  background: var(--card);
+}
+
+.changes {
+  margin: 0;
+  padding-inline-start: 20px;
+}
+
+.changes li {
+  padding-block: 3px;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block-end: 20px;
+  border-block-end: 1px solid var(--line);
+}
+
+.stage h3 {
+  font-size: 1.05rem;
+  font-weight: 800;
 }

@@ -58,7 +58,7 @@ export function partFromGroups(
     sql
       .prepare(
         `DELETE FROM members WHERE ${where}
-           AND NOT EXISTS (SELECT 1 FROM entries e WHERE e.member_id = members.id)`,
+           AND NOT EXISTS (SELECT 1 FROM predictions e WHERE e.member_id = members.id)`,
       )
       .bind(value),
     sql.prepare(`UPDATE members SET account_id = NULL, role = 'member' WHERE ${where}`).bind(value),

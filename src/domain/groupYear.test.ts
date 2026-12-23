@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { YearView } from '../../shared/years';
 import { archive } from './archive';
 import { gameFromEdition } from './game';
-import { autoClose, groupGame, knownResult, localMoment, stagesFromGame } from './groupYear';
+import { autoClose, groupGame, knownResult, localMoment } from './groupYear';
 import { standings } from './scoring';
 
 const edition = archive.editions.find((e) => e.year === 2026);
@@ -25,27 +25,14 @@ describe('the moment a stage locks', () => {
   });
 });
 
-describe('the stages of a year, from this device', () => {
-  const stages = stagesFromGame(game2026, '2026-05-16');
-
-  it('are the final and each semi, with their countries', () => {
-    expect(stages.map(([stage]) => stage)).toEqual(['final', 'semi-1', 'semi-2']);
-    expect(stages[0]?.[1].countries).toEqual(game2026.finalists);
-    expect(stages[1]?.[1].countries).toEqual(game2026.semis[0]?.countries);
-  });
-
-  it('stay open through each show, and close by themselves once the results are read', () => {
-    expect(stages[0]?.[1].lockAt).toBe(new Date(2026, 4, 17, 0, 30).getTime());
-    expect(stages[1]?.[1].lockAt).toBe(new Date(2026, 4, 12, 23, 50).getTime());
-    expect(stages[2]?.[1].lockAt).toBe(new Date(2026, 4, 14, 23, 50).getTime());
-  });
-
-  it('are none without a date', () => {
-    expect(stagesFromGame(game2026, '')).toEqual([]);
-  });
-});
-
 describe('closing by itself', () => {
+  it('waits through each show, until its results are read', () => {
+    expect(autoClose('final', '2026-05-16')).toBe(new Date(2026, 4, 17, 0, 30).getTime());
+    expect(autoClose('semi-1', '2026-05-16')).toBe(new Date(2026, 4, 12, 23, 50).getTime());
+    expect(autoClose('semi-2', '2026-05-16')).toBe(new Date(2026, 4, 14, 23, 50).getTime());
+    expect(autoClose('final', '')).toBeUndefined();
+  });
+
   it('crosses into the next month and year', () => {
     expect(autoClose('final', '2026-12-31')).toBe(new Date(2027, 0, 1, 0, 30).getTime());
     expect(autoClose('semi-1', '2026-06-02')).toBe(new Date(2026, 4, 29, 23, 50).getTime());

@@ -1,7 +1,5 @@
-import { can } from '../../../shared/capabilities';
 import type { GroupGames } from '../../../shared/groups';
 import { myTurn } from '../../domain/myTurn';
-import { routeHash } from '../../domain/routes';
 import { comingYear } from '../../domain/yearSetup';
 import { useI18n } from '../../i18n/context';
 import { PageTitle } from '../../ui/PageTitle';
@@ -12,8 +10,7 @@ import styles from '../groups/Groups.module.css';
 export function MineScreen({ source }: { source: GroupGames }) {
   const { group, years } = source;
   const { t } = useI18n();
-  const year = comingYear(new Date());
-  const turn = myTurn(source, year);
+  const turn = myTurn(source, comingYear(new Date()));
   if (years.length)
     return (
       <GroupYearScreen
@@ -27,11 +24,6 @@ export function MineScreen({ source }: { source: GroupGames }) {
       <PageTitle eyebrow={t.eyebrow.group} start={t.nav.mine} end="" lead="" />
       <div className="empty frame">
         <p>{t.groupYear.noYears}</p>
-        {can(group.me.role, 'settings.write') && (
-          <a className="btn btn-primary" href={routeHash({ name: 'setup', id: group.id, year })}>
-            {t.setup.openYear(year)}
-          </a>
-        )}
       </div>
     </div>
   );

@@ -5,7 +5,7 @@ import { groupPieces, memberPieces } from '../domain/pieces';
 import { routeHash } from '../domain/routes';
 import { useI18n } from '../i18n/context';
 import { api } from '../net/api';
-import { useAccount } from '../state/account';
+import { useAccount, useIsAdmin } from '../state/account';
 import { clearSession, useSession } from '../state/session';
 import { useShown } from '../state/shown';
 import { Icon } from '../ui/Icon';
@@ -20,7 +20,8 @@ export function AccountMenu() {
   const { t, language, setLanguage } = useI18n();
   const toast = useToast();
   const session = useSession();
-  const { group } = useAccount();
+  const { group, state } = useAccount();
+  const admin = useIsAdmin();
   const { source } = useShown();
   if (!session) return null;
   // The group's own record of them, once it is here: their colour, and their English name.
@@ -72,6 +73,14 @@ export function AccountMenu() {
             {t.account.another}
           </a>
         </li>
+        {admin && (
+          <li>
+            <a className={styles.item} href={routeHash({ name: 'admin' })}>
+              <Icon name="crown" />
+              {t.admin.open}
+            </a>
+          </li>
+        )}
         <li>
           <button
             type="button"
@@ -101,6 +110,11 @@ export function AccountMenu() {
           </button>
         </li>
       </ul>
+      {state.kind === 'ready' && (
+        <p className={styles.code}>
+          {t.account.code} <bdi className="num">{state.code}</bdi>
+        </p>
+      )}
     </Popover>
   );
 }

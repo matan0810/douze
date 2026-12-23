@@ -206,7 +206,7 @@ describe('the archive seeded as a standard group', () => {
     // As 0.8.1 left it: the same people and predictions, without what came later.
     env.DB.raw.exec(
       `UPDATE members SET name_en = NULL, piece = NULL, joined_at = ${Date.UTC(2026, 10, 28)};
-       DELETE FROM years; DELETE FROM seeded;`,
+       DELETE FROM seeded;`,
     );
     const { games } = await seededGames();
     expect(games.map(listed)).toEqual(archived.map(listed));
@@ -220,7 +220,7 @@ describe('the archive seeded as a standard group', () => {
     ).json();
     const count = () =>
       JSON.stringify(
-        ['groups', 'members', 'stages', 'entries'].map((t) =>
+        ['groups', 'members', 'official_stages', 'group_years', 'predictions'].map((t) =>
           env.DB.raw.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get(),
         ),
       );

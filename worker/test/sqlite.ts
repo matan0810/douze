@@ -36,13 +36,20 @@ class Prepared implements Statement {
   }
 }
 
+/** Applies the migrations numbered `from` up to `to`, in order, as every deploy does. */
+export function migrate(db: DatabaseSync, from = 0, to = Infinity): void {
+  for (const file of readdirSync(MIGRATIONS)
+    .filter((f) => f.endsWith('.sql'))
+    .sort()) {
+    const number = Number(file.slice(0, 4));
+    if (number >= from && number <= to) db.exec(readFileSync(new URL(file, MIGRATIONS), 'utf8'));
+  }
+}
+
 export function testDatabase(): Sql & { raw: DatabaseSync } {
   const db = new DatabaseSync(':memory:');
   db.exec('PRAGMA foreign_keys = ON');
-  for (const file of readdirSync(MIGRATIONS)
-    .filter((f) => f.endsWith('.sql'))
-    .sort())
-    db.exec(readFileSync(new URL(file, MIGRATIONS), 'utf8'));
+  migrate(db);
   return {
     raw: db,
     prepare: (query) => new Prepared(db, query),
