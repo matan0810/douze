@@ -1,0 +1,63 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+}
+
+.who strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.role {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+  text-align: start;
+}
+
+.item:hover,
+.item[aria-current] {
+  background: rgb(255 255 255 / 8%);
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.line {
+  margin-block: 4px;
+  padding-block-start: 4px;
+  border-block-start: 1px solid var(--line);
+}
+
+.warn {
+  color: var(--piece-coral);
+  font-size: 0.88rem;
+  font-weight: 500;
+}

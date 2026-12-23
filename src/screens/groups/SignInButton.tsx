@@ -1,7 +1,7 @@
 import { signInUrl } from '../../net/api';
 import { useI18n } from '../../i18n/context';
 import { isBack } from '../../../shared/accounts';
-import { Icon } from '../../ui/Icon';
+import { GoogleMark } from '../../ui/GoogleMark';
 
 /**
  * Sends the person to Google through the Worker, remembering where they were so they come
@@ -12,12 +12,12 @@ export function SignInButton() {
   const go = () => {
     // Back to the screen the person is on: its path, which the Worker checks again.
     const here = location.hash.replace(/^#/, '');
-    const url = signInUrl(isBack(here) ? here : '/groups');
+    const url = signInUrl(isBack(here) ? here : '/');
     if (url) location.assign(url);
   };
   return (
-    <button type="button" className="btn btn-primary" onClick={go}>
-      <Icon name="group" size={16} />
+    <button type="button" className="btn btn-google" onClick={go}>
+      <GoogleMark />
       {t.signIn.button}
     </button>
   );

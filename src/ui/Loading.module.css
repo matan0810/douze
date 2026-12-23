@@ -1,0 +1,5 @@
+.loading {
+  padding: 96px var(--gutter);
+  color: var(--muted);
+  text-align: center;
+}

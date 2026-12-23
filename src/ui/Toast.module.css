@@ -1,7 +1,7 @@
 .region {
   position: fixed;
   inset-inline: 0;
-  inset-block-end: max(24px, env(safe-area-inset-bottom));
+  inset-block-end: calc(24px + var(--tabs) + env(safe-area-inset-bottom));
   z-index: 80;
   display: flex;
   justify-content: center;

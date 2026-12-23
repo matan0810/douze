@@ -3,6 +3,15 @@
   inset-block-start: 0;
   inset-inline: 0;
   z-index: 50;
+}
+
+/* The bar's glass is a layer of its own: a blur on the bar itself would make it the frame
+   the phone's tabs are fixed to, instead of the screen. */
+.bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: var(--bar);
   backdrop-filter: blur(10px);
 }
@@ -31,23 +40,40 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 10px;
   font-size: 1.05rem;
 }
 
-.year {
-  color: var(--faint);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
+.group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 200px;
+  min-height: 34px;
+  padding: 4px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
+  background: transparent;
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.group:hover,
+.language:hover {
+  border-color: rgb(249 168 212 / 50%);
+}
+
+.groupName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .links {
   display: flex;
   align-items: center;
   gap: 2px;
-  min-width: 0;
-  margin-inline-start: auto;
 }
 
 .link {
@@ -56,12 +82,10 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-width: var(--tap);
   min-height: var(--tap);
   padding: 8px 12px;
   color: var(--muted);
-  font-size: 0.82rem;
-  letter-spacing: 0.02em;
+  font-size: 0.88rem;
   white-space: nowrap;
   transition: color 0.2s ease;
 }
@@ -74,6 +98,7 @@
 .on,
 .on:hover {
   color: var(--text);
+  font-weight: 700;
 }
 
 .on::after {
@@ -85,10 +110,26 @@
   background: var(--brand);
 }
 
-.language {
+.end {
+  display: flex;
   flex: none;
+  margin-inline-start: auto;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.language {
   min-width: var(--tap);
-  min-height: 30px;
+  min-height: 34px;
   padding: 4px 10px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
@@ -99,71 +140,36 @@
   letter-spacing: 0.04em;
 }
 
-.language:hover {
-  border-color: rgb(249 168 212 / 50%);
-  color: var(--text);
-}
-
-/* Narrow screens keep the icon of each link; the words are in its label. */
-@media (max-width: 900px) {
-  .label {
-    display: none;
-  }
-
-  .link {
-    padding: 8px;
-  }
-}
-
-/* A small phone needs the width for six controls. The name stays (it is the brand, and it
-   leads home), so the home link, which repeats it, goes, and the name gets a little smaller. */
-@media (max-width: 420px) {
-  .inner {
-    gap: 6px;
-  }
-
-  .brand {
-    gap: 6px;
-    font-size: 0.8rem;
-  }
-
-  .year,
-  .home {
-    display: none;
-  }
-
+/* A phone: the screens are tabs at the foot of the screen, each an icon over its word. The
+   width is the one --tabs changes at (styles/global.css). */
+@media (max-width: 820px) {
   .links {
+    position: fixed;
+    inset-block-end: 0;
+    inset-inline: 0;
     gap: 0;
+    padding: 4px 4px env(safe-area-inset-bottom);
+    border-block-start: 1px solid var(--line);
+    background: var(--bar);
+    backdrop-filter: blur(10px);
   }
 
   .link {
-    min-width: 36px;
-  }
-
-  .language {
-    min-width: 36px;
-    padding-inline: 8px;
-  }
-}
-
-/* The narrowest phones (320 to 360 px) fit seven controls: each a little tighter, still well
-   above the 24 px a target needs (WCAG 2.5.8). */
-@media (max-width: 360px) {
-  .inner {
-    gap: 4px;
-  }
-
-  .brand {
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    min-height: calc(var(--tabs) - 4px);
+    padding: 4px 2px;
     font-size: 0.72rem;
   }
 
-  .link {
-    min-width: 32px;
-    padding: 6px 4px;
+  .on,
+  .on:hover {
+    color: var(--brand-gold);
   }
 
-  .language {
-    min-width: 32px;
-    padding-inline: 6px;
+  .on::after {
+    content: none;
   }
 }

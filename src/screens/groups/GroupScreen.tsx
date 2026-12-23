@@ -3,8 +3,8 @@ import { routeHash } from '../../domain/routes';
 import { navigate } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
 import { api } from '../../net/api';
+import { useAccount } from '../../state/account';
 import { forgetInvite } from '../../state/invites';
-import { SignInButton } from './SignInButton';
 import { PageTitle } from '../../ui/PageTitle';
 import { useToast } from '../../ui/toastContext';
 import { AuditLog } from './AuditLog';
@@ -19,6 +19,7 @@ export function GroupScreen({ id }: { id: string }) {
   const { t } = useI18n();
   const toast = useToast();
   const { state, reload, show } = useGroupView(id);
+  const account = useAccount();
 
   if (state.kind !== 'ready')
     return (
@@ -33,12 +34,6 @@ export function GroupScreen({ id }: { id: string }) {
             <button type="button" className="btn btn-line" onClick={() => void reload()}>
               {t.group.retry}
             </button>
-          </div>
-        )}
-        {state.kind === 'signedOut' && (
-          <div className={styles.actions}>
-            <p className="note note-warn">{t.signIn.needed}</p>
-            <SignInButton />
           </div>
         )}
         {state.kind === 'out' && (
@@ -58,6 +53,7 @@ export function GroupScreen({ id }: { id: string }) {
     const answer = await api.leave(id);
     if (!answer.ok) return toast(t.errors[answer.error]);
     forgetInvite(id);
+    await account.reload();
     navigate({ name: 'groups' });
   };
   const remove = async () => {
@@ -66,6 +62,7 @@ export function GroupScreen({ id }: { id: string }) {
     const answer = await api.deleteGroup(id, typed);
     if (!answer.ok) return toast(t.errors[answer.error]);
     forgetInvite(id);
+    await account.reload();
     navigate({ name: 'groups' });
   };
 

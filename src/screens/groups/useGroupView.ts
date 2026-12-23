@@ -5,8 +5,6 @@ import { useSession } from '../../state/session';
 
 export type GroupState =
   | { kind: 'loading' }
-  /** Nobody is signed in on this device. */
-  | { kind: 'signedOut' }
   /** Signed in, but not a member of this group. */
   | { kind: 'out' }
   | { kind: 'failed'; error: Failure }
@@ -18,7 +16,8 @@ export function useGroupView(id: string) {
   const [state, setState] = useState<GroupState>({ kind: 'loading' });
 
   const load = useCallback(async () => {
-    if (!session) return setState({ kind: 'signedOut' });
+    // Signed out, the opening page stands in place of every group's (App.tsx).
+    if (!session) return;
     setState({ kind: 'loading' });
     const answer = await api.readGroup(id);
     if (!answer.ok)

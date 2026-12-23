@@ -15,6 +15,24 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ## [Unreleased]
 
+### Added
+
+- The group and the person are in the bar on every page: the group's name (with several, a tap
+  switches between them) and the person's circle, with a menu for managing the group, another
+  group, the language, signing out and deleting the account.
+- _My prediction_, one tap away: the newest year the group plays.
+
+### Changed
+
+- Signed out, the site is one opening page with the sign-in button; the past years are for those
+  in a group.
+- On phones the screens are four tabs at the foot of the screen, with their words. _All the
+  years_ moved into the year picker, and the players page is reached from the home page.
+- Joining is one question, _Who are you?_: tap your name, shown with the years it has predictions
+  from, or say you are new. The invitation opened again leads straight to the group.
+- Two roles in words, manager and player; only whoever opened the group can delete it.
+
+
 ## [0.8.1] - 2026-12-23
 
 ### Fixed

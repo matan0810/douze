@@ -1,4 +1,4 @@
-import type { Game } from './game';
+import { sameName, type Game } from './game';
 import type { Player } from './types';
 
 /**
@@ -15,19 +15,38 @@ export function isPiece(value: unknown): value is Piece {
 
 export function playerPieces(game: Game, archive: readonly Player[]): Map<string, Piece> {
   const own = new Map(archive.flatMap((p) => (p.piece ? [[p.id, p.piece] as const] : [])));
+  return deal(
+    game.players.map((p) => p.id),
+    (id) => own.get(id),
+  );
+}
+
+/**
+ * The pieces of a group's members, by name, in the order they joined: the archive's players
+ * keep theirs, whatever the group.
+ */
+export function memberPieces(
+  names: readonly string[],
+  archive: readonly Player[],
+): Map<string, Piece> {
+  return deal(names, (name) => archive.find((p) => sameName(p.name, name))?.piece);
+}
+
+/** Everyone's own piece first, then the free ones in order. */
+function deal(who: readonly string[], own: (id: string) => Piece | undefined) {
   const pieces = new Map<string, Piece>();
-  for (const player of game.players) {
-    const piece = own.get(player.id);
-    if (piece) pieces.set(player.id, piece);
+  for (const id of who) {
+    const piece = own(id);
+    if (piece) pieces.set(id, piece);
   }
   const taken = new Set(pieces.values());
   let next = 0;
-  for (const player of game.players) {
-    if (pieces.has(player.id)) continue;
+  for (const id of who) {
+    if (pieces.has(id)) continue;
     const free = PIECES.filter((p) => !taken.has(p));
     // more players than pieces: the colours come round again
     const piece = free[0] ?? PIECES[next++ % PIECES.length] ?? 'pink';
-    pieces.set(player.id, piece);
+    pieces.set(id, piece);
     taken.add(piece);
   }
   return pieces;

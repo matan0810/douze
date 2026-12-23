@@ -26,7 +26,7 @@ export function SignedScreen({ code }: { code: string }) {
       if (!answer.ok) return setFailed(true);
       const { back, ...session } = answer.value;
       saveSession(session);
-      history.replaceState(null, '', `${location.pathname}${location.search}#${back ?? '/groups'}`);
+      history.replaceState(null, '', `${location.pathname}${location.search}#${back ?? '/'}`);
       window.dispatchEvent(new HashChangeEvent('hashchange'));
     });
   }, [code, ended]);

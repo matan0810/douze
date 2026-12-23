@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { archive } from './archive';
 import { addPlayer } from './game';
 import { parsePlayers } from './parse';
-import { PIECES, playerPieces } from './pieces';
+import { memberPieces, PIECES, playerPieces } from './pieces';
 import { game2026 } from './testGame';
 
 describe('game pieces', () => {
@@ -17,6 +17,14 @@ describe('game pieces', () => {
   it('give a player added on a device the first colour nobody has', () => {
     const game = addPlayer(game2026(), 'דנה', [], 'p1');
     expect(playerPieces(game, archive.players).get('p1')).toBe('gold');
+  });
+
+  it("give a group's members the archive's colours by name, and the rest a free one", () => {
+    expect(Object.fromEntries(memberPieces(['דנה', 'מתן', 'Ori'], archive.players))).toEqual({
+      דנה: 'cyan',
+      מתן: 'pink',
+      Ori: 'violet',
+    });
   });
 
   it('come round again when there are more players than pieces', () => {

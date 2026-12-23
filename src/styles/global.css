@@ -87,6 +87,14 @@
   --gutter: 16px;
   --page: 1152px;
   --header: 64px;
+  /* The height of the tabs at the foot of a phone's screen; none on a wide one */
+  --tabs: 0px;
+}
+
+@media (max-width: 820px) {
+  :root {
+    --tabs: 58px;
+  }
 }
 
 @media (pointer: coarse) {
@@ -282,6 +290,13 @@ button:disabled {
   color: var(--faint);
   box-shadow: none;
   opacity: 1;
+}
+
+/* Google's own button: its mark on white, as its rules ask. */
+.btn-google {
+  min-height: var(--tap);
+  background: #fff;
+  color: #1f1f1f;
 }
 
 /* Everything else: a hairline. */

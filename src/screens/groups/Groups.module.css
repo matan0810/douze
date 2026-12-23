@@ -122,3 +122,33 @@ a.card:hover {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* A name to tap: a game piece in its person's colour, as on the table. */
+.person,
+.fresh {
+  width: 100%;
+  color: var(--text);
+  text-align: start;
+}
+
+.person {
+  border: 2px solid var(--pc);
+  background: color-mix(in srgb, var(--pc) 22%, var(--card));
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--pc) 55%, #000);
+}
+
+.person:not(:disabled):active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--pc) 55%, #000);
+}
+
+.fresh {
+  border-style: dashed;
+}
+
+.years {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}

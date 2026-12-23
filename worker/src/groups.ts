@@ -164,7 +164,8 @@ export async function preview(request: Request, env: Env, groupId: string): Prom
   const group = await invited(request, env, groupId);
   const rows = await all(
     env.DB.prepare(
-      `SELECT name, role, (account_id IS NOT NULL) AS held
+      `SELECT name, role, (account_id IS NOT NULL) AS held,
+         (SELECT group_concat(DISTINCT year) FROM entries WHERE member_id = members.id) AS years
        FROM members WHERE group_id = ?1 ORDER BY joined_at, id`,
     ).bind(groupId),
   );
@@ -174,6 +175,11 @@ export async function preview(request: Request, env: Env, groupId: string): Prom
       name: text(row, 'name'),
       role: text(row, 'role'),
       held: int(row, 'held') === 1,
+      years: (textOrNull(row, 'years') ?? '')
+        .split(',')
+        .filter(Boolean)
+        .map(Number)
+        .sort((a, b) => a - b),
     })),
   });
 }

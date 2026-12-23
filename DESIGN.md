@@ -96,8 +96,8 @@ of joining the winning two.
   bounce; the points count up as they land; the stickers are slapped on after; when the
   leader lands, a burst of the ball's facets falls over the screen (once per showing of the
   table, 4 seconds). Elsewhere content rises a few pixels into place. All of it stops with reduced motion: numbers appear at once.
-- **Phones**: the bar keeps only the icon of each link below 900 px, and below 420 px the
-  home link steps aside (the name leads home) and the wordmark is smaller; the results page
+- **Phones**: below 820 px the four screens are tabs at the foot of the screen, each an icon over
+  its word, and the bar keeps the name, the group and the person; the results page
   puts the table above the official order below 1024 px.
 
 ## 3. Scoring
@@ -133,6 +133,24 @@ order is published.
   Adi 160).
 
 ## 4. Screens
+
+**One world** (the owner, 2026-12-23; issue #6 has the steps still ahead): a person signs in, and
+the whole site is their group.
+
+- **Signed out** there is one opening page at every address, with the sign-in button; nothing of
+  the game shows. Only an invitation, the privacy page and the way back from Google open without
+  signing in. After signing in, the person is where they were headed.
+- **Signed in, in no group**: opening a group, or asking for an invitation, at every address.
+- **The bar**: the name; the group on show (with several, a tap offers the others, and the
+  choice is remembered on the device); four screens, _Home_, _My prediction_, _Results_ and
+  _Statistics_; and the person's own circle, with the account's menu: the group's page,
+  another group, the language, signing out and deleting the account. _All the years_ is in the
+  year picker of each screen.
+- **My prediction** (`#/mine`): the newest year the group on show plays.
+- **Two roles** in words: whoever opened the group and whoever they named are both _managers_,
+  the rest _players_. Only the opener names managers, renews the link and deletes the group;
+  below they are the _owner_ and the _admins_, as the server calls them.
+- A build with no server has no accounts: it is the games on the device, as before.
 
 - **Home**: the name, the last final's winner, a countdown to the next final whose date
   is set (_N days to the final_, then _tomorrow_ and _tonight_; by the device's own
@@ -214,13 +232,15 @@ order is published.
   each signed in with their own Google account, from any device (the template's `SERVER.md`,
   "Sign-in"; the site keeps no password, and the Worker keeps no name and no email, only a
   keyed hash of Google's id). The footer's _Privacy_ says what is kept; _Delete my account_ on
-  the groups page removes it (an owner of a group others are in deletes that first).
+  the account's menu removes it (an owner of a group others are in deletes that first).
   _Sign in with Google_ is the first step of everything here: the site only sends the person
   to Google and back. _My groups_ lists the groups the account is in, on any device, and opens
   a new one with a name for it and one's own. The opener is its _owner_ and gets the group's
-  invitation, a link with a secret; anyone with the link sees the group's name, signs in and
-  picks a name to join as a _player_. A name already in the group that nobody holds yet (the
-  archive's players) is claimed with one tap; a name an account holds is never offered. On
+  invitation, a link with a secret; anyone with the link sees the group's name, signs in and is
+  asked _Who are you?_: the names that nobody holds yet (the archive's players, someone who
+  left) wait as game pieces, each with the years it has predictions from, and a tap and a yes
+  take one; _I'm new here_ asks for a new name. A name an account holds is never offered, and
+  someone already in the group goes straight to it. On
   the group's page: the members and their roles, the invitation (copy, or a new link that
   ends the old one), and what each role may do:
   - the owner names and removes _admins_, renews the link and deletes the group, typing
@@ -273,7 +293,7 @@ order is published.
 `#/` home, `#/<year>` results (`#/<year>/results`, once an edit address, opens the same),
 `#/<year>/players`, `#/<year>/stats`, `#/<year>/semi-1`, `#/<year>/semi-2`,
 `#/<year>/season`, `#/<year>/settings`, `#/<year>/reveal`, `#/<year>/plan`, `#/<year>/player/<id>` a breakdown over the table,
-`#/history`, `#/new`, `#/groups`, `#/group/<id>`, `#/group/<id>/<year>` and `#/group/<id>/<year>/semi-1` a group's year, `#/join/<id>/<secret>` an invitation (the
+`#/history`, `#/new`, `#/groups`, `#/mine` one's own prediction, `#/group/<id>`, `#/group/<id>/<year>` and `#/group/<id>/<year>/semi-1` a group's year, `#/join/<id>/<secret>` an invitation (the
 address is replaced by the group's page once joined, so the secret leaves the history). Unknown
 addresses show home and are rewritten, and so does an unknown path under the site: Pages'
 404 page is a copy of the site.

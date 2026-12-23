@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
+import type { MyGroup } from '../shared/accounts';
 import { routeHash, semiIndex, type FinalView, type Route } from './domain/routes';
 import { useRoute } from './hooks/useRoute';
 import { useI18n } from './i18n/context';
 import { NavBar } from './layout/NavBar';
 import { StarBackground } from './layout/StarBackground';
-import { apiOrigin } from './net/api';
 import { GroupYearScreen } from './screens/groupYear/GroupYearScreen';
 import { GroupScreen } from './screens/groups/GroupScreen';
 import { GroupsScreen } from './screens/groups/GroupsScreen';
@@ -13,7 +13,9 @@ import { SignedScreen } from './screens/groups/SignedScreen';
 import { JoinScreen } from './screens/groups/JoinScreen';
 import { HistoryScreen } from './screens/history/HistoryScreen';
 import { HomeScreen } from './screens/home/HomeScreen';
+import { MineScreen } from './screens/mine/MineScreen';
 import { NewFinalScreen } from './screens/new/NewFinalScreen';
+import { OpeningScreen } from './screens/opening/OpeningScreen';
 import { PlayersScreen } from './screens/players/PlayersScreen';
 import { PlanScreen } from './screens/plan/PlanScreen';
 import { RevealScreen } from './screens/reveal/RevealScreen';
@@ -22,7 +24,9 @@ import { SemiScreen } from './screens/semi/SemiScreen';
 import { SettingsScreen } from './screens/settings/SettingsScreen';
 import { ResultsScreen } from './screens/results/ResultsScreen';
 import { StatsScreen } from './screens/stats/StatsScreen';
+import { useAccount, type AccountState } from './state/account';
 import { useGames } from './state/context';
+import { Loading } from './ui/Loading';
 import styles from './App.module.css';
 
 function yearOf(route: Route): number | undefined {
@@ -33,6 +37,8 @@ export function App() {
   const route = useRoute();
   const { t } = useI18n();
   const { games, years } = useGames();
+  const account = useAccount();
+  const { choose } = account;
   const latest = years[0] ?? new Date().getFullYear();
   const year = yearOf(route) ?? latest;
   // A year this device does not know (an old link, a typo) shows the newest final.
@@ -43,11 +49,18 @@ export function App() {
       window.history.replaceState(null, '', routeHash({ name: 'home' }));
   }, [known, route]);
 
+  // Opening one of the groups, from a link too, makes it the group on show.
+  const opened = route.name === 'group' || route.name === 'groupYear' ? route.id : undefined;
+  useEffect(() => {
+    if (opened) choose(opened);
+  }, [opened, choose]);
+
   useEffect(() => {
     const names: Partial<Record<Route['name'], string>> = {
       history: t.nav.history,
       new: t.newFinal.titleStart + t.newFinal.titleEnd,
       groups: t.nav.groups,
+      mine: t.nav.mine,
       group: t.nav.groups,
       groupYear: t.nav.groups,
       join: t.join.titleStart + t.join.titleEnd,
@@ -80,7 +93,9 @@ export function App() {
     <div className={styles.app}>
       <StarBackground />
       <NavBar route={route} year={known ? year : latest} />
-      <main className={styles.main}>{screen(route, known)}</main>
+      <main className={styles.main}>
+        {gate(route, account.state) ?? screen(route, known, account.group)}
+      </main>
       <footer className={styles.footer}>
         <span>{t.brand}</span>
         <a href={routeHash({ name: 'privacy' })}>{t.privacy.link}</a>
@@ -92,7 +107,29 @@ export function App() {
   );
 }
 
-function screen(route: Route, known: boolean) {
+/** The screens that need the server: a build without one shows home in their place. */
+const SERVER_ONLY: readonly Route['name'][] = [
+  'groups',
+  'mine',
+  'group',
+  'groupYear',
+  'signedIn',
+  'join',
+];
+/** The screens that need no group: the way in, and what is kept about a person. */
+const OPEN: readonly Route['name'][] = ['signedIn', 'join', 'privacy'];
+
+/** What stands in place of the screen asked for, for someone who is not in a group yet. */
+function gate(route: Route, state: AccountState) {
+  if (state.kind === 'local') return SERVER_ONLY.includes(route.name) ? <HomeScreen /> : undefined;
+  if (OPEN.includes(route.name)) return undefined;
+  if (state.kind === 'out') return <OpeningScreen />;
+  if (state.kind === 'loading') return <Loading />;
+  if (state.kind === 'ready' && !state.groups.length) return <GroupsScreen />;
+  return undefined;
+}
+
+function screen(route: Route, known: boolean, group: MyGroup | undefined) {
   switch (route.name) {
     case 'home':
       return <HomeScreen />;
@@ -100,32 +137,27 @@ function screen(route: Route, known: boolean) {
       return <HistoryScreen />;
     case 'new':
       return <NewFinalScreen />;
-    // Groups need the server: a build without one shows home in their place.
     case 'groups':
-      return apiOrigin() ? <GroupsScreen /> : <HomeScreen />;
+      return <GroupsScreen />;
+    case 'mine':
+      return group ? <MineScreen key={group.id} group={group} /> : <HomeScreen />;
     case 'group':
-      return apiOrigin() ? <GroupScreen key={route.id} id={route.id} /> : <HomeScreen />;
+      return <GroupScreen key={route.id} id={route.id} />;
     case 'groupYear':
-      return apiOrigin() ? (
+      return (
         <GroupYearScreen
           key={`${route.id}-${route.year}`}
           id={route.id}
           year={route.year}
           stage={route.stage}
         />
-      ) : (
-        <HomeScreen />
       );
     case 'signedIn':
-      return apiOrigin() ? <SignedScreen code={route.code} /> : <HomeScreen />;
+      return <SignedScreen code={route.code} />;
     case 'privacy':
       return <PrivacyScreen />;
     case 'join':
-      return apiOrigin() ? (
-        <JoinScreen key={route.id} id={route.id} secret={route.secret} />
-      ) : (
-        <HomeScreen />
-      );
+      return <JoinScreen key={`${route.id}-${route.secret}`} id={route.id} secret={route.secret} />;
     case 'final':
     case 'player':
       if (!known) return <HomeScreen />;

@@ -7,7 +7,6 @@ import { api } from '../../net/api';
 import { useGame } from '../../state/context';
 import { PageTitle } from '../../ui/PageTitle';
 import { useToast } from '../../ui/toastContext';
-import { SignInButton } from '../groups/SignInButton';
 import { useGroupView } from '../groups/useGroupView';
 import { LockLine } from './LockLine';
 import { MyEntry } from './MyEntry';
@@ -54,9 +53,7 @@ export function GroupYearScreen({ id, year, stage: wanted }: Props) {
     return (
       <div className={styles.page}>
         {title('')}
-        {group.state.kind === 'signedOut' ? (
-          <SignInButton />
-        ) : group.state.kind === 'out' ? (
+        {group.state.kind === 'out' ? (
           <p className="note note-warn">{t.group.signedOut}</p>
         ) : state.kind === 'failed' ? (
           <p className="note note-warn" role="alert">

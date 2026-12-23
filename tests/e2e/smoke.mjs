@@ -73,9 +73,11 @@ async function main() {
   // Signing in as someone: the Worker's real flow, with the browser test's own Google.
   const signIn = async (page, email, name) => {
     api.signInAs(email, name);
-    await page.getByRole('button', { name: 'התחברות עם Google' }).click();
-    await page.getByRole('button', { name: 'התחברות עם Google' }).waitFor({ state: 'detached' });
+    const button = page.getByRole('button', { name: /Google/ });
+    await button.click();
+    await button.waitFor({ state: 'detached' });
   };
+  const account = (page) => page.getByRole('banner').getByRole('button', { name: /החשבון של/ });
 
   const base = `${url}#`;
   const atHash = async (page, hash) => {
@@ -95,8 +97,15 @@ async function main() {
     .locator('meta[http-equiv="Content-Security-Policy"]')
     .getAttribute('content');
   assert.match(policy ?? '', /default-src 'none'/, 'the page carries its CSP');
-  await page.getByRole('link', { name: /גמר 2026 · מתן/ }).waitFor();
-  step('home: Hebrew, right to left, the version, the CSP and the last winner');
+  await page.getByText('מי באמת מבין באירוויזיון?').waitFor();
+  assert.equal(await page.getByRole('navigation').count(), 0, 'signed out, there are no screens');
+  for (const hidden of ['/2026', '/history', '/2026/stats', '/mine', '/groups']) {
+    await page.goto(`${base}${hidden}`);
+    await page.getByRole('button', { name: 'התחברות עם Google' }).waitFor();
+    assert.equal(await page.getByText('158').count(), 0, `${hidden}: nothing of the game shows`);
+  }
+  await page.goto(`${base}/`);
+  step('opening: Hebrew, right to left, the version, the CSP, and one way in at every address');
 
   await page.getByRole('heading', { level: 1, name: 'Douze' }).waitFor();
   await page.getByRole('banner').getByRole('link', { name: /Douze/ }).waitFor();
@@ -120,6 +129,44 @@ async function main() {
     .evaluate((img) => img.complete && img.naturalWidth > 0);
   assert.ok(ballDrawn, 'the mirror ball of the wordmark loads');
   step('brand: the Douze wordmark in the bar and the title, the tab title, icons and card');
+
+  // Signing in: an account in no group is asked to open one, whatever the address.
+  page.on('dialog', (dialog) => dialog.accept(dialog.type() === 'prompt' ? 'החברים' : undefined));
+  await signIn(page, 'matan@example.test', 'מתן לביא');
+  await page.getByText('אתם עוד לא בקבוצה').waitFor();
+  assert.equal(await page.getByRole('navigation').count(), 0, 'in no group, there are no screens');
+  await page.getByLabel('שם הקבוצה').fill('החברים');
+  await page.getByLabel('השם שלך בקבוצה').fill('מתן');
+  await page.getByRole('button', { name: 'פתיחה' }).click();
+  await page.getByRole('heading', { level: 1, name: 'החברים' }).waitFor();
+  const bar = page.getByRole('banner');
+  await bar.getByRole('link', { name: 'החברים' }).waitFor();
+  await bar.getByRole('link', { name: 'הניחוש שלי' }).click();
+  await atHash(page, '#/mine');
+  await page.getByText('הקבוצה עוד לא משחקת אף שנה.').waitFor();
+  await bar.getByRole('link', { name: 'הבית' }).click();
+  await page.getByRole('link', { name: /גמר 2026 · מתן/ }).waitFor();
+  step('account: signed in, a first group opened, its name in the bar and the four screens');
+
+  await account(page).click();
+  const menu = page.locator('[popover]:popover-open');
+  await menu.getByText('מנהל', { exact: true }).waitFor();
+  await page.keyboard.press('Escape');
+  await menu.waitFor({ state: 'detached' }).catch(() => undefined);
+  assert.equal(await menu.count(), 0, 'Escape closes the menu');
+  await account(page).click();
+  await menu.getByRole('link', { name: 'קבוצה נוספת' }).click();
+  await atHash(page, '#/groups');
+  assert.equal(await menu.count(), 0, 'a choice closes the menu');
+  await page.getByLabel('שם הקבוצה').fill('המשרד');
+  await page.getByLabel('השם שלך בקבוצה').fill('מתן');
+  await page.getByRole('button', { name: 'פתיחה' }).click();
+  await bar.getByRole('button', { name: 'החלפת קבוצה: המשרד' }).click();
+  await menu.getByRole('button', { name: 'החברים' }).click();
+  await bar.getByRole('button', { name: 'החלפת קבוצה: החברים' }).waitFor();
+  await page.reload();
+  await bar.getByRole('button', { name: 'החלפת קבוצה: החברים' }).waitFor();
+  step('account: the menu, a second group, and moving between them, kept after a reload');
 
   await page.goto(`${base}/2026`);
   const board = page.getByRole('region', { name: /טבלת מובילים/ });
@@ -271,7 +318,8 @@ async function main() {
   await page.getByText('מארחת', { exact: true }).waitFor();
   step('stats: what we learned, each of us, the group, country by country, head to head');
 
-  await page.goto(`${base}/history`);
+  await page.getByRole('combobox', { name: 'בחירת שנה' }).selectOption({ label: 'כל השנים' });
+  await atHash(page, '#/history');
   await page.getByRole('link', { name: /2026/ }).first().waitFor();
   await page.getByRole('heading', { name: /טבלת כל הזמנים/ }).waitFor();
   await page.getByRole('heading', { name: /יריבויות/ }).waitFor();
@@ -339,16 +387,11 @@ async function main() {
   );
 
   // ---------- Groups, through the real Worker (tests/e2e/api.mjs) ----------
-  page.on('dialog', (dialog) => dialog.accept(dialog.type() === 'prompt' ? 'החברים' : undefined));
-  await page.goto(`${base}/groups`);
-  await signIn(page, 'matan@example.test', 'מתן לביא');
-  await page.getByText(/מחוברים בתור מתן/).waitFor();
-  await page.getByLabel('שם הקבוצה').fill('החברים');
-  await page.getByLabel('השם שלך בקבוצה').fill('מתן');
-  await page.getByRole('button', { name: 'פתיחה' }).click();
+  await account(page).click();
+  await menu.getByRole('link', { name: 'ניהול הקבוצה' }).click();
   await page.getByRole('heading', { level: 1, name: 'החברים' }).waitFor();
   const owner = page.getByRole('listitem').filter({ hasText: 'מתן' });
-  await owner.getByText('בעלים').waitFor();
+  await owner.getByText('מנהל', { exact: true }).waitFor();
   const invite = (await page.locator('p[dir="ltr"]').innerText()).trim();
   assert.match(
     invite,
@@ -363,8 +406,9 @@ async function main() {
   );
   adi.on('dialog', (dialog) => dialog.accept());
   await adi.goto(invite);
-  await adi.getByText('הוזמנתם ל"החברים"').waitFor();
+  await adi.getByText('הוזמנתם לקבוצה "החברים"').waitFor();
   await signIn(adi, 'adi@example.test', 'עדי כהן');
+  // No name waits for its person here, so the new one is asked at once.
   await adi.getByLabel('השם שלכם').fill('עדי');
   await adi.getByRole('button', { name: 'הצטרפות' }).click();
   await adi.getByRole('heading', { level: 1, name: 'החברים' }).waitFor();
@@ -382,22 +426,25 @@ async function main() {
     { ...devices['iPhone 13'], locale: 'he-IL' },
     'adi2',
   );
-  await adi2.goto(`${base}/groups`);
+  await adi2.goto(url);
   await signIn(adi2, 'adi@example.test', 'עדי כהן');
-  await adi2.getByRole('link', { name: /החברים/ }).waitFor();
-  await adi2.getByRole('link', { name: 'החברים בתור עדי' }).waitFor();
+  await adi2.getByRole('banner').getByRole('link', { name: 'החברים' }).waitFor();
+  await adi2.getByRole('button', { name: 'החשבון של עדי' }).waitFor();
+  // The invitation again, on that phone: already in, straight to the group.
+  await adi2.goto(invite);
+  await adi2.getByRole('heading', { level: 1, name: 'החברים' }).waitFor();
   await phoneB.close();
-  // Someone else with the link: names already held are shown, and never offered.
+  // Someone else with the link: a name already held is never offered.
   const { context: phoneD, page: dana } = await open(
     { ...devices['iPhone 13'], locale: 'he-IL' },
     'dana',
   );
+  dana.on('dialog', (dialog) => dialog.accept());
   await dana.goto(invite);
   await signIn(dana, 'dana@example.test', 'דנה');
-  await dana.getByTitle('השם כבר שייך למישהו').first().waitFor();
-  assert.equal(await dana.getByRole('button', { name: 'זה אני, עדי' }).count(), 0);
-  assert.equal(await dana.getByRole('button', { name: 'זה אני, מתן' }).count(), 0);
-  await phoneD.close();
+  await dana.getByRole('heading', { level: 1, name: 'מי אתם?' }).waitFor();
+  await dana.getByLabel('השם שלכם').waitFor();
+  assert.equal(await dana.getByRole('button', { name: /עדי|מתן/ }).count(), 0);
   step('groups: the same person on a second phone; names already held are never offered');
 
   // A year in the group: published from this device's 2026, a date far ahead so it is open.
@@ -446,14 +493,19 @@ async function main() {
   await page.getByText('מוכן', { exact: true }).waitFor();
   step("group year: published from this device's year, open, and a prediction saved");
 
-  await adi.reload();
-  await adi.getByRole('link', { name: 'שנת 2026' }).click();
+  await adi.getByRole('link', { name: 'הניחוש שלי' }).click();
   await adi.getByRole('heading', { level: 1, name: /החיזויים של 2026/ }).waitFor();
   await adi.getByText('עוד לא הזנת חיזוי.').waitFor();
   await adi.getByText('החיזויים של כולם ייחשפו כשהשלב ייסגר.').waitFor();
   assert.equal(await adi.getByRole('button', { name: 'סגירת הניחושים עכשיו' }).count(), 0);
   assert.equal(await adi.getByRole('heading', { name: 'החיזויים של כולם' }).count(), 0);
   await noOverflow(adi, 'group year on a phone');
+  await adi.getByRole('button', { name: 'הזנת חיזוי' }).click();
+  const hers = adi.getByRole('dialog', { name: 'החיזוי שלי' });
+  await hers.getByRole('combobox').fill('Israel');
+  await hers.getByRole('combobox').press('Enter');
+  await hers.getByRole('button', { name: /שמירת חיזוי/ }).click();
+  await adi.getByText('בעבודה: 1 מתוך 25').waitFor();
   step("group year: a player sees who is done, not what they predicted, and can't close it");
 
   await page.getByRole('button', { name: 'סגירת הניחושים עכשיו' }).click();
@@ -509,26 +561,33 @@ async function main() {
   await phoneC.close();
   step('groups: a renewed link replaces the old one, which stops working');
 
+  // The prediction left behind waits with its name for whoever's it is.
   await adi.getByRole('button', { name: 'יציאה מהקבוצה' }).click();
-  await adi.getByRole('heading', { level: 1, name: /הקבוצות/ }).waitFor();
   await adi.getByText('אתם עוד לא בקבוצה').waitFor();
   await phoneA.close();
+  await dana.goto((await page.locator('p[dir="ltr"]').innerText()).trim());
+  await dana.getByRole('button', { name: 'אני חדש כאן' }).waitFor();
+  await dana.getByRole('button', { name: /עדי.*ניחושים מ-2026/ }).click();
+  await dana.getByRole('heading', { level: 1, name: 'החברים' }).waitFor();
+  await dana.getByRole('button', { name: 'החשבון של עדי' }).waitFor();
+  await phoneD.close();
+  step('groups: a player leaves; their name waits, and is taken back with one tap');
+
+  await page.reload();
   await page.getByRole('button', { name: 'מחיקת הקבוצה' }).click();
-  await page.getByRole('heading', { level: 1, name: /הקבוצות/ }).waitFor();
-  await page.getByText('אתם עוד לא בקבוצה').waitFor();
-  step('groups: a player leaves; the owner deletes the group by typing its name');
-  // The owner deletes their account: it goes with its sign-in, and the page asks to sign in.
-  await page.getByRole('button', { name: 'מחיקת החשבון שלי' }).click();
+  await bar.getByRole('link', { name: 'המשרד' }).waitFor();
+  await account(page).click();
+  await menu.getByRole('button', { name: 'מחיקת החשבון שלי' }).click();
   await page.getByRole('button', { name: 'התחברות עם Google' }).waitFor();
   assert.equal(
     await page.evaluate(() => localStorage.getItem('eurorank:session')),
     null,
     'the session is gone from the device',
   );
-  step('groups: the account is deleted with its sign-in, and the page asks to sign in again');
+  step('groups: the group is deleted by typing its name, then the account, and the site closes');
 
   // What is kept, in the footer, in both languages.
-  await page.getByRole('link', { name: 'פרטיות' }).click();
+  await page.getByRole('contentinfo').getByRole('link', { name: 'פרטיות' }).click();
   await page.getByRole('heading', { level: 1, name: /מדיניות פרטיות/ }).waitFor();
   await page.getByText(/אנחנו לא שומרים שם, כתובת מייל או תמונה/).waitFor();
   step('privacy: the page says what is kept, linked from the footer');
@@ -551,15 +610,31 @@ async function main() {
     '/2026/settings',
     '/2026/reveal',
     '/2026/plan',
+    '/mine',
     '/groups',
     '/privacy',
     '/history',
     '/new',
     '/2026/player/matan',
   ];
-  for (const locale of ['he-IL', 'en-US']) {
+  // One sign-in for every phone below: each opens with the state it left on the device.
+  const { context: first, page: noa } = await open(
+    { ...devices['iPhone 13'], locale: 'he-IL' },
+    'noa',
+  );
+  await noa.goto(url);
+  await noOverflow(noa, 'the opening page on a phone');
+  await signIn(noa, 'noa@example.test', 'נועה');
+  await noa.getByLabel('שם הקבוצה').fill('קבוצה עם שם ארוך במיוחד');
+  await noa.getByLabel('השם שלך בקבוצה').fill('נועה');
+  await noa.getByRole('button', { name: 'פתיחה' }).click();
+  await noa.getByRole('link', { name: 'הניחוש שלי' }).waitFor();
+  const storageState = await first.storageState();
+  await first.close();
+  // They only look, so they run side by side.
+  const walk = async (locale) => {
     const { context, page: phone } = await open(
-      { ...devices['iPhone 13'], locale },
+      { ...devices['iPhone 13'], locale, storageState },
       `phone ${locale}`,
     );
     for (const screen of screens) {
@@ -572,40 +647,62 @@ async function main() {
     }
     step(`phone ${locale}: every screen fits the width`);
     await context.close();
-  }
+  };
 
   // The bar is fixed, so it never makes the page scroll: what does not fit in it is cut.
-  for (const locale of ['he-IL', 'en-US'])
-    for (const width of [320, 360]) {
-      const { context, page: small } = await open(
-        { viewport: { width, height: 700 }, isMobile: true, hasTouch: true, locale },
-        `small ${locale} ${width}`,
+  const squeeze = async (locale, width) => {
+    const { context, page: small } = await open(
+      { viewport: { width, height: 700 }, isMobile: true, hasTouch: true, locale, storageState },
+      `small ${locale} ${width}`,
+    );
+    await small.goto(`${base}/2026`);
+    await small.getByRole('banner').getByRole('navigation').waitFor();
+    const cut = await small.evaluate(() => {
+      const bar = document.querySelector('header > div');
+      return bar ? bar.scrollWidth - bar.clientWidth : -1;
+    });
+    assert.ok(cut === 0, `${locale} ${width}px: the bar is ${cut}px wider than the screen`);
+    // Nothing in the bar may cover anything else: the name, the group, each tab, the person.
+    const overlap = await small.evaluate(() => {
+      const parts = [...document.querySelectorAll('header a, header button')].filter(
+        (el) => el.getBoundingClientRect().width > 0,
       );
-      await small.goto(`${base}/2026`);
-      await small.getByRole('banner').getByRole('navigation').waitFor();
-      const cut = await small.evaluate(() => {
-        const bar = document.querySelector('header > div');
-        return bar ? bar.scrollWidth - bar.clientWidth : -1;
-      });
-      assert.ok(cut === 0, `${locale} ${width}px: the bar is ${cut}px wider than the screen`);
-      // Nothing in the bar may cover anything else: the name, each link, the language.
-      const overlap = await small.evaluate(() => {
-        const parts = [...document.querySelectorAll('header a, header button')].filter(
-          (el) => el.getBoundingClientRect().width > 0,
-        );
-        const boxes = parts.map((el) => el.getBoundingClientRect());
-        for (let i = 0; i < boxes.length; i++)
-          for (let j = i + 1; j < boxes.length; j++) {
-            const [a, b] = [boxes[i], boxes[j]];
-            if (a && b && a.left < b.right - 1 && b.left < a.right - 1) return true;
-          }
-        return false;
-      });
-      assert.ok(!overlap, `${locale} ${width}px: parts of the bar cover each other`);
-      await small.getByRole('button', { name: /English|עברית/ }).click({ trial: true });
-      await context.close();
-    }
-  step('small phones (320 and 360 px): the bar fits, the language switch can be reached');
+      const boxes = parts.map((el) => el.getBoundingClientRect());
+      for (let i = 0; i < boxes.length; i++)
+        for (let j = i + 1; j < boxes.length; j++) {
+          const [a, b] = [boxes[i], boxes[j]];
+          if (
+            a &&
+            b &&
+            a.left < b.right - 1 &&
+            b.left < a.right - 1 &&
+            a.top < b.bottom - 1 &&
+            b.top < a.bottom - 1
+          )
+            return true;
+        }
+      return false;
+    });
+    assert.ok(!overlap, `${locale} ${width}px: parts of the bar cover each other`);
+    // The tabs stand at the foot of the screen, each with its word whole.
+    const tabs = await small.evaluate(() =>
+      [...document.querySelectorAll('header nav a')].map((a) => ({
+        bottom: Math.round(a.getBoundingClientRect().bottom),
+        cut: a.scrollWidth > a.clientWidth,
+      })),
+    );
+    assert.equal(tabs.length, 4);
+    for (const tab of tabs)
+      assert.deepEqual(tab, { bottom: 700, cut: false }, `${locale} ${width}px: a tab`);
+    await small.getByRole('button', { name: /החשבון של|account/ }).click();
+    await small.getByRole('button', { name: /English|עברית/ }).click({ trial: true });
+    await context.close();
+  };
+  await Promise.all([
+    ...['he-IL', 'en-US'].map(walk),
+    ...['he-IL', 'en-US'].flatMap((l) => [320, 360].map((w) => squeeze(l, w))),
+  ]);
+  step('small phones (320 and 360 px): the bar and the tabs fit, the menu can be reached');
 
   await browser.close();
   await new Promise((resolve) => server.httpServer.close(resolve));

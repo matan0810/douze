@@ -4,6 +4,8 @@
  * pictures in colour. Decorative: the text or label beside them carries the meaning.
  */
 const PATHS = {
+  language:
+    'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M3 12h18M12 3c3.5 3 3.5 15 0 18M12 3c-3.5 3-3.5 15 0 18',
   home: 'M12 3l2 6.5 6.5 2.5-6.5 2.5L12 21l-2-6.5L3.5 12 10 9.5z',
   players: 'M5.5 4h7v7h-7zM3 20v-3.5h12V20M14.5 6h5v5h-5M17 14.5h4V20',
   results:

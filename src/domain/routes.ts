@@ -35,6 +35,8 @@ export type Route =
   | { name: 'history' }
   | { name: 'new' }
   | { name: 'groups' }
+  /** One's own prediction, in the newest year of the group on show. */
+  | { name: 'mine' }
   | { name: 'group'; id: string }
   /** A group's year, on one of its stages. */
   | { name: 'groupYear'; id: string; year: number; stage: Stage }
@@ -55,6 +57,7 @@ export function parseRoute(hash: string): Route {
   const [first, second, third, fourth] = hash.replace(/^#\/?/, '').split(/[/?]/);
   if (first === 'history') return { name: 'history' };
   if (first === 'new') return { name: 'new' };
+  if (first === 'mine') return { name: 'mine' };
   if (first === 'groups') return { name: 'groups' };
   if (first === 'group' && isId(second)) {
     const year = /^\d{4}$/.test(third ?? '') ? Number(third) : NaN;
@@ -85,6 +88,8 @@ export function routeHash(route: Route): string {
       return route.view === 'table' ? `#/${route.year}` : `#/${route.year}/${route.view}`;
     case 'player':
       return `#/${route.year}/player/${route.id}`;
+    case 'mine':
+      return '#/mine';
     case 'groups':
       return '#/groups';
     case 'group':

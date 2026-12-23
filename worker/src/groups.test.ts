@@ -77,7 +77,7 @@ describe('the invite', () => {
     );
     expect(preview).toEqual({
       name: 'החברים',
-      members: [{ name: 'מתן', role: 'owner', held: true }],
+      members: [{ name: 'מתן', role: 'owner', held: true, years: [] }],
     });
     const adi = await joined(made.group.id, made.invite, 'עדי');
     expect(adi.group.me).toMatchObject({ name: 'עדי', role: 'member' });
@@ -161,13 +161,14 @@ describe('names', () => {
     expect((await call('GET', `/groups/${made.group.id}`, { token: made.token })).status).toBe(200);
   });
 
-  it('shows who holds a name before joining', async () => {
+  it('shows who holds a name and the years it predicted before joining', async () => {
     const made = await create();
     env.DB.raw.prepare('UPDATE members SET account_id = NULL').run();
+    addPrediction(made.group.id, made.group.me.id);
     const preview = parsePreview(
       await (await call('GET', `/groups/${made.group.id}/preview`, { invite: made.invite })).json(),
     );
-    expect(preview?.members).toEqual([{ name: 'מתן', role: 'owner', held: false }]);
+    expect(preview?.members).toEqual([{ name: 'מתן', role: 'owner', held: false, years: [2024] }]);
     const claimed = await joinAs(made.group.id, made.invite, 'מתן', true);
     expect(claimed.status).toBe(201);
     expect(parseJoined(await claimed.json())?.group.me.role).toBe('owner');

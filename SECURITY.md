@@ -11,11 +11,12 @@ Update it whenever any of these change (CLAUDE.md, section 4).
 | `eurorank:game:<year>`          | A final changed or created on this device, not its results |
 | `eurorank:plan:<year>:<player>` | A plan in progress in planning mode, until it is saved     |
 | `eurorank:session`              | The signed-in session: a token and the first name          |
+| `eurorank:group`                | The group on show, by its id                               |
 | `eurorank:invites`              | The invitation links this device made, per group           |
 
 Every value read back is parsed and checked (`src/hooks/storage.ts`,
 `src/domain/game.ts`, `parseStoredGame`; `src/domain/plan.ts`, `parsePlan`;
-`src/state/memberships.ts`, `parseMemberships`), never cast: unknown countries and repeats are
+`src/state/invites.ts`, `parseInvites`), never cast: unknown countries and repeats are
 dropped, a bad entry is ignored. The first site's keys (`eurorank_state_he_<year>`) are
 read once, moved and removed.
 

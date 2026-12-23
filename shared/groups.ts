@@ -3,6 +3,7 @@ import { LIMITS } from './config';
 import { isId, isSecret } from './ids';
 import { record } from './json';
 import { cleanName } from './names';
+import { parseYears } from './years';
 
 /**
  * What the site and the Worker say to each other about groups: one parser per message,
@@ -108,8 +109,11 @@ export function parseJoined(value: unknown): Joined | undefined {
 
 export interface Preview {
   name: string;
-  /** `held`: a person has the name already; one nobody holds is for its person to claim. */
-  members: { name: string; role: Role; held: boolean }[];
+  /**
+   * `held`: a person has the name already; one nobody holds is for its person to claim.
+   * `years`: the years the name has predictions in, so its person knows it is theirs.
+   */
+  members: { name: string; role: Role; held: boolean; years: number[] }[];
 }
 
 export function parsePreview(value: unknown): Preview | undefined {
@@ -117,10 +121,12 @@ export function parsePreview(value: unknown): Preview | undefined {
   const name = parseName(json?.name);
   if (!json || !name || !Array.isArray(json.members)) return undefined;
   const members = json.members.flatMap((raw): Preview['members'] => {
-    const m = record(raw, ['name', 'role', 'held']);
+    const m = record(raw, ['name', 'role', 'held', 'years']);
     const memberName = parseName(m?.name);
-    return memberName && isRole(m?.role) && typeof m.held === 'boolean'
-      ? [{ name: memberName, role: m.role, held: m.held }]
+    // A server from before the years were sent says nothing of them: none to show.
+    const years = m?.years === undefined ? [] : parseYears({ years: m.years });
+    return memberName && isRole(m?.role) && typeof m.held === 'boolean' && years
+      ? [{ name: memberName, role: m.role, held: m.held, years }]
       : [];
   });
   return members.length === json.members.length ? { name, members } : undefined;

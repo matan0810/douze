@@ -1,55 +1,20 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import type { MyGroup } from '../../../shared/accounts';
+import { useState, type FormEvent } from 'react';
 import { parseName } from '../../../shared/groups';
 import { routeHash } from '../../domain/routes';
 import { navigate } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
 import { api } from '../../net/api';
+import { useAccount } from '../../state/account';
 import { rememberInvite } from '../../state/invites';
-import { clearSession, useSession } from '../../state/session';
-import { SignInButton } from './SignInButton';
 import { Icon } from '../../ui/Icon';
-import { useToast } from '../../ui/toastContext';
 import { PageTitle } from '../../ui/PageTitle';
 import styles from './Groups.module.css';
 
-/** The groups this device is in, and a way to open a new one. */
+/** The groups the account is in, and a way to open a new one. */
 export function GroupsScreen() {
   const { t } = useI18n();
-  const session = useSession();
-  const toast = useToast();
-  const [mine, setMine] = useState<MyGroup[] | null>(null);
-  const [code, setCode] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!session) return;
-    let live = true;
-    void api.me().then((answer) => {
-      if (!live) return;
-      // A session the server no longer knows (ended elsewhere, or expired) is dropped.
-      if (!answer.ok && answer.error === 'unauthorized') clearSession();
-      setMine(answer.ok ? answer.value.groups : []);
-      setCode(answer.ok ? answer.value.code : null);
-    });
-    return () => {
-      live = false;
-    };
-  }, [session]);
-
-  const signOut = async () => {
-    await api.signOut();
-    clearSession();
-    setMine(null);
-  };
-
-  const deleteAccount = async () => {
-    if (!window.confirm(t.signIn.deleteConfirm)) return;
-    const answer = await api.deleteMe();
-    if (!answer.ok) return setError(t.errors[answer.error]);
-    clearSession();
-    setMine(null);
-    toast(t.signIn.deleted);
-  };
+  const { state, choose, reload } = useAccount();
+  const mine = state.kind === 'ready' ? state.groups : null;
   const [group, setGroup] = useState('');
   const [me, setMe] = useState('');
   const [busy, setBusy] = useState(false);
@@ -63,28 +28,16 @@ export function GroupsScreen() {
     if (!groupName || !myName) return;
     setBusy(true);
     const made = await api.createGroup(groupName, myName);
-    setBusy(false);
-    if (!made.ok) return setError(t.errors[made.error]);
+    if (!made.ok) {
+      setBusy(false);
+      return setError(t.errors[made.error]);
+    }
     const { group: view, invite } = made.value;
     if (invite) rememberInvite(view.id, invite);
+    choose(view.id);
+    await reload();
     navigate({ name: 'group', id: view.id });
   };
-
-  if (!session)
-    return (
-      <div className={styles.page}>
-        <PageTitle
-          eyebrow={t.eyebrow.groups}
-          start={t.groups.titleStart}
-          end={t.groups.titleEnd}
-          lead={t.groups.lead}
-        />
-        <div className={styles.actions}>
-          <p className={styles.muted}>{t.signIn.why}</p>
-          <SignInButton />
-        </div>
-      </div>
-    );
 
   return (
     <div className={styles.page}>
@@ -150,19 +103,6 @@ export function GroupsScreen() {
             {t.groups.createButton}
           </button>
         </form>
-
-        <div className={styles.danger}>
-          <span className={styles.muted}>
-            {t.signIn.as(session.name)}
-            {code && ` · ${t.signIn.code(code)}`}
-          </span>
-          <button type="button" className="btn btn-quiet" onClick={() => void signOut()}>
-            {t.signIn.out}
-          </button>
-          <button type="button" className="btn btn-quiet" onClick={() => void deleteAccount()}>
-            {t.signIn.delete}
-          </button>
-        </div>
       </div>
     </div>
   );

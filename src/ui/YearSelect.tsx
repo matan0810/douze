@@ -5,8 +5,9 @@ import { useGames } from '../state/context';
 import styles from './YearSelect.module.css';
 
 const NEW = 'new';
+const ALL = 'all';
 
-/** Switches the screen to another year's final, or starts a new one. */
+/** Switches the screen to another year's final, shows all of them, or starts a new one. */
 export function YearSelect({ year, view }: { year: number; view: FinalView }) {
   const { t } = useI18n();
   const { years } = useGames();
@@ -18,6 +19,7 @@ export function YearSelect({ year, view }: { year: number; view: FinalView }) {
         value={year}
         onChange={(e) => {
           if (e.target.value === NEW) window.location.hash = routeHash({ name: 'new' });
+          else if (e.target.value === ALL) navigate({ name: 'history' });
           else navigate({ name: 'final', year: Number(e.target.value), view });
         }}
       >
@@ -26,6 +28,7 @@ export function YearSelect({ year, view }: { year: number; view: FinalView }) {
             {t.final(y)}
           </option>
         ))}
+        <option value={ALL}>{t.nav.history}</option>
         <option value={NEW}>{t.newFinalOption}</option>
       </select>
     </label>

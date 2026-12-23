@@ -18,7 +18,8 @@
   display: flex;
   justify-content: center;
   gap: 12px;
-  padding: 24px var(--gutter) 32px;
+  /* Above the phone's tabs, which stay on the screen. */
+  padding: 24px var(--gutter) calc(32px + var(--tabs) + env(safe-area-inset-bottom));
   color: var(--faint);
   letter-spacing: 0.06em;
   font-size: 0.75rem;

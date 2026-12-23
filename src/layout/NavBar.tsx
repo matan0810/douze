@@ -1,9 +1,11 @@
 import type { Route } from '../domain/routes';
 import { routeHash } from '../domain/routes';
 import { useI18n } from '../i18n/context';
+import { useAccount } from '../state/account';
 import { Icon, type IconName } from '../ui/Icon';
-import { apiOrigin } from '../net/api';
 import { Wordmark } from '../ui/Wordmark';
+import { AccountMenu } from './AccountMenu';
+import { GroupPill } from './GroupPill';
 import styles from './NavBar.module.css';
 
 interface Props {
@@ -12,23 +14,40 @@ interface Props {
   year: number;
 }
 
-/** The bar on top of every page: the name, the screens, the language. */
+/**
+ * The bar on top of every page: the name, the group, the screens and the person. On a phone
+ * the screens are tabs at the foot of the screen, under the thumb, with their words.
+ */
 export function NavBar({ route, year }: Props) {
   const { t, language, setLanguage } = useI18n();
+  const { state } = useAccount();
   const view = route.name === 'final' ? route.view : route.name === 'player' ? 'table' : null;
-  const links: { icon: IconName; label: string; hash: string; on: boolean; home?: true }[] = [
-    { icon: 'home', label: t.nav.home, hash: '#/', on: route.name === 'home', home: true },
-    {
-      icon: 'players',
-      label: t.nav.players,
-      hash: routeHash({ name: 'final', year, view: 'players' }),
-      on: view === 'players',
-    },
+  const local = state.kind === 'local';
+  // Someone who is in no group yet has nowhere to go but to open or join one.
+  const inside = state.kind !== 'out' && !(state.kind === 'ready' && !state.groups.length);
+  const links: { icon: IconName; label: string; hash: string; on: boolean }[] = [
+    { icon: 'home', label: t.nav.home, hash: '#/', on: route.name === 'home' },
+    // Without a server, predictions are entered on the players page of this device.
+    local
+      ? {
+          icon: 'players',
+          label: t.nav.players,
+          hash: routeHash({ name: 'final', year, view: 'players' }),
+          on: view === 'players',
+        }
+      : {
+          icon: 'plan',
+          label: t.nav.mine,
+          hash: routeHash({ name: 'mine' }),
+          on: route.name === 'mine' || route.name === 'groupYear',
+        },
     {
       icon: 'results',
       label: t.nav.results,
       hash: routeHash({ name: 'final', year, view: 'table' }),
-      on: ['table', 'semi-1', 'semi-2', 'season'].some((v) => v === view),
+      on:
+        route.name === 'history' ||
+        ['table', 'semi-1', 'semi-2', 'season', 'reveal'].some((v) => v === view),
     },
     {
       icon: 'stats',
@@ -36,18 +55,6 @@ export function NavBar({ route, year }: Props) {
       hash: routeHash({ name: 'final', year, view: 'stats' }),
       on: view === 'stats',
     },
-    { icon: 'history', label: t.nav.history, hash: '#/history', on: route.name === 'history' },
-    // Groups need the server: a build without one has no link to them.
-    ...(apiOrigin()
-      ? [
-          {
-            icon: 'group' as const,
-            label: t.nav.groups,
-            hash: '#/groups',
-            on: ['groups', 'group', 'join'].includes(route.name),
-          },
-        ]
-      : []),
   ];
 
   return (
@@ -59,35 +66,37 @@ export function NavBar({ route, year }: Props) {
           aria-current={route.name === 'home' ? 'page' : undefined}
         >
           <Wordmark size="bar" />
-          <span className={styles.year}>{year}</span>
         </a>
-        <nav className={styles.links} aria-label={t.nav.label}>
-          {links.map((link) => (
-            <a
-              key={link.hash}
-              href={link.hash}
-              className={[styles.link, link.on && styles.on, link.home && styles.home]
-                .filter(Boolean)
-                .join(' ')}
-              aria-current={link.on ? 'page' : undefined}
-              aria-label={link.label}
-              title={link.label}
+        <GroupPill />
+        {inside && (
+          <nav className={styles.links} aria-label={t.nav.label}>
+            {links.map((link) => (
+              <a
+                key={link.hash}
+                href={link.hash}
+                className={`${styles.link} ${link.on ? styles.on : ''}`}
+                aria-current={link.on ? 'page' : undefined}
+              >
+                <Icon name={link.icon} size={20} />
+                <span>{link.label}</span>
+              </a>
+            ))}
+          </nav>
+        )}
+        <div className={styles.end}>
+          {local || state.kind === 'out' ? (
+            <button
+              type="button"
+              className={styles.language}
+              aria-label={t.switchLanguageLabel}
+              onClick={() => setLanguage(language === 'he' ? 'en' : 'he')}
             >
-              <Icon name={link.icon} size={17} />
-              <span className={styles.label} aria-hidden="true">
-                {link.label}
-              </span>
-            </a>
-          ))}
-        </nav>
-        <button
-          type="button"
-          className={styles.language}
-          aria-label={t.switchLanguageLabel}
-          onClick={() => setLanguage(language === 'he' ? 'en' : 'he')}
-        >
-          {t.switchLanguage}
-        </button>
+              {t.switchLanguage}
+            </button>
+          ) : (
+            <AccountMenu />
+          )}
+        </div>
       </div>
     </header>
   );

@@ -1,25 +1,34 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { parseName, type Preview } from '../../../shared/groups';
+import { useEffect, useState } from 'react';
+import type { Preview } from '../../../shared/groups';
 import { routeHash } from '../../domain/routes';
 import { useI18n } from '../../i18n/context';
 import { api, type Failure } from '../../net/api';
+import { useAccount } from '../../state/account';
 import { rememberInvite } from '../../state/invites';
 import { useSession } from '../../state/session';
-import { SignInButton } from './SignInButton';
 import { PageTitle } from '../../ui/PageTitle';
+import { NameChoice } from './NameChoice';
+import { SignInButton } from './SignInButton';
 import styles from './Groups.module.css';
 
+/** The group's page, in place of the invitation: the secret is not kept in the history. */
+function enter(id: string) {
+  window.history.replaceState(null, '', routeHash({ name: 'group', id }));
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
+}
+
 /**
- * Joining from an invitation link: the group and who is in it, then a new name, or one's own
- * name from another phone. Once in, the secret leaves the address bar and the history.
+ * Joining from an invitation link: sign in, then tap one's own name, or say one is new.
+ * Someone already in the group goes straight to it.
  */
 export function JoinScreen({ id, secret }: { id: string; secret: string }) {
   const { t } = useI18n();
+  const { state, choose, reload } = useAccount();
   const [preview, setPreview] = useState<Preview | null>(null);
   const [failed, setFailed] = useState<Failure | null>(null);
-  const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const session = useSession();
+  const member = state.kind === 'ready' && state.groups.some((g) => g.id === id);
 
   useEffect(() => {
     let live = true;
@@ -33,31 +42,39 @@ export function JoinScreen({ id, secret }: { id: string; secret: string }) {
     };
   }, [id, secret]);
 
-  const join = async (wanted: string, claim: boolean) => {
+  useEffect(() => {
+    if (!member) return;
+    choose(id);
+    enter(id);
+  }, [member, id, choose]);
+
+  const join = async (name: string, claim: boolean) => {
     setBusy(true);
-    const answer = await api.join(id, secret, wanted, claim);
+    setFailed(null);
+    const answer = await api.join(id, secret, name, claim);
+    if (!answer.ok) {
+      setBusy(false);
+      return setFailed(answer.error);
+    }
+    rememberInvite(id, secret);
+    // Once the account knows its new group, the effect above goes in.
+    await reload();
     setBusy(false);
-    if (!answer.ok) return setFailed(answer.error);
-    const { group } = answer.value;
-    rememberInvite(group.id, secret);
-    // The group's page, in place of the invitation: the secret is not kept in the history.
-    window.history.replaceState(null, '', routeHash({ name: 'group', id: group.id }));
-    window.dispatchEvent(new HashChangeEvent('hashchange'));
   };
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    const wanted = parseName(name);
-    if (wanted) void join(wanted, false);
-  };
-
+  const choosing = !!session && !!preview && !member;
+  const free = preview?.members.some((m) => !m.held) ?? false;
   return (
     <div className={styles.page}>
       <PageTitle
         eyebrow={t.eyebrow.join}
-        start={t.join.titleStart}
-        end={t.join.titleEnd}
-        lead={preview ? t.join.lead(preview.name) : ''}
+        start={choosing ? t.join.who : t.join.titleStart}
+        end={choosing ? '' : t.join.titleEnd}
+        lead={
+          preview
+            ? `${t.join.lead(preview.name)}${choosing ? ` ${free ? t.join.tap : t.join.newHere}` : ''}`
+            : ''
+        }
       />
       {failed && (
         <p className="note note-warn" role="alert">
@@ -70,49 +87,12 @@ export function JoinScreen({ id, secret }: { id: string; secret: string }) {
           <SignInButton />
         </div>
       )}
-      {preview && session && (
-        <div className={styles.stack}>
-          <form className={styles.form} onSubmit={submit}>
-            <label className={styles.field}>
-              <span>{t.join.name}</span>
-              <input
-                className="input"
-                value={name}
-                maxLength={40}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </label>
-            <button type="submit" className="btn btn-primary" disabled={!parseName(name) || busy}>
-              {t.join.button}
-            </button>
-          </form>
-          {preview.members.length > 0 && (
-            <section className={styles.section}>
-              <p className={styles.muted}>{t.join.already}</p>
-              <div className={styles.chips}>
-                {preview.members.map((m) =>
-                  !m.held ? (
-                    <button
-                      key={m.name}
-                      type="button"
-                      className="btn btn-line"
-                      disabled={busy}
-                      onClick={() => {
-                        if (window.confirm(t.join.claimConfirm(m.name))) void join(m.name, true);
-                      }}
-                    >
-                      {t.join.itsMe(m.name)}
-                    </button>
-                  ) : (
-                    <span key={m.name} className={styles.card} title={t.join.held}>
-                      {m.name} · {t.group.role[m.role]}
-                    </span>
-                  ),
-                )}
-              </div>
-            </section>
-          )}
-        </div>
+      {choosing && (
+        <NameChoice
+          members={preview.members}
+          busy={busy || state.kind === 'loading'}
+          onChoose={(name, claim) => void join(name, claim)}
+        />
       )}
     </div>
   );

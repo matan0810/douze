@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { LanguageProvider } from './i18n/LanguageProvider';
 import { GamesProvider } from './state/GamesProvider';
+import { AccountProvider } from './state/AccountProvider';
 import { ToastProvider } from './ui/ToastProvider';
 import './styles/global.css';
 
@@ -14,7 +15,9 @@ createRoot(root).render(
     <LanguageProvider>
       <GamesProvider>
         <ToastProvider>
-          <App />
+          <AccountProvider>
+            <App />
+          </AccountProvider>
         </ToastProvider>
       </GamesProvider>
     </LanguageProvider>
