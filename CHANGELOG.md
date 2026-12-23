@@ -5,7 +5,7 @@ All changes a visitor or the owner would notice are recorded here. The format fo
 [Semantic Versioning](https://semver.org/).
 
 Versions below 1.0.0 are pre-release: the site has had no public use yet, and the first full
-production release will be 1.0.0 (issue #6). The first six releases were numbered 1.0.0 to
+production release will be 1.0.0, when the owner says so. The first six releases were numbered 1.0.0 to
 1.5.0 and renumbered 0.1.0 to 0.6.0 on 2026-11-28, at the owner's request, each at the commit
 it was first released at.
 
@@ -14,6 +14,8 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 2026-05-18, by a manual deploy to the old `gh-pages` branch.
 
 ## [Unreleased]
+
+## [0.9.0] - 2026-12-23
 
 ### Added
 

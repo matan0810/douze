@@ -189,7 +189,8 @@ and checked by a test, and is shown in the interface.
 
 Until the first full production release the version is 0.x (the owner's decision,
 2026-11-28): the site has had no public use, so `minor` is the usual bump and nothing is
-`major`. That release, when issue #6 is done, is 1.0.0.
+`major`. That release is 1.0.0, when the owner says so (issue #6 went out as 0.9.0,
+2026-12-23).
 
 ## 9. Releasing (only on the owner's order)
 

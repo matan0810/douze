@@ -8,7 +8,7 @@ Update it whenever any of these change (CLAUDE.md, section 4).
 | Key                             | What                                                      |
 | ------------------------------- | --------------------------------------------------------- |
 | `eurorank:language`             | The language chosen in the header                         |
-| `eurorank:game:<year>`          | A final kept here before 1.0.0, until its person moves it |
+| `eurorank:game:<year>`          | A final kept here before 0.9.0, until its person moves it |
 | `eurorank:plan:<year>:<player>` | A plan in progress in planning mode, until it is saved    |
 | `eurorank:session`              | The signed-in session: a token and the first name         |
 | `eurorank:kept`                 | Years whose predictions the person chose to keep here     |

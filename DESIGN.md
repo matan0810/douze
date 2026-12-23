@@ -312,7 +312,7 @@ addresses show home and are rewritten, and so does an unknown path under the sit
 
 ## 6. On the device
 
-Nothing is entered on a device any more. A final kept on one before 1.0.0 is still read, so it can
+Nothing is entered on a device any more. A final kept on one before 0.9.0 is still read, so it can
 be offered for a move (section 4), and stays until its person deletes it; one that matches the
 archive is forgotten. What the first site saved is read once, moved to the new keys and removed.
 Details in `SECURITY.md`.
