@@ -1,28 +1,20 @@
 import { nextFinal, today } from '../../domain/countdown';
-import { routeHash } from '../../domain/routes';
 import { useI18n } from '../../i18n/context';
 import { useShown } from '../../state/shown';
-import styles from './Countdown.module.css';
 
-/** The days left to the next final whose date is known: a big number, like a scoreboard. */
+/** The days left to the next final whose date is known. */
 export function Countdown() {
   const { t } = useI18n();
   const { games } = useShown();
   const next = nextFinal(games.values(), today());
   if (!next) return null;
-  const href = routeHash({ name: 'mine' });
   return (
-    <a href={href} className={`${styles.countdown} slapped`}>
-      {next.days > 1 ? (
-        <>
-          <span className={`${styles.days} num`}>{next.days}</span>
-          <span className={styles.label}>{t.home.countdown(next.year)}</span>
-        </>
-      ) : (
-        <span className={styles.label}>
-          {next.days === 1 ? t.home.countdownOne(next.year) : t.home.countdownTonight(next.year)}
-        </span>
-      )}
-    </a>
+    <span className="stage-chip num">
+      {next.days > 1
+        ? t.home.countdown(next.days, next.year)
+        : next.days === 1
+          ? t.home.countdownOne(next.year)
+          : t.home.countdownTonight(next.year)}
+    </span>
   );
 }

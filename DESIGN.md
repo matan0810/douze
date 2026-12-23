@@ -1,4 +1,4 @@
-# EuroRank: design
+# Douze: design
 
 What the product does and why: the rules, the numbers and the behaviour. A change to any of
 them is made here first (CLAUDE.md, section 4).
@@ -19,16 +19,31 @@ opening page only, and says that signing in is not set up.
 
 ## 2. Look
 
-**The party** (chosen by the owner on 2026-11-27, option 4 of four rendered colour
-directions). The night is the arena on the evening of the final: violet, with pink light
-from the side and blue from below pouring in (`--light-*`), over which the mirror ball's
-reflections still catch the light. On it, the site plays: every player is a game piece
-with a colour and a token, and their card is filled with that colour and stands on it like
-a piece on a board; shapes are rounded, titles and scores heavy, buttons press like keys,
-stickers reward, and the table lands and counts up like a scoreboard on the night. Before
-it: the first site's look, "light on velvet" (precise, 2026-11-26), and "a game show on
-velvet" (clear surfaces on a black night, earlier on 2026-11-27), which the owner wanted
-more playful still. It is not to be redesigned without the owner asking.
+**The mirror ball** (chosen by the owner on 2026-12-23, after four rounds of rendered and
+touchable options). The brand's own ball is the stage: one large ball of mirrors in a dark
+arena takes on what is being talked about, its mirrors turning one by one to a country's flag
+or a player's colours and initial, and its light fills the whole screen in those colours. It
+answers a finger: it turns, throws sparks at a tap, and is pulled down into a drawer when
+predicting. The players are the heroes, not the countries: each has a ball of their own, on
+the podium, in the reveal and in the results. Before it: "the party" (a violet night with
+game pieces, 2026-11-27), "a game show on velvet", and the first site's "light on velvet". It
+is not to be redesigned without the owner asking.
+
+It is built in parts: the stage, the home page and _My prediction_ have it; the reveal, the
+results, the players' cards and the rest of the pages follow (issue #11), and until then stand
+in the same room with their earlier shapes.
+
+- **The stage** (`src/stage/`) is drawn on canvas, behind every page. A page gives the ball a place,
+  an element of its own layout (`StageBall`), and something to show; the ball travels there
+  from wherever it was. On a page without one it leaves, the light halves behind the words,
+  and nothing is drawn until something changes, to spare the battery. While it only turns, it
+  is drawn 30 times a second. With reduced motion it stands still and changes at once.
+- **Nothing small is a mirror ball**: under about 40 px mirrors turn to noise. A small flag
+  (`Flag`) and a small player (`Token`) are round and glossy instead, like a lens.
+- **Telling people apart, in a group of up to 40** (`marks.ts`): an initial and a colour. From
+  the ninth person colours come round again, each with a second colour beside it; people who
+  share an initial get two letters. Everything on the stage is designed for three people and
+  for forty: the first three stand on the podium, the rest in a row that scrolls.
 
 **The brand: Douze.** The name comes from "douze points", the twelve points, the phrase
 everyone knows from the Eurovision scoreboard. It is written in Latin letters in both
@@ -62,7 +77,7 @@ of joining the winning two.
 - **Game pieces.** Each player has a colour (`shared/pieces.ts`), kept by the group: a new
   member gets the first one nobody there has. The archive's
   players name theirs in `players.json` (Matan pink, Adi cyan, Ori violet); a player added
-  on a device takes the first one free in that final. Their token is a disc in that colour
+  on a device takes the first one free in that final. Their token is a glossy ball in that colour
   with their initial; their card (`piece-card`) is edged in it, filled with a fifth of it
   and stands on a darker step of it; their bar is in it and their points stand white on
   it, on every screen and in the share image. The leader's card is edged in gold
@@ -76,7 +91,8 @@ of joining the winning two.
 - **Closeness**, wherever a predicted place meets the actual one, in the brand's light:
   exact in gold, within 2 in pink, within 5 in violet, beyond in ash (`closeness.ts`, the
   `--exact`, `--near`, `--off`, `--far` tokens).
-- **Type.** Rubik (variable, bundled): rounded and friendly, regular for text and heavy
+- **Type.** Karantina (`--font-stage`, bundled) for titles and names on the stage: tall and
+  narrow, so a long name is still large on a phone; never for digits. Rubik (variable, bundled): rounded and friendly, regular for text and heavy
   (800) for titles, scores and big numbers (`--font`, `--font-display`, `--display-weight`).
   Syne (`--font-brand`) for the wordmark, the eyebrows and large numerals only (its digits
   are unreadable small). Earlier: Noto Sans Hebrew, thin and narrow, for "light on velvet".
@@ -87,11 +103,8 @@ of joining the winning two.
   filled with their metal; in lists, small in the text face, the first three in their
   metal colour.
 - **Icons**: thin lines with square ends (`src/ui/Icon.tsx`). Flags are the only pictures
-  in colour; a hairline ring keeps white ones visible.
-- **The room**: a spotlight from above and the square reflections of the ball, slowly
-  catching the light, instead of stars.
-- **Stickers** of reward on the table (rules in section 4), slapped on at a tilt; and the
-  final's facts stuck around the wordmark on the home page (countries, players, the year).
+  in colour.
+- **Stickers** of reward on the table (rules in section 4), slapped on at a tilt.
 - **Motion**: the table's rows land from the last place to the first, 0.35 s apart, with a
   bounce; the points count up as they land; the stickers are slapped on after; when the
   leader lands, a burst of the ball's facets falls over the screen (once per showing of the
@@ -153,12 +166,17 @@ the whole site is their group.
   (`groupGame`), and is asked for again after a change made here, on opening _Home_ or _My
   prediction_, and on coming back to the site. A failed refresh keeps what is on the screen.
   The results open on the newest year with a result, not on one still being predicted.
-- **Home, in a group**: first a card with what waits for the person (`myTurn.ts`): their
+- **Home, in a group**: at the foot of the stage, what waits for the person (`myTurn.ts`): their
   prediction to start, finish or change; predictions closed and the result awaited; the final's
   countries, to be set once the semis are over; or the next year, not open yet (for the admin, with the way to open it). The final
-  leads once its countries are known, and until then the semis, one after the other. Then the countdown, the group's last table, and how scoring works.
-- **Planning in the group** (`#/<year>/plan`, from _My prediction_): one's own, until the final
-  closes. While the group has no prediction of theirs, or just what the plan made (`followsPlan`),
+  leads once its countries are known, and until then the semis, one after the other. Over it, the group's podium
+  (`podium.ts`): after one final by its points, from the second on by titles, then by the average share
+  of the maximum, each with the flags of the winners they won with; everyone after the third in a
+  row; each leads to their breakdown. Before the first result, everyone stands together. The
+  countdown is with the card, and how scoring works is at the end.
+- **Predicting on the stage, in the group** (`#/<year>/plan`): one's own, until the final
+  closes. _My prediction_ opens on it while the final is still to be predicted, or was begun here;
+  a prediction made another way, or a finished one, opens the year's page, with everyone's. While the group has no prediction of theirs, or just what the plan made (`followsPlan`),
   each step is saved there; one made another way changes only when the plan is saved in its
   place. Starting over never clears what was saved. The drawers themselves stay on the device.
 - **Games on the device are offered for a move** (`deviceMove.ts`; the owner, 2026-12-23), on the
@@ -203,9 +221,10 @@ the whole site is their group.
   group. Arrows of rank change on the night wait for a live data source (issue #3). Each
   player opens their breakdown, country by country. The table can be shared as a picture (_Share the table_; 1080 px wide, in the page's
   language).
-- **Planning mode**: a prediction built while watching. The songs come up in the running order (set in the year's details; without
-  one, in the order of the field). Each goes into one of four drawers, _Could win_, _Top
-  ten_, _Middle_, _Bottom_, then into its place among the songs already in that drawer;
+- **Predicting on the stage**: a prediction built while watching. The songs come up in the running
+  order (set in the year's details; without one, in the order of the field), each as the ball itself. It is pulled into one of
+  four drawers, or sent there by a tap: _Winner?_, _Top ten_, _Middle_, _Bottom_, then into its
+  place among the songs already in that drawer;
   the drawers, top to bottom, are the prediction, saved as it like any other and then
   dragged into shape. It judges the place a song will get, not how much one likes it (a
   ranking by liking is a separate idea, issue #4). A song missed while watching is

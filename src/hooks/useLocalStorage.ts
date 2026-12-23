@@ -1,13 +1,5 @@
 import { useCallback, useState } from 'react';
-import { readStored } from './storage';
-
-function load<T>(key: string, fallback: T, parse: (value: unknown) => T | undefined): T {
-  try {
-    return readStored(localStorage.getItem(key), fallback, parse);
-  } catch {
-    return fallback;
-  }
-}
+import { loadStored } from './storage';
 
 /**
  * `useState` that survives reloads. What was saved is checked by `parse` (undefined means
@@ -18,7 +10,7 @@ export function useLocalStorage<T>(
   fallback: T,
   parse: (value: unknown) => T | undefined,
 ) {
-  const [value, setValue] = useState<T>(() => load(key, fallback, parse));
+  const [value, setValue] = useState<T>(() => loadStored(key, fallback, parse));
 
   const update = useCallback(
     (next: T) => {

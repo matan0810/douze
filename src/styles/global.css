@@ -1,8 +1,7 @@
-/* Douze: the party (DESIGN.md, section 2).
-   A night lit like the arena on the evening of the final: violet, with pink and blue
-   light pouring in. On it, the game: every player a colour and a token, their cards filled
-   with their colour and standing on it like game pieces, rounded shapes, heavy rounded
-   type, stickers of reward and buttons that press.
+/* Douze: the mirror ball (DESIGN.md, section 2).
+   A dark arena, lit by one mirror ball that takes on whatever is on the stage. Before it, the
+   game: every player a colour and a ball of their own, tall titles, rounded shapes, stickers
+   of reward and buttons that press.
    Components use these tokens and classes, never raw values, and logical properties
    throughout, so Hebrew and English share every rule. */
 @import './fonts.css';
@@ -11,13 +10,13 @@
   color-scheme: dark;
 
   /* The night of the party, and the light pouring into it */
-  --night: #1e0848;
-  --velvet: #2a0c5e;
-  --bar: rgb(30 8 72 / 90%);
+  --night: #07040f;
+  --velvet: #1a0d33;
+  --bar: rgb(7 4 15 / 88%);
   --light-violet: #7b2cf5;
   --light-pink: #ff3fa4;
   --light-blue: #2f6bff;
-  --card: rgb(30 8 72 / 70%);
+  --card: rgb(13 7 28 / 62%);
   --text: #fbf7ff;
   --soft: #efe6ff;
   --lilac: #e2d2ff;
@@ -56,14 +55,14 @@
   --bronze-foil: linear-gradient(180deg, #ffd9b0, #e08a4b 55%, #8a4a1c);
 
   /* The players' game pieces (src/domain/pieces.ts), and the ink that sits on them */
-  --piece-pink: #f472b6;
-  --piece-cyan: #22d3ee;
-  --piece-violet: #a78bfa;
-  --piece-gold: #fbbf24;
-  --piece-lime: #a3e635;
-  --piece-coral: #fb7185;
-  --piece-sky: #60a5fa;
-  --piece-orange: #fb923c;
+  --piece-pink: #ff48aa;
+  --piece-cyan: #0ec4f0;
+  --piece-violet: #885cff;
+  --piece-gold: #ffb400;
+  --piece-lime: #7ed321;
+  --piece-coral: #ff5a5f;
+  --piece-sky: #3d8bff;
+  --piece-orange: #ff8a1f;
   --on-piece: #1a0b2e;
 
   /* How close a predicted place was, in the brand's own light */
@@ -78,6 +77,7 @@
   --display-weight: 800;
   --display-stretch: 100%;
   --font-brand: Syne, var(--font);
+  --font-stage: Karantina, var(--font);
 
   --radius: 14px;
   --radius-small: 8px;
@@ -185,6 +185,50 @@ button:disabled {
 }
 
 /* ---------- Shared forms ---------- */
+
+/* The stage's own words: a title or a name, large over the light. */
+.stage-title {
+  /* Until its font loads the title is set in a much wider one: it must not widen the page.
+     As wide as the column, so the edge is far from the words and their shadow. */
+  overflow-x: clip;
+  width: 100%;
+  font-family: var(--font-stage);
+  font-weight: 700;
+  line-height: 0.84;
+  text-shadow:
+    0 4px 34px rgb(0 0 0 / 65%),
+    0 1px 3px rgb(0 0 0 / 40%);
+  text-wrap: balance;
+}
+
+/* The one way on from a screen of the stage: white, across the foot of it. */
+.stage-cta {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 13px 20px;
+  border: 0;
+  border-radius: var(--pill);
+  background: #fff;
+  color: var(--on-piece);
+  font-size: 1.1rem;
+  font-weight: 800;
+  text-align: center;
+  transition: transform 0.12s ease;
+}
+
+.stage-cta:active {
+  transform: scale(0.96);
+}
+
+.stage-chip {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: var(--pill);
+  background: rgb(0 0 0 / 50%);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
 
 /* A player's card, filled with their colour (--pc) and standing on it like a game piece. */
 .piece-card {

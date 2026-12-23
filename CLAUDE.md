@@ -262,7 +262,7 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
 
 - **Stack:** React, TypeScript (strict), Vite, CSS Modules, Vitest, Playwright for the
   browser test. Node 22 (`.nvmrc`). Runtime dependencies: React, `@dnd-kit` (dragging rows
-  by pointer, touch and keyboard) and the Rubik and Syne fonts.
+  by pointer, touch and keyboard) and the Rubik, Karantina and Syne fonts.
 - **Hosting:** GitHub Pages, deployed by `.github/workflows/deploy.yml` on every push to
   `master` (Settings → Pages → Source: GitHub Actions); the repository's name in
   `package.json` is the site's path. The old `gh-pages` branch is no longer used.
@@ -277,7 +277,7 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
 - **Layout:** `src/domain/` the rules with no UI (scoring, data checks, games,
   statistics, addresses); `src/data/` the country catalogue, the players and one file per
   year in `editions/`; `src/state/` the account, the group on show and what this device keeps; `src/net/` the calls to the server; `src/screens/` one folder per
-  screen; `src/picker/`, `src/ui/`, `src/layout/` shared pieces; `src/export/` sharing;
+  screen; `src/stage/` the mirror ball behind every page; `src/picker/`, `src/ui/`, `src/layout/` shared pieces; `src/export/` sharing;
   `src/i18n/` strings; `src/styles/` tokens and the font; `public/flags/` the flags;
   `scripts/` version bump, CHANGELOG, release plan, `flags.ts`, and `ball.ts` with
   `brand.ts` for the brand files; `tests/e2e/` browser
@@ -301,7 +301,7 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
     treats every named export of it as an entry point. The logic is in `worker/src/app.ts`,
     tested in plain Node with web-standard `Request` and `Response`, and tried in the real
     runtime with `npm run worker:dev` before a deploy.
-  - The look is "the party" and the brand is Douze, both the owner's choice
+  - The look is "the mirror ball" and the brand is Douze, both the owner's choice
     (`DESIGN.md`, section 2): do not redesign either unasked. No emoji in the interface:
     an icon from `src/ui/Icon.tsx`. A change to the mark goes into
     `scripts/ball.ts`, then `node scripts/brand.ts` redraws every brand file.

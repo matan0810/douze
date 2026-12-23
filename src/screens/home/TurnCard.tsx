@@ -4,9 +4,10 @@ import { comingYear } from '../../domain/yearSetup';
 import { routeHash } from '../../domain/routes';
 import { useI18n } from '../../i18n/context';
 import { useIsAdmin } from '../../state/account';
+import { Countdown } from './Countdown';
 import styles from './GroupHome.module.css';
 
-/** The first card of the home page: what waits for this person now, and the way to it. */
+/** At the foot of the stage: what waits for this person now, and the way to it. */
 export function TurnCard({ source }: { source: GroupGames }) {
   const { t } = useI18n();
   const turn = myTurn(source, comingYear(new Date()));
@@ -16,19 +17,23 @@ export function TurnCard({ source }: { source: GroupGames }) {
   const mine = routeHash({ name: 'mine' });
   const card = (title: string, text: string, link?: { href: string; label: string }) => (
     <section className={styles.turn}>
-      <p className={styles.small}>
-        {t.eurovision(turn.year)}
-        {'stage' in turn &&
-          turn.stage !== 'final' &&
-          ` · ${t.stage.semi(turn.stage === 'semi-1' ? 1 : 2)}`}
-      </p>
-      <h1 className={styles.title}>{title}</h1>
-      <p className={styles.small}>{text}</p>
       {link && (
-        <a className="btn btn-primary" href={link.href}>
+        <a className={`stage-cta ${styles.go}`} href={link.href}>
           {link.label}
         </a>
       )}
+      <div className={styles.words}>
+        <Countdown />
+        <h2 className={styles.title}>{title}</h2>
+        <p className={styles.small}>
+          {t.eurovision(turn.year)}
+          {'stage' in turn &&
+            turn.stage !== 'final' &&
+            ` · ${t.stage.semi(turn.stage === 'semi-1' ? 1 : 2)}`}
+          {' · '}
+          {text}
+        </p>
+      </div>
     </section>
   );
   switch (turn.kind) {

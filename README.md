@@ -28,7 +28,8 @@ Live at https://matan0810.github.io/douze.
 | `src/net/`               | Calls to the server, each answer parsed                                                                           |
 | `src/screens/`           | One folder per screen: home, results, semi, season, plan, reveal, stats, groups, groupYear, admin, …              |
 | `src/picker/`            | Building a ranking: search, keyboard, drag                                                                        |
-| `src/ui/`, `src/layout/` | Shared pieces: flags, dialog, titles, the sky, the bar                                                            |
+| `src/stage/`             | The mirror ball behind every page, and the players' own balls                                                     |
+| `src/ui/`, `src/layout/` | Shared pieces: flags, dialog, titles, the bar                                                                     |
 | `src/export/`            | The table as an image, downloads                                                                                  |
 | `src/i18n/`              | Hebrew and English strings                                                                                        |
 | `src/styles/`            | Tokens and the shared forms of the look; the bundled font                                                         |

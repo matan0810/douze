@@ -1,0 +1,131 @@
+.podium {
+  width: 100%;
+}
+
+.columns {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.column {
+  flex: 1;
+  min-width: 0;
+  max-width: 180px;
+}
+
+/* The first in the middle; read, and moved through by keyboard, in their order. */
+.at1 {
+  --height: clamp(118px, 19.2dvh, 152px);
+  order: 2;
+}
+
+.at2 {
+  --height: clamp(93px, 15.2dvh, 120px);
+  order: 1;
+}
+
+.at3 {
+  --height: clamp(76px, 12.4dvh, 98px);
+  order: 3;
+}
+
+.player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.beam {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  height: var(--height);
+  margin-block-start: 8px;
+  padding-block-start: 11px;
+  background: linear-gradient(
+    color-mix(in srgb, var(--pc) 85%, var(--night)),
+    color-mix(in srgb, var(--pc) 10%, transparent)
+  );
+  clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%);
+  text-align: center;
+}
+
+.name {
+  overflow: hidden;
+  max-width: 74%;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.what {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.won {
+  display: flex;
+  gap: 4px;
+  margin-block-start: 5px;
+}
+
+.rest {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  width: 100%;
+  margin: 10px 0 0;
+  padding: 4px 2px;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+/* Centred while they fit, and from the start of the line once they do not. */
+.rest > :first-child {
+  margin-inline-start: auto;
+}
+
+.rest > :last-child {
+  margin-inline-end: auto;
+}
+
+.next {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.everyone {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px 14px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.one {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 88px;
+  overflow-wrap: anywhere;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}

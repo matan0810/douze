@@ -1,18 +1,15 @@
 import { useRef, useState } from 'react';
 import type { GroupGames } from '../../../shared/groups';
 import { isFinalEntry } from '../../../shared/years';
-import { archive } from '../../domain/archive';
-import { groupPieces } from '../../domain/pieces';
 import { followsPlan, planKey, planRanking, type Plan } from '../../domain/plan';
 import { routeHash } from '../../domain/routes';
 import { navigate } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
 import { api } from '../../net/api';
 import { useShown } from '../../state/shown';
-import { PageTitle } from '../../ui/PageTitle';
 import { useToast } from '../../ui/toastContext';
+import styles from './Plan.module.css';
 import { PlanBoard } from './PlanBoard';
-import styles from './PlanScreen.module.css';
 
 /**
  * Planning one's own prediction in the group. While the group has none of theirs, or has just
@@ -23,7 +20,7 @@ export function GroupPlan({ source, year }: { source: GroupGames; year: number }
   const { t } = useI18n();
   const toast = useToast();
   const { games, reload } = useShown();
-  const { me, id, members } = source.group;
+  const { me, id } = source.group;
   const game = games.get(year);
   const final = source.years.find((y) => y.year === year)?.stages.find((s) => s.stage === 'final');
   const found = final?.entries.find((e) => e.member === me.id)?.entry;
@@ -55,39 +52,33 @@ export function GroupPlan({ source, year }: { source: GroupGames; year: number }
     if (followsPlan(saved, before)) void send(planRanking(after));
   };
 
+  const everyone = (
+    <a className={styles.link} href={routeHash(home)}>
+      {t.plan.toMine}
+    </a>
+  );
+  if (!game || !final || final.locked)
+    return (
+      <div className={styles.closed}>
+        <h1 className="stage-title">{t.eurovision(year)}</h1>
+        <p>{final?.locked ? t.turn.closed : t.groupYear.noStages}</p>
+        {everyone}
+      </div>
+    );
   return (
-    <div className={styles.page}>
-      <PageTitle
-        eyebrow={t.eyebrow.plan(year)}
-        start={t.plan.titleStart}
-        end={t.plan.titleEnd}
-        lead={t.plan.lead}
-        aside={
-          <a className="btn btn-quiet" href={routeHash(home)}>
-            {t.plan.toMine}
-          </a>
-        }
-      />
-      {!game || !final ? (
-        <p className="empty frame">{t.groupYear.noStages}</p>
-      ) : final.locked ? (
-        <p className="note">{t.turn.closed}</p>
-      ) : (
-        <PlanBoard
-          game={game}
-          storageKey={planKey(year, me.id)}
-          piece={groupPieces(members, archive.players).get(me.id) ?? 'violet'}
-          note={(plan) => (followsPlan(saved, plan) ? t.plan.savedAlong : t.plan.savedApart)}
-          saveLabel={t.plan.saveMine}
-          onChange={change}
-          onSave={async (order) => {
-            if (!(await send(order))) return false;
-            toast(t.groupYear.saved);
-            navigate(home);
-            return true;
-          }}
-        />
-      )}
-    </div>
+    <PlanBoard
+      game={game}
+      storageKey={planKey(year, me.id)}
+      note={(plan) => (followsPlan(saved, plan) ? t.plan.savedAlong : t.plan.savedApart)}
+      onChange={change}
+      onSave={async (order) => {
+        if (!(await send(order))) return false;
+        toast(t.groupYear.saved);
+        navigate(home);
+        return true;
+      }}
+    >
+      {everyone}
+    </PlanBoard>
   );
 }

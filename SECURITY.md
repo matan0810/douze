@@ -27,7 +27,7 @@ The site talks to no host but its own, and the server's when the build has one
 (`VITE_API_URL`, from the repository variable `API_URL`): only that origin is added to
 `connect-src`, and only https (or this machine, for the browser test). Besides it, the
 flags (`public/flags/`, drawn by `scripts/flags.ts` from the MIT-licensed `flag-icons`) and
-the Rubik and Syne fonts are part of the site. The first site loaded both from outside
+the Rubik, Karantina and Syne fonts are part of the site. The first site loaded both from outside
 hosts (Google Fonts, flagcdn.com); it no longer does. The Content Security Policy
 (`vite.config.ts`) enforces it, and the browser test fails if any request goes anywhere
 else. A new host needs a reason, a change to the policy and a line here.

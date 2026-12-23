@@ -1,51 +1,30 @@
 import type { GroupGames } from '../../../shared/groups';
-import { archive } from '../../domain/archive';
-import { badges } from '../../domain/badges';
-import { playerPieces } from '../../domain/pieces';
-import { gameStandings } from '../../domain/stats';
 import { useI18n } from '../../i18n/context';
+import { StageBall } from '../../stage/StageBall';
 import { resultYear, useShown } from '../../state/shown';
 import { DeviceGames } from '../groups/DeviceGames';
-import { Leaderboard } from '../results/Leaderboard';
-import { Countdown } from './Countdown';
 import styles from './GroupHome.module.css';
+import { GroupPodium } from './GroupPodium';
 import { ScoringRules } from './ScoringRules';
 import { TurnCard } from './TurnCard';
 
-/** The group's front page: what waits for me, the last table, and how scoring works. */
+/** The group's front page: the stage with its podium, what waits for me, and how scoring works. */
 export function GroupHome({ source }: { source: GroupGames }) {
-  const { t, language } = useI18n();
+  const { t } = useI18n();
   const shown = useShown();
   const year = resultYear(shown);
-  const game = year === undefined ? undefined : shown.games.get(year);
-  const table = game ? gameStandings(game) : [];
+  const size = year === undefined ? 0 : (shown.games.get(year)?.finalists.length ?? 0);
 
   return (
     <div className={styles.page}>
-      <div className={`${styles.column} rise`}>
+      <div className={styles.stage}>
+        <StageBall show={{ kind: 'brand' }} className={styles.ball} />
+        <h1 className={`stage-title ${styles.slogan}`}>{t.slogan}</h1>
+        <GroupPodium source={source} />
         <TurnCard source={source} />
-        <DeviceGames key={source.group.id} source={source} />
-        <Countdown />
       </div>
-      <div className={styles.column}>
-        {game && table.length > 0 && (
-          <section className={styles.column} aria-labelledby="last-table">
-            <h2 id="last-table" className="section-label">
-              {t.turn.table(game.year)}
-            </h2>
-            <Leaderboard
-              year={game.year}
-              table={table}
-              names={new Map(game.players.map((p) => [p.id, p.name[language]]))}
-              pieces={playerPieces(game, archive.players)}
-              badges={badges(game)}
-            />
-          </section>
-        )}
-      </div>
-      <div className={styles.rules}>
-        <ScoringRules size={game?.finalists.length || 25} />
-      </div>
+      <DeviceGames key={source.group.id} source={source} />
+      <ScoringRules size={size || 25} />
     </div>
   );
 }

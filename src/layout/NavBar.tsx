@@ -1,5 +1,6 @@
 import type { Route } from '../domain/routes';
 import { routeHash } from '../domain/routes';
+import { useScrolled } from '../hooks/useScrolled';
 import { useI18n } from '../i18n/context';
 import { useAccount } from '../state/account';
 import { Icon, type IconName } from '../ui/Icon';
@@ -21,6 +22,7 @@ interface Props {
 export function NavBar({ route, year }: Props) {
   const { t, language, setLanguage } = useI18n();
   const { state } = useAccount();
+  const scrolled = useScrolled();
   const view = route.name === 'final' ? route.view : route.name === 'player' ? 'table' : null;
   // Someone who is in no group yet has nowhere to go but to open or join one.
   const inside = state.kind !== 'out' && !(state.kind === 'ready' && !state.groups.length);
@@ -49,7 +51,7 @@ export function NavBar({ route, year }: Props) {
   ];
 
   return (
-    <header className={styles.bar}>
+    <header className={`${styles.bar} ${scrolled ? styles.over : ''}`}>
       <div className={styles.inner}>
         <a
           href="#/"

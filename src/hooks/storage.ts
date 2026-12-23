@@ -15,3 +15,16 @@ export function readStored<T>(
     return fallback;
   }
 }
+
+/** What this device keeps under a key, checked by `parse`; the fallback when storage fails. */
+export function loadStored<T>(
+  key: string,
+  fallback: T,
+  parse: (value: unknown) => T | undefined,
+): T {
+  try {
+    return readStored(localStorage.getItem(key), fallback, parse);
+  } catch {
+    return fallback;
+  }
+}

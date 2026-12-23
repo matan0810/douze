@@ -1,28 +1,34 @@
+/* A small glossy ball in the player's colours; from the ninth player on, two of them. */
 .token {
   display: inline-grid;
   flex: none;
   place-items: center;
+  width: var(--size);
+  height: var(--size);
   border-radius: 50%;
-  color: var(--on-piece);
-  font-weight: 800;
+  background:
+    radial-gradient(circle at 32% 22%, rgb(255 255 255 / 60%), transparent 34%),
+    radial-gradient(circle at 50% 42%, transparent 55%, rgb(0 0 0 / 50%)),
+    linear-gradient(135deg, var(--first) 51%, var(--second) 52%);
+  color: #fff;
+  font-size: calc(var(--size) * 0.5);
+  font-weight: 900;
   line-height: 1;
-  box-shadow: 0 0 0 3px rgb(255 255 255 / 8%);
+  text-shadow: 0 1px 4px rgb(0 0 0 / 70%);
+}
+
+.two {
+  font-size: calc(var(--size) * 0.4);
 }
 
 .sm {
-  width: 28px;
-  height: 28px;
-  font-size: 0.8rem;
+  --size: 28px;
 }
 
 .md {
-  width: 44px;
-  height: 44px;
-  font-size: 1.15rem;
+  --size: 44px;
 }
 
 .lg {
-  width: 60px;
-  height: 60px;
-  font-size: 1.6rem;
+  --size: 60px;
 }

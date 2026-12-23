@@ -22,9 +22,19 @@ the deploy runs: the one state of `master` that reached the live site as a worki
   what will change. The same page closes the predictions on the night and takes the results, for
   every group.
 - The account's code, at the foot of the account's menu, for naming the admin.
+- A new look, in its first part: one large mirror ball that takes on what is on the stage and lights
+  the whole screen in its colours. A finger turns it, and a tap makes it throw sparks.
+- The home page has the group's podium: every player a mirror ball of their own, by titles, with
+  the flags of the winners they won with. In a large group, everyone after the third stands in a
+  row. Each leads to their breakdown.
+- _My prediction_ opens on the stage: the ball is the song now playing, and it is pulled down, or
+  sent by a tap, into one of four drawers.
 
 ### Changed
 
+- Flags and players' tokens are round and glossy. In a group of more than eight, colours come in
+  pairs, and people who share an initial are written with two letters.
+- The home page shows the podium in place of the last table, which is in the results.
 - A year opens by itself in every group. A group's managers no longer open years, close
   predictions or enter results; they choose jokers and the season table, on the group's page.
 - A country taken out of a year and put back returns to its place in everyone's prediction.

@@ -5,6 +5,7 @@ import { LanguageProvider } from './i18n/LanguageProvider';
 import { GamesProvider } from './state/GamesProvider';
 import { AccountProvider } from './state/AccountProvider';
 import { ShownProvider } from './state/ShownProvider';
+import { StageProvider } from './stage/StageProvider';
 import { ToastProvider } from './ui/ToastProvider';
 import './styles/global.css';
 
@@ -18,7 +19,9 @@ createRoot(root).render(
         <ToastProvider>
           <AccountProvider>
             <ShownProvider>
-              <App />
+              <StageProvider>
+                <App />
+              </StageProvider>
             </ShownProvider>
           </AccountProvider>
         </ToastProvider>

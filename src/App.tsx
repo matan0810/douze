@@ -4,7 +4,6 @@ import { routeHash, semiIndex, type FinalView, type Route } from './domain/route
 import { useRoute } from './hooks/useRoute';
 import { useI18n } from './i18n/context';
 import { NavBar } from './layout/NavBar';
-import { StarBackground } from './layout/StarBackground';
 import { AdminScreen } from './screens/admin/AdminScreen';
 import { AdminYearScreen } from './screens/admin/AdminYearScreen';
 import { GroupYearScreen } from './screens/groupYear/GroupYearScreen';
@@ -93,7 +92,6 @@ export function App() {
 
   return (
     <div className={styles.app}>
-      <StarBackground />
       <NavBar route={route} year={shown.games.has(year) ? year : latest} />
       <main className={styles.main}>
         {gate(route, account, shown) ?? screen(route, known, shown.source, admin)}

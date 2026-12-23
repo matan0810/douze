@@ -52,7 +52,7 @@ export async function drawShareImage({
   const ink = token('--text', '#f3eefb');
 
   // The party's night, the arena's light pouring in, and square reflections of the ball.
-  c.fillStyle = token('--night', '#1e0848');
+  c.fillStyle = token('--night', '#07040f');
   c.fillRect(0, 0, WIDTH, height);
   const glow = (cx: number, cy: number, radius: number, colour: string) => {
     const g = c.createRadialGradient(cx, cy, 0, cx, cy, radius);
@@ -107,7 +107,7 @@ export async function drawShareImage({
     c.fill();
     c.restore();
     card();
-    c.fillStyle = token('--night', '#1e0848');
+    c.fillStyle = token('--night', '#07040f');
     c.fill();
     c.globalAlpha = 0.3;
     c.fillStyle = colour;

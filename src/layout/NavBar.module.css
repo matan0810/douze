@@ -5,25 +5,20 @@
   z-index: 50;
 }
 
-/* The bar's glass is a layer of its own: a blur on the bar itself would make it the frame
-   the phone's tabs are fixed to, instead of the screen. */
+/* Over the stage the bar is only a shade, so the ball hangs behind it; once the page moves
+   under it, it turns to glass. A layer of its own: a blur on the bar itself would make it the
+   frame the phone's tabs are fixed to, instead of the screen. */
 .bar::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--bar);
-  backdrop-filter: blur(10px);
+  background: linear-gradient(rgb(7 4 15 / 82%), rgb(7 4 15 / 45%) 60%, transparent);
 }
 
-/* The bar ends in a hairline of the ball's light. */
-.bar::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: 0;
-  height: 1px;
-  background: var(--brand-line);
+.over::before {
+  background: var(--bar);
+  backdrop-filter: blur(10px);
 }
 
 .inner {
@@ -53,7 +48,7 @@
   padding: 4px 14px;
   border: 1px solid var(--line-strong);
   border-radius: var(--pill);
-  background: transparent;
+  background: rgb(0 0 0 / 40%);
   color: var(--text);
   font-size: 0.88rem;
   font-weight: 700;
@@ -94,7 +89,7 @@
   color: var(--text);
 }
 
-/* The screen shown: its link in full light, a line of the brand under it. */
+/* The screen shown: its link in full light, over a small lamp. */
 .on,
 .on:hover {
   color: var(--text);
@@ -104,10 +99,13 @@
 .on::after {
   content: '';
   position: absolute;
-  inset-inline: 10px;
+  inset-inline-start: calc(50% - 3px);
   inset-block-end: 4px;
-  height: 1px;
-  background: var(--brand);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand-gold);
+  box-shadow: 0 0 12px 3px var(--brand-gold);
 }
 
 .end {
@@ -140,7 +138,7 @@
   letter-spacing: 0.04em;
 }
 
-/* A phone: the screens are tabs at the foot of the screen, each an icon over its word. The
+/* A phone: the screens are tabs at the foot of the screen, words over the lamp. The
    width is the one --tabs changes at (styles/global.css). */
 @media (max-width: 820px) {
   .links {
@@ -149,27 +147,21 @@
     inset-inline: 0;
     gap: 0;
     padding: 4px 4px env(safe-area-inset-bottom);
-    border-block-start: 1px solid var(--line);
-    background: var(--bar);
-    backdrop-filter: blur(10px);
+    background: linear-gradient(rgb(7 4 15 / 70%), var(--night) 50%);
   }
 
   .link {
-    flex: 1;
+    /* As wide as its word needs, then an equal share: a long word fits a narrow phone. */
+    flex: 1 1 auto;
     flex-direction: column;
     gap: 2px;
     min-width: 0;
     min-height: calc(var(--tabs) - 4px);
     padding: 4px 2px;
-    font-size: 0.72rem;
+    font-size: min(0.85rem, 3.9vw);
   }
 
-  .on,
-  .on:hover {
-    color: var(--brand-gold);
-  }
-
-  .on::after {
-    content: none;
+  .link svg {
+    display: none;
   }
 }
