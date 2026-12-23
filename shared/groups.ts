@@ -245,6 +245,7 @@ export const ERROR_CODES = [
   'owner-stays',
   'locked',
   'not-closed',
+  'year-over',
   'in-use',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];

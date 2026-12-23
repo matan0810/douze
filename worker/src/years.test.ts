@@ -122,6 +122,25 @@ describe("a group's own choices", () => {
     expect((await view(await put(true, false))).info?.season).toBe(false);
   });
 
+  it("stay as they were once the year is over: the final's result is in", async () => {
+    const { boss, owner, base, close } = await season();
+    const put = (on: boolean) =>
+      call('PUT', base, { token: owner.token, body: { joker: true, season: on } });
+    await close('semi-1');
+    const result = (stage: string, list: string[]) =>
+      call('PUT', `/official/2027/${stage}/result`, { token: boss.token, body: { result: list } });
+    // A semi's result is not the end of the year.
+    await result('semi-1', semi.slice(0, 4));
+    expect((await put(false)).status).toBe(200);
+    expect((await put(true)).status).toBe(200);
+    await close('final');
+    expect((await result('final', final)).status).toBe(200);
+    const refused = await put(false);
+    expect([refused.status, (await refused.json()).code]).toEqual([409, 'year-over']);
+    const after = await view(await call('GET', base, { token: owner.token }));
+    expect([after.stages[0]?.joker, after.info?.season]).toEqual([true, true]);
+  });
+
   it('are the group\u2019s alone: another group keeps its own', async () => {
     const { owner, base } = await season();
     const other = await create('אחרים', 'דנה');

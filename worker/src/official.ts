@@ -9,6 +9,7 @@ import {
 } from '../../shared/official';
 import {
   isStage,
+  isYearOver,
   MAX_YEARS,
   parseResult,
   parseSetResult,
@@ -201,10 +202,18 @@ async function published(sql: Sql, year: number): Promise<StoredStage[] | undefi
   );
 }
 
+/** The stages of a year that can still change, or undefined for one not published yet. */
+async function changeable(sql: Sql, year: number): Promise<StoredStage[] | undefined> {
+  const stages = await published(sql, year);
+  if (stages && isYearOver(stages)) throw new HttpError(409, 'The year is over', 'year-over');
+  return stages;
+}
+
 /** PUT /official/:year: saves a draft. No group sees anything yet. */
 export async function saveDraft(request: Request, env: Env, year: number): Promise<Response> {
   const sql = await adminWrites(request, env);
   const draft = await body(request, parseDraft);
+  await changeable(sql, year);
   const others = await first(
     sql
       .prepare(
@@ -271,7 +280,7 @@ export async function publish(request: Request, env: Env, year: number): Promise
   if (!row) throw new HttpError(404, 'No such draft', 'not-found');
   const draft = parseStored(text(row, 'body'), parseDraft);
   if (!draft.stages.length) throw new HttpError(400, 'A year needs a stage', 'bad-request');
-  const stages = publishable(draft, (await published(sql, year)) ?? [], Date.now());
+  const stages = publishable(draft, (await changeable(sql, year)) ?? [], Date.now());
   const { hostCountry, date, runningOrder } = draft.details;
   await sql.batch([
     sql
@@ -307,6 +316,7 @@ export async function publish(request: Request, env: Env, year: number): Promise
 /** DELETE /official/:year: takes a year published by mistake back, while nobody predicted it. */
 export async function withdraw(request: Request, env: Env, year: number): Promise<Response> {
   const sql = await adminWrites(request, env);
+  await changeable(sql, year);
   const used = await first(
     sql.prepare('SELECT 1 AS used FROM predictions WHERE year = ?1 LIMIT 1').bind(year),
   );

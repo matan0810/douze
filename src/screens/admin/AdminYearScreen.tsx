@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { isYearOver } from '../../../shared/years';
 import { draftFrom, formOf, unsavedIn } from '../../domain/yearSetup';
 import { baselineGame } from '../../state/games';
 import { routeHash } from '../../domain/routes';
@@ -17,7 +18,7 @@ import styles from './Admin.module.css';
 
 /**
  * One official year: on the night, closing its stages and entering its results; before it, the
- * form, kept as a draft until it is published to every group.
+ * form, kept as a draft until it is published to every group. Once it is over there is no form.
  */
 export function AdminYearScreen({ year }: { year: number }) {
   const { t } = useI18n();
@@ -32,6 +33,7 @@ export function AdminYearScreen({ year }: { year: number }) {
   const published = found?.published ?? null;
   const form = edited ?? formOf(year, found, baselineGame(year));
   const unsaved = unsavedIn(form, found);
+  const over = !!published && isYearOver(published.stages);
 
   const save = async () => {
     if (await run(officialApi.saveDraft(year, draftFrom(form, published)), t.admin.draftSaved))
@@ -46,7 +48,7 @@ export function AdminYearScreen({ year }: { year: number }) {
     <div className={styles.page}>
       <PageTitle
         title={t.eurovision(year)}
-        lead={published ? t.admin.yearLead : t.admin.newYearLead}
+        lead={over ? t.admin.overLead : published ? t.admin.yearLead : t.admin.newYearLead}
         aside={
           <a className="btn btn-quiet" href={routeHash({ name: 'admin' })}>
             {t.admin.back}
@@ -57,7 +59,7 @@ export function AdminYearScreen({ year }: { year: number }) {
         {published && (
           <LiveStages year={year} groups={groups} stages={published.stages} run={run} />
         )}
-        {found?.draft && (
+        {!over && found?.draft && (
           <ReviewDraft
             found={found}
             groups={groups}
@@ -69,13 +71,15 @@ export function AdminYearScreen({ year }: { year: number }) {
             }}
           />
         )}
-        <YearForm
-          form={form}
-          published={published}
-          canSave={unsaved && !busy}
-          onChange={(change) => setEdited((now) => change(now ?? form))}
-          onSave={() => void save()}
-        />
+        {!over && (
+          <YearForm
+            form={form}
+            published={published}
+            canSave={unsaved && !busy}
+            onChange={(change) => setEdited((now) => change(now ?? form))}
+            onSave={() => void save()}
+          />
+        )}
         {published?.stages.every((s) => !s.result) && (
           <div className={styles.actions}>
             <button type="button" className="btn btn-quiet" onClick={() => void withdraw()}>

@@ -199,6 +199,26 @@ describe('a published year', () => {
     expect(await seen()).toEqual([null, null]);
   });
 
+  it('takes no draft, no publishing and no withdrawal once it is over', async () => {
+    const boss = await admin();
+    const token = boss.token;
+    await publishYear(token, 2027, draftOf().stages);
+    // Saved before the end, and not published in time.
+    expect((await call('PUT', '/official/2027', { token, body: draftOf() })).status).toBe(200);
+    await call('POST', '/official/2027/final/close', { token });
+    await call('PUT', '/official/2027/final/result', { token, body: { result: final } });
+    const before = (await read(await call('GET', '/official', { token }))).years[0]?.published;
+    const refused = [
+      await call('PUT', '/official/2027', { token, body: draftOf() }),
+      await call('POST', '/official/2027/publish', { token }),
+      await call('DELETE', '/official/2027', { token }),
+    ];
+    for (const answer of refused)
+      expect([answer.status, (await answer.json()).code]).toEqual([409, 'year-over']);
+    const now = (await read(await call('GET', '/official', { token }))).years[0]?.published;
+    expect(now).toEqual(before);
+  });
+
   it('can be taken back only while nobody has predicted it', async () => {
     const boss = await admin();
     const owner = await create();

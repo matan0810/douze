@@ -286,6 +286,12 @@ async function main() {
     await atHash(page, '#/2026');
     step('results: read only, no live mode and no editing');
 
+    // A year that is over: its manager has nothing left to choose in it.
+    await page.getByRole('banner').getByRole('link', { name: 'החברים' }).click();
+    await page.getByText('השנה הסתיימה, ואי אפשר לשנות בה יותר כלום.').waitFor();
+    assert.equal(await page.getByRole('switch').count(), 0);
+    step('manage: a year that is over offers nothing to change');
+
     await page.goto(`${base}/2026/stats`);
     const learned = page.getByRole('main');
     const story = learned.getByRole('list', { name: 'מה למדנו' });
@@ -841,6 +847,9 @@ async function main() {
   await place(official);
   await official.getByRole('button', { name: 'שמירת התוצאה' }).click();
   await night.getByRole('button', { name: 'תיקון התוצאה' }).waitFor();
+  // With the final's result in, the year is over: no form of its details any more.
+  await page.getByText('השנה הסתיימה: אי אפשר לשנות יותר את הפרטים שלה.').waitFor();
+  assert.equal(await page.getByRole('button', { name: 'שמירת טיוטה' }).count(), 0);
   await adi.reload();
   // The group's page keeps the end too, until its ceremony is watched or skipped.
   await adi.getByRole('main').getByRole('link', { name: 'טקס החשיפה' }).waitFor();

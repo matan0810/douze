@@ -1,6 +1,6 @@
 import { can } from '../../../shared/capabilities';
 import type { GroupGames } from '../../../shared/groups';
-import type { YearView } from '../../../shared/years';
+import { isYearOver, type YearView } from '../../../shared/years';
 import { routeHash } from '../../domain/routes';
 import { useI18n } from '../../i18n/context';
 import { Icon } from '../../ui/Icon';
@@ -9,7 +9,7 @@ import { YearChoices } from './YearChoices';
 
 /**
  * The group's years. The years themselves are official, the same in every group; a manager
- * chooses only how this group plays the newest one.
+ * chooses only how this group plays the newest one, until it is over.
  */
 export function ManageYear({ source: { group, years } }: { source: GroupGames }) {
   const { t } = useI18n();
@@ -32,7 +32,12 @@ export function ManageYear({ source: { group, years } }: { source: GroupGames })
             <Icon name="plan" size={20} />
             <span className={styles.name}>{t.manage.predictions}</span>
           </a>
-          {can(group.me.role, 'settings.write') && <YearChoices group={id} view={newest} />}
+          {can(group.me.role, 'settings.write') &&
+            (isYearOver(newest.stages) ? (
+              <p className={styles.muted}>{t.manage.over}</p>
+            ) : (
+              <YearChoices group={id} view={newest} />
+            ))}
         </>
       ) : (
         <p className="empty frame">{t.groupYear.noYears}</p>

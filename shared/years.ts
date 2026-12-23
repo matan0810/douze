@@ -225,6 +225,13 @@ export function parseYearInfo(value: unknown): YearInfo | undefined {
   return details && { ...details, season };
 }
 
+/** Whether a year is over: the final's result is in. From then on nothing about it is chosen. */
+export function isYearOver(
+  stages: readonly { stage: Stage; result: readonly string[] | null }[],
+): boolean {
+  return stages.some((s) => s.stage === 'final' && s.result !== null);
+}
+
 export interface StageView extends StageSetup {
   stage: Stage;
   /** Whether the lock has passed, by the server's clock. */

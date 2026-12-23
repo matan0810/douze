@@ -6,6 +6,7 @@ import {
   DEFAULT_YEAR_OPTIONS,
   fitEntry,
   isCompleteEntry,
+  isYearOver,
   parseEntry,
   parseYearOptions,
   type Stage,
@@ -199,6 +200,7 @@ export async function readYear(
 /**
  * PUT /groups/:id/years/:year: the group's own choices for a year, by a manager. Jokers are
  * settled once the final closes: changing them then would change points already predicted for.
+ * Once the year is over nothing changes, or its tables would.
  */
 export async function setOptions(
   request: Request,
@@ -211,6 +213,7 @@ export async function setOptions(
   allow(who, 'settings.write');
   const wanted = await body(request, parseYearOptions);
   const { stages } = await groupYear(sql, groupId, year);
+  if (isYearOver(stages)) throw new HttpError(409, 'The year is over', 'year-over');
   const before = optionsOf(
     (
       await all(

@@ -200,6 +200,9 @@ the whole site is their group.
     (`fitEntry`), so a country taken off by mistake and put back brings its place back.
   - **On the night** the same page closes each stage in every group at once, and takes its
     result.
+  - **A year that is over does not change** (the owner, 2026-12-24): once the final's result is in,
+    no group's manager changes its choices, and its details, countries and dates take no draft and no
+    publishing (`isYearOver`, checked by the server). Only a result can still be entered or corrected.
   - A year published by mistake can be taken back while nobody has predicted it. The log lists
     what was done.
   - **Which years a group plays**: those still open when the group was made, and those it has
