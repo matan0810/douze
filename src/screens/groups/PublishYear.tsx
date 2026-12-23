@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { localMoment, stagesFromGame } from '../../domain/groupYear';
+import { infoFromGame, localMoment, stagesFromGame } from '../../domain/groupYear';
+import { routeHash } from '../../domain/routes';
 import { navigate } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
 import { api } from '../../net/api';
@@ -31,7 +32,7 @@ export function PublishYear({ group }: { group: string }) {
     const game = games.get(year);
     if (localMoment(date, '12:00') === undefined) return toast(t.groupYear.badDate);
     const stages = game ? stagesFromGame(game, date) : [];
-    if (!stages.length) return toast(t.groupYear.noField);
+    if (!game || !stages.length) return toast(t.groupYear.noField);
     setBusy(true);
     for (const [stage, setup] of stages) {
       const answer = await api.setStage(group, year, stage, setup);
@@ -40,7 +41,9 @@ export function PublishYear({ group }: { group: string }) {
         return toast(t.errors[answer.error]);
       }
     }
+    const details = await api.setYear(group, year, infoFromGame(game, date));
     setBusy(false);
+    if (!details.ok) return toast(t.errors[details.error]);
     toast(t.groupYear.published);
     navigate({ name: 'groupYear', id: group, year, stage: 'final' });
   };
@@ -70,6 +73,15 @@ export function PublishYear({ group }: { group: string }) {
           onChange={(e) => setDate(e.target.value)}
         />
       </label>
+      <p className={styles.muted}>
+        <a className="btn btn-line" href={routeHash({ name: 'new' })}>
+          {t.newFinalOption}
+        </a>{' '}
+        <a className="btn btn-line" href={routeHash({ name: 'final', year, view: 'players' })}>
+          <Icon name="edit" size={15} />
+          {t.groupYear.editDevice(year)}
+        </a>
+      </p>
       <button type="submit" className="btn btn-primary" disabled={busy}>
         <Icon name="plus" size={16} />
         {t.groupYear.publish}

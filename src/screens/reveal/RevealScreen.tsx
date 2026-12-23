@@ -5,7 +5,7 @@ import { revealSteps } from '../../domain/reveal';
 import { routeHash } from '../../domain/routes';
 import { gameStandings } from '../../domain/stats';
 import { useI18n } from '../../i18n/context';
-import { useGame } from '../../state/context';
+import { useShownGame } from '../../state/shown';
 import { Facets } from '../../ui/Facets';
 import { PageTitle } from '../../ui/PageTitle';
 import { RevealCard } from './RevealCard';
@@ -17,7 +17,7 @@ import styles from './RevealScreen.module.css';
  */
 export function RevealScreen({ year }: { year: number }) {
   const { t, language } = useI18n();
-  const game = useGame(year);
+  const game = useShownGame(year);
   const [shown, setShown] = useState(0);
   if (!game) return null;
   const table = gameStandings(game);

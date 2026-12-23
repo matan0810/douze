@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { parseGroupGames } from '../../shared/groups';
 import { MAX_GROUP_YEARS, parseYears, parseYearView, type YearView } from '../../shared/years';
 import { call, create, joined } from '../test/client';
 
@@ -247,5 +248,70 @@ describe('the official result', () => {
     expect(semiSet.stages[1]?.result).toEqual(semi.slice(0, 4));
     const cleared = await view(await put('semi-1', null));
     expect(cleared.stages[1]?.result).toBeNull();
+  });
+});
+
+describe('everything of a group at once', () => {
+  it('holds its members, each with a colour of their own, and every year, newest first', async () => {
+    const { owner, player } = await season();
+    const g = `/groups/${owner.group.id}`;
+    await call('PUT', `${g}/years/2030/final`, {
+      token: owner.token,
+      body: { countries: final, lockAt: Date.now() + 1000, joker: false },
+    });
+    const answer = await call('GET', `${g}/games`, { token: player.token });
+    const games = parseGroupGames(await answer.json());
+    expect(games?.years.map((y) => y.year)).toEqual([2030, 2027]);
+    expect(games?.years[1]?.stages.map((s) => s.stage)).toEqual(['final', 'semi-1']);
+    expect(games?.group.members.map((m) => m.piece)).toEqual(['pink', 'cyan']);
+  });
+
+  it('is for members only, and hides what others predicted until the stage closes', async () => {
+    const { owner, player, base } = await season();
+    const g = `/groups/${owner.group.id}/games`;
+    expect((await call('GET', g)).status).toBe(401);
+    const stranger = await create('אחרים', 'דנה');
+    expect((await call('GET', g, { token: stranger.token })).status).toBe(401);
+
+    const entry = { order: final, joker: null };
+    await call('PUT', `${base}/final/entry`, { token: owner.token, body: entry });
+    const seen = async () =>
+      parseGroupGames(await (await call('GET', g, { token: player.token })).json())?.years[0]
+        ?.stages[0];
+    expect(await seen()).toMatchObject({ entries: [], locked: false });
+    await call('POST', `${base}/final/close`, { token: owner.token });
+    expect((await seen())?.entries.map((e) => e.entry)).toEqual([entry]);
+  });
+});
+
+describe("a year's details", () => {
+  const info = {
+    hostCountry: 'austria',
+    date: '2027-05-15',
+    season: true,
+    runningOrder: ['austria', 'albania'],
+  };
+
+  it('are set by managers, on a year the group plays', async () => {
+    const { owner, player, base } = await season();
+    expect((await call('PUT', base, { token: player.token, body: info })).status).toBe(403);
+    expect((await call('PUT', base, { body: info })).status).toBe(401);
+    const set = await view(await call('PUT', base, { token: owner.token, body: info }));
+    expect(set.info).toEqual(info);
+    expect((await view(await call('GET', base, { token: player.token }))).info).toEqual(info);
+    const none = base.replace('2027', '2031');
+    expect((await call('PUT', none, { token: owner.token, body: info })).status).toBe(404);
+  });
+
+  it('refuse a day that does not exist, an unknown country and an unknown field', async () => {
+    const { owner, base } = await season();
+    for (const bad of [
+      { ...info, date: '2027-02-30' },
+      { ...info, hostCountry: 'atlantis' },
+      { ...info, runningOrder: ['albania', 'albania'] },
+      { ...info, season: 1 },
+      { ...info, more: true },
+    ])
+      expect((await call('PUT', base, { token: owner.token, body: bad })).status).toBe(400);
   });
 });

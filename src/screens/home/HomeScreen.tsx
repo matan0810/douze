@@ -1,4 +1,3 @@
-import { maxScore } from '../../domain/scoring';
 import { gameStandings } from '../../domain/stats';
 import { routeHash } from '../../domain/routes';
 import { useI18n } from '../../i18n/context';
@@ -7,9 +6,10 @@ import { Icon, type IconName } from '../../ui/Icon';
 import { Sticker } from '../../ui/Sticker';
 import { Wordmark } from '../../ui/Wordmark';
 import { Countdown } from './Countdown';
+import { ScoringRules } from './ScoringRules';
 import styles from './HomeScreen.module.css';
 
-/** The front page: the name, the last winner, the way in, and how scoring works. */
+/** The front page of a build without a server: the last winner, the way in, the scoring. */
 export function HomeScreen() {
   const { t, language } = useI18n();
   const { games, years } = useGames();
@@ -87,25 +87,7 @@ export function HomeScreen() {
         ))}
       </section>
 
-      <section className={`${styles.scoring} fade`} style={{ animationDelay: '0.3s' }}>
-        <h3 className="section-label">{t.home.scoringTitle}</h3>
-        <dl className={styles.rules}>
-          {[
-            { label: t.home.exact, pts: t.home.exactPts },
-            { label: t.home.offByOne, pts: t.home.offByOnePts },
-            { label: t.home.winnerBonus, pts: t.home.winnerBonusPts },
-            { label: t.home.maxScore, pts: t.points(maxScore(size)) },
-          ].map((rule) => (
-            <div key={rule.label} className={styles.rule}>
-              <dt className={styles.pts}>
-                <bdi>{rule.pts}</bdi>
-              </dt>
-              <dd>{rule.label}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className={styles.note}>{t.home.scoringNote}</p>
-      </section>
+      <ScoringRules size={size} />
     </div>
   );
 }

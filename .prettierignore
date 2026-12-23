@@ -1,5 +1,6 @@
 dist
 dist-e2e
+dist-local
 node_modules
 package-lock.json
 CHANGELOG.md

@@ -11,7 +11,8 @@ interface Props {
   game: Game;
   semi: Semi;
   pieces: ReadonlyMap<string, Piece>;
-  onPick: (player: string) => void;
+  /** Opens a player's pick for editing; without it, the picks are only shown. */
+  onPick?: ((player: string) => void) | undefined;
 }
 
 /** Every player of the year and how far their pick for this semi is. */
@@ -44,15 +45,17 @@ export function SemiPicks({ game, semi, pieces, onPick }: Props) {
                       ? t.semi.counted(pick.picks.length, count)
                       : t.players.noPrediction}
                 </span>
-                <button
-                  type="button"
-                  className="btn btn-line"
-                  aria-label={`${t.semi.pick}: ${name}`}
-                  onClick={() => onPick(p.id)}
-                >
-                  <Icon name="edit" size={15} />
-                  {t.semi.pick}
-                </button>
+                {onPick && (
+                  <button
+                    type="button"
+                    className="btn btn-line"
+                    aria-label={`${t.semi.pick}: ${name}`}
+                    onClick={() => onPick(p.id)}
+                  >
+                    <Icon name="edit" size={15} />
+                    {t.semi.pick}
+                  </button>
+                )}
               </li>
             );
           })}

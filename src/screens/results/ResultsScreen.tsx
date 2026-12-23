@@ -3,7 +3,8 @@ import { standings } from '../../domain/scoring';
 import { scoringEntries } from '../../domain/stats';
 import { navigate } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
-import { useGame } from '../../state/context';
+import { useAccount } from '../../state/account';
+import { useShownGame } from '../../state/shown';
 import { PageTitle } from '../../ui/PageTitle';
 import { StageTabs } from '../../ui/StageTabs';
 import { YearSelect } from '../../ui/YearSelect';
@@ -18,10 +19,11 @@ interface Props {
   open?: string;
 }
 
-/** The official result of a final, from the archive, and the leaderboard it makes. */
+/** The official result of a final, and the leaderboard it makes. */
 export function ResultsScreen({ year, open }: Props) {
   const { t } = useI18n();
-  const game = useGame(year);
+  const local = useAccount().state.kind === 'local';
+  const game = useShownGame(year);
   if (!game) return null;
 
   if (!game.finalists.length)
@@ -41,9 +43,14 @@ export function ResultsScreen({ year, open }: Props) {
         />
         <div className="empty frame">
           <p>{t.results.noFinalists}</p>
-          <a className="btn btn-primary" href={routeHash({ name: 'final', year, view: 'players' })}>
-            {t.results.toPlayers}
-          </a>
+          {local && (
+            <a
+              className="btn btn-primary"
+              href={routeHash({ name: 'final', year, view: 'players' })}
+            >
+              {t.results.toPlayers}
+            </a>
+          )}
         </div>
       </div>
     );

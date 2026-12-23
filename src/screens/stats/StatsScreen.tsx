@@ -3,7 +3,7 @@ import { playerPieces } from '../../domain/pieces';
 import { profiles } from '../../domain/profile';
 import { countryGrid, headToHead, insights, scoredPlayers } from '../../domain/stats';
 import { useI18n } from '../../i18n/context';
-import { useGame } from '../../state/context';
+import { useShownGame } from '../../state/shown';
 import { PageTitle } from '../../ui/PageTitle';
 import { YearSelect } from '../../ui/YearSelect';
 import { CountryGrid } from './CountryGrid';
@@ -16,7 +16,7 @@ import styles from './StatsScreen.module.css';
 /** What a final taught us, where each of us put every country, and who was closer. */
 export function StatsScreen({ year }: { year: number }) {
   const { t, language } = useI18n();
-  const game = useGame(year);
+  const game = useShownGame(year);
   if (!game) return null;
   const found = insights(game);
   const players = scoredPlayers(game);

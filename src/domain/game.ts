@@ -4,6 +4,7 @@ import { isYear, MAX_FIELD, MAX_YEAR, MIN_YEAR } from '../../shared/years';
 import { DATE_PATTERN, isRecord } from './parse';
 import { isComplete } from './scoring';
 import { isCompleteQualifiers, MAX_SEMIS, qualifierCount, type Semi, type SemiPick } from './semis';
+import type { Piece } from '../../shared/pieces';
 import type { Bilingual, Edition, Player } from './types';
 
 /**
@@ -15,6 +16,8 @@ export interface GamePlayer {
   id: string;
   name: Bilingual;
   order: string[];
+  /** Their colour, when a group keeps it (`pieces.ts`). */
+  piece?: Piece;
   /** Their joker, a finalist whose points count double when the year has jokers. */
   joker?: string;
 }

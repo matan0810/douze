@@ -60,7 +60,8 @@ of joining the winning two.
   the entrances `rise`, `fade`, `land` and `slapped` (shared classes: an animation named
   inside a CSS Module is renamed locally and never runs). Components use them and their own
   CSS Modules, with logical properties.
-- **Game pieces.** Each player has a colour (`src/domain/pieces.ts`): the archive's
+- **Game pieces.** Each player has a colour (`shared/pieces.ts`), kept by the group: a new
+  member gets the first one nobody there has. The archive's
   players name theirs in `players.json` (Matan pink, Adi cyan, Ori violet); a player added
   on a device takes the first one free in that final. Their token is a disc in that colour
   with their initial; their card (`piece-card`) is edged in it, filled with a fifth of it
@@ -147,12 +148,23 @@ the whole site is their group.
   another group, the language, signing out and deleting the account. _All the years_ is in the
   year picker of each screen.
 - **My prediction** (`#/mine`): the newest year the group on show plays.
+- **Every viewing screen shows the group on show** (`src/state/shown.ts`): home, results,
+  breakdown, semis, season, reveal, statistics, all the years, the countdown and the year picker.
+  The group comes whole in one answer, turned into the same `Game` the rules already read
+  (`groupGame`), and is asked for again after a change made here, on opening _Home_ or _My
+  prediction_, and on coming back to the site. A failed refresh keeps what is on the screen.
+  The results open on the newest year with a result, not on one still being predicted.
+- **Home, in a group**: first a card with what waits for the person (`myTurn.ts`): their
+  prediction to start, finish or change; predictions closed and the result awaited; or the next
+  year, which a manager opens. Then the countdown, the group's last table, and how scoring works.
+- **Still on the device**, until the next steps of issue #6: the players page, the settings, planning
+  mode and a new final, reached by a manager from the group's page.
 - **Two roles** in words: whoever opened the group and whoever they named are both _managers_,
   the rest _players_. Only the opener names managers, renews the link and deletes the group;
   below they are the _owner_ and the _admins_, as the server calls them.
 - A build with no server has no accounts: it is the games on the device, as before.
 
-- **Home**: the name, the last final's winner, a countdown to the next final whose date
+- **Home, with no server**: the name, the last final's winner, a countdown to the next final whose date
   is set (_N days to the final_, then _tomorrow_ and _tonight_; by the device's own
   calendar), the way to the players and the results, and how scoring works.
 - **Players** (per final): add a player, enter or edit their prediction (type a name in
@@ -276,14 +288,16 @@ the whole site is their group.
     everyone's table appears, scored by the rules of section 3. A phone's own copy of the
     year never stands in for the group's result.
   - **The archive is a group** (issue #6): the server seeds a standard group from the archive
-    (`src/data/`, through `scripts/archiveSeed.ts` into `worker/seed/archive.sql`, applied on
-    every deploy, ignoring whatever exists): its members are the archive's players, every
+    (`src/data/`, through `scripts/archiveSeed.ts` into `worker/seed/archive.sql`, applied
+    once: a later deploy never puts back what someone deleted): its members are the archive's players, every
     archived year is closed with its result and everyone's prediction, and the owner is the
     archive's owner. It has no special mechanics. The owner's name is given to the Google
     account with the owner's email (a deploy secret, never in the repository, kept in the
     database only as a hash) the first time it signs in; the owner then sends the invitation like any group's, and each of the others
     signs in and picks their own name. The group then plays 2027 and beyond, with its history
     in place.
+  - A year also keeps its host country, the date of its final, its running order and whether it
+    has a season table; publishing sends them from the manager's device.
   - Publishing again updates the stages. A stage's countries can change until it closes;
     each prediction keeps what still fits. After that they stay. A group keeps up to 30
     years.

@@ -21,6 +21,10 @@ the deploy runs: the one state of `master` that reached the live site as a worki
   switches between them) and the person's circle, with a menu for managing the group, another
   group, the language, signing out and deleting the account.
 - _My prediction_, one tap away: the newest year the group plays.
+- The home page opens with what waits for you (predict, finish, wait for the result, or open the
+  next year), above the group's last table.
+- A group keeps each person's colour, and each year's host, final date, running order and season
+  table, so every phone shows the same.
 
 ### Changed
 
@@ -30,8 +34,15 @@ the deploy runs: the one state of `master` that reached the live site as a worki
   years_ moved into the year picker, and the players page is reached from the home page.
 - Joining is one question, _Who are you?_: tap your name, shown with the years it has predictions
   from, or say you are new. The invitation opened again leads straight to the group.
+- Results, the breakdown, the semis, the season, the reveal, the statistics, _All the years_ and
+  the countdown show the group's own years, on every phone. The tables of 2024 to 2026 are the
+  same to the point. Finals edited on a device stay on it, reached from the group's page.
 - Two roles in words, manager and player; only whoever opened the group can delete it.
 
+### Fixed
+
+- Someone who deleted their account in the archive's group would have been put back in it, with
+  their predictions, by the next deploy of the server. The archive is now seeded once.
 
 ## [0.8.1] - 2026-12-23
 

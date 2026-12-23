@@ -4,9 +4,10 @@ import {
   type Stage,
   type StageSetup,
   type StageView,
+  type YearInfo,
   type YearView,
 } from '../../shared/years';
-import { emptyGame, sameCountries, type Game } from './game';
+import { emptyGame, sameCountries, type Game, type GamePlayer } from './game';
 import type { Semi } from './semis';
 
 /**
@@ -92,9 +93,12 @@ export function stagesFromGame(game: Game, date: string): [Stage, StageSetup][] 
  */
 export function groupGame(view: YearView, members: readonly Member[]): Game {
   const game = emptyGame(view.year);
-  const names = new Map(members.map((m) => [m.id, m.name]));
   const stage = (name: Stage) => view.stages.find((s) => s.stage === name);
   const final = stage('final');
+  // Always in the group's own order: the server's rows come in none.
+  const place = new Map(members.map((m, i) => [m.id, i]));
+  const inOrder = (entries: StageView['entries']) =>
+    [...entries].sort((a, b) => (place.get(a.member) ?? 0) - (place.get(b.member) ?? 0));
   const semis = (['semi-1', 'semi-2'] as const).flatMap((name): Semi[] => {
     const semi = stage(name);
     if (!semi) return [];
@@ -102,24 +106,55 @@ export function groupGame(view: YearView, members: readonly Member[]): Game {
       {
         countries: semi.countries,
         qualifiers: semi.result,
-        predictions: semi.entries.flatMap(({ member, entry }) =>
+        predictions: inOrder(semi.entries).flatMap(({ member, entry }) =>
           isFinalEntry(entry) ? [] : [{ player: member, ...entry }],
         ),
       },
     ];
   });
-  const players = (final?.entries ?? []).flatMap(({ member, entry }) => {
-    const name = names.get(member);
-    if (!name || !isFinalEntry(entry)) return [];
-    return [{ id: member, name: { he: name, en: name }, order: entry.order, ...jokerOf(entry) }];
-  });
+  // Whoever predicted any stage plays the year, in the group's own order; without a final of
+  // theirs the order is empty, which no table scores.
+  const playing = new Set(view.stages.flatMap((s) => s.entries.map((e) => e.member)));
+  const players = members
+    .filter((m) => playing.has(m.id))
+    .map((m): GamePlayer => {
+      const entry = final?.entries.find((e) => e.member === m.id)?.entry;
+      const own = entry && isFinalEntry(entry) ? entry : { order: [], joker: null };
+      return {
+        id: m.id,
+        name: { he: m.name, en: m.nameEn ?? m.name },
+        ...(m.piece ? { piece: m.piece } : {}),
+        order: own.order,
+        ...jokerOf(own),
+      };
+    });
+  const finalists = final?.countries ?? [];
+  const info = view.info;
   return {
     ...game,
-    finalists: final?.countries ?? [],
+    finalists,
     result: final?.result ?? null,
     players,
     semis,
-    options: { season: false, joker: final?.joker ?? false },
+    date: info?.date ?? null,
+    hostCountry: info?.hostCountry ?? null,
+    runningOrder: (info?.runningOrder ?? []).filter((id) => finalists.includes(id)),
+    options: { season: info?.season ?? false, joker: final?.joker ?? false },
+  };
+}
+
+/** A member's name in the page's language. */
+export function memberName(member: Member, language: 'he' | 'en'): string {
+  return (language === 'en' && member.nameEn) || member.name;
+}
+
+/** What a manager sends with a year's stages: its own details, as this device has them. */
+export function infoFromGame(game: Game, date: string): YearInfo {
+  return {
+    hostCountry: game.hostCountry,
+    date,
+    season: game.options.season,
+    runningOrder: game.runningOrder,
   };
 }
 

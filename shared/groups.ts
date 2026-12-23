@@ -3,7 +3,8 @@ import { LIMITS } from './config';
 import { isId, isSecret } from './ids';
 import { record } from './json';
 import { cleanName } from './names';
-import { parseYears } from './years';
+import { isPiece, type Piece } from './pieces';
+import { MAX_GROUP_YEARS, parseYears, parseYearView, type YearView } from './years';
 
 /**
  * What the site and the Worker say to each other about groups: one parser per message,
@@ -66,6 +67,10 @@ export interface Member {
   id: string;
   name: string;
   role: Role;
+  /** The name for the English pages, when the group has one. */
+  nameEn?: string;
+  /** Their colour; absent for members from before the server kept them. */
+  piece?: Piece;
 }
 
 export interface GroupView {
@@ -76,11 +81,19 @@ export interface GroupView {
 }
 
 function parseMember(value: unknown): Member | undefined {
-  const json = record(value, ['id', 'name', 'role']);
+  const json = record(value, ['id', 'name', 'role', 'nameEn', 'piece']);
   const name = parseName(json?.name);
-  return json && isId(json.id) && name && isRole(json.role)
-    ? { id: json.id, name, role: json.role }
-    : undefined;
+  if (!json || !isId(json.id) || !name || !isRole(json.role)) return undefined;
+  const nameEn = json.nameEn === undefined ? undefined : parseName(json.nameEn);
+  if (json.nameEn !== undefined && !nameEn) return undefined;
+  if (json.piece !== undefined && !isPiece(json.piece)) return undefined;
+  return {
+    id: json.id,
+    name,
+    role: json.role,
+    ...(nameEn ? { nameEn } : {}),
+    ...(json.piece ? { piece: json.piece } : {}),
+  };
 }
 
 export function parseGroupView(value: unknown): GroupView | undefined {
@@ -91,6 +104,21 @@ export function parseGroupView(value: unknown): GroupView | undefined {
   if (json.members.length > LIMITS.membersPerGroup) return undefined;
   const members = json.members.map(parseMember);
   return members.every((m): m is Member => !!m) ? { id: json.id, name, me, members } : undefined;
+}
+
+/** Everything a member may see of a group at once: who is in it, and every year it plays. */
+export interface GroupGames {
+  group: GroupView;
+  years: YearView[];
+}
+
+export function parseGroupGames(value: unknown): GroupGames | undefined {
+  const json = record(value, ['group', 'years']);
+  const group = parseGroupView(json?.group);
+  if (!json || !group || !Array.isArray(json.years) || json.years.length > MAX_GROUP_YEARS)
+    return undefined;
+  const years = json.years.map(parseYearView);
+  return years.every((y): y is YearView => !!y) ? { group, years } : undefined;
 }
 
 export interface Joined {
@@ -151,6 +179,7 @@ export const AUDIT_ACTIONS = [
   'stage.remove',
   'stage.close',
   'result.set',
+  'year.set',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

@@ -1,11 +1,13 @@
 import {
   isErrorCode,
   parseAudit,
+  parseGroupGames,
   parseGroupView,
   parseJoined,
   parsePreview,
   type AuditEntry,
   type ErrorCode,
+  type GroupGames,
   type GroupView,
   type Joined,
   type Preview,
@@ -20,6 +22,7 @@ import {
   type Entry,
   type Stage,
   type StageSetup,
+  type YearInfo,
   type YearView,
 } from '../../shared/years';
 
@@ -35,6 +38,9 @@ export type Result<T> = { ok: true; value: T } | { ok: false; error: Failure };
 export function apiOrigin(): string | undefined {
   return serverOrigin(import.meta.env.VITE_API_URL);
 }
+
+/** Announced after anything in a group was changed from here: what is on show is read again. */
+export const GROUP_CHANGED = 'eurorank:group-changed';
 
 const TIMEOUT = 10_000;
 
@@ -76,6 +82,8 @@ async function call<T>(
       typeof data === 'object' && data !== null && 'code' in data ? data.code : undefined;
     return { ok: false, error: isErrorCode(code) ? code : 'unknown' };
   }
+  if (method !== 'GET' && path.startsWith('/groups/'))
+    window.dispatchEvent(new Event(GROUP_CHANGED));
   const value = parse(data);
   return value === undefined ? { ok: false, error: 'unknown' } : { ok: true, value };
 }
@@ -96,6 +104,9 @@ export const api = {
     call({ method: 'POST', path: '/groups', body: { group, me } }, parseJoined),
   readGroup: (id: string): Promise<Result<GroupView>> =>
     call({ method: 'GET', path: `/groups/${id}` }, parseGroupView),
+  /** The group with every year it plays, in one answer. */
+  readGames: (id: string): Promise<Result<GroupGames>> =>
+    call({ method: 'GET', path: `/groups/${id}/games` }, parseGroupGames),
   preview: (id: string, invite: string): Promise<Result<Preview>> =>
     call({ method: 'GET', path: `/groups/${id}/preview`, invite }, parsePreview),
   join: (id: string, invite: string, name: string, claim: boolean): Promise<Result<Joined>> =>
@@ -122,6 +133,8 @@ export const api = {
     call({ method: 'GET', path: `/groups/${id}/years` }, parseYears),
   readYear: (id: string, year: number): Promise<Result<YearView>> =>
     call({ method: 'GET', path: `/groups/${id}/years/${year}` }, parseYearView),
+  setYear: (id: string, year: number, info: YearInfo) =>
+    call({ method: 'PUT', path: `/groups/${id}/years/${year}`, body: info }, parseYearView),
   setStage: (id: string, year: number, stage: Stage, setup: StageSetup) =>
     call(
       { method: 'PUT', path: `/groups/${id}/years/${year}/${stage}`, body: setup },

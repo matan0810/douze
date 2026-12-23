@@ -144,6 +144,33 @@ export function parseSetResult(stage: Stage, value: unknown, countries: readonly
   return result ? { result } : undefined;
 }
 
+/** A year's own details, apart from its stages: what a manager sets when opening it. */
+export interface YearInfo {
+  hostCountry: string | null;
+  /** The date of the final, YYYY-MM-DD, or null when not known. */
+  date: string | null;
+  /** Whether the semis and the final add up to a season table. */
+  season: boolean;
+  /** The order the final's songs are performed in; may be empty. */
+  runningOrder: string[];
+}
+
+/** A day that exists, as YYYY-MM-DD. */
+function isDay(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const at = Date.parse(`${value}T00:00:00Z`);
+  return !Number.isNaN(at) && new Date(at).toISOString().startsWith(value);
+}
+
+export function parseYearInfo(value: unknown): YearInfo | undefined {
+  const json = record(value, ['hostCountry', 'date', 'season', 'runningOrder']);
+  const runningOrder = countryList(json?.runningOrder, MAX_FIELD);
+  if (!json || !runningOrder || typeof json.season !== 'boolean') return undefined;
+  if (json.hostCountry !== null && !isCountry(json.hostCountry)) return undefined;
+  if (json.date !== null && !isDay(json.date)) return undefined;
+  return { hostCountry: json.hostCountry, date: json.date, season: json.season, runningOrder };
+}
+
 export interface StageView extends StageSetup {
   stage: Stage;
   /** Whether the lock has passed, by the server's clock. */
@@ -160,6 +187,8 @@ export interface YearView {
   year: number;
   /** The server's clock when it answered, so a countdown does not trust the phone's. */
   now: number;
+  /** The year's details; null for one opened before they were kept. */
+  info: YearInfo | null;
   stages: StageView[];
 }
 
@@ -199,14 +228,16 @@ function parseStageView(value: unknown): StageView | undefined {
 const MAX_ENTRIES = 100;
 
 export function parseYearView(value: unknown): YearView | undefined {
-  const json = record(value, ['year', 'now', 'stages']);
+  const json = record(value, ['year', 'now', 'info', 'stages']);
   if (!json || !isYear(json.year) || !isLock(json.now) || !Array.isArray(json.stages))
     return undefined;
   if (json.stages.length > STAGES.length) return undefined;
   const stages = json.stages.map(parseStageView);
   if (!stages.every((s): s is StageView => !!s)) return undefined;
   if (new Set(stages.map((s) => s.stage)).size !== stages.length) return undefined;
-  return { year: json.year, now: json.now, stages };
+  const info = json.info === undefined || json.info === null ? null : parseYearInfo(json.info);
+  if (info === undefined) return undefined;
+  return { year: json.year, now: json.now, info, stages };
 }
 
 /** The years a group plays, newest first. */

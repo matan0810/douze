@@ -20,11 +20,13 @@ import { corsHeaders, guard, HttpError, json } from './http';
 import {
   closeStage,
   listYears,
+  readGames,
   readYear,
   removeStage,
   saveEntry,
   setResult,
   setStage,
+  setYear,
 } from './years';
 
 /** The service's name, as the health address reports it. */
@@ -61,11 +63,17 @@ const ROUTES: [method: string, path: string, run: Handler][] = [
   ['DELETE', '/groups/:id/members/me', (r, e, [g = '']) => leave(r, e, g)],
   ['PUT', '/groups/:id/members/:id/role', (r, e, [g = '', m = '']) => setRole(r, e, g, m)],
   ['DELETE', '/groups/:id/members/:id/claim', (r, e, [g = '', m = '']) => release(r, e, g, m)],
+  ['GET', '/groups/:id/games', (r, e, [g = '']) => readGames(r, e, g)],
   ['GET', '/groups/:id/years', (r, e, [g = '']) => listYears(r, e, g)],
   [
     'GET',
     '/groups/:id/years/:year',
     (r, e, [g = '', y]) => readYear(r, e, g, yearStage(y, 'final')[0]),
+  ],
+  [
+    'PUT',
+    '/groups/:id/years/:year',
+    (r, e, [g = '', y]) => setYear(r, e, g, yearStage(y, 'final')[0]),
   ],
   [
     'PUT',

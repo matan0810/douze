@@ -1,5 +1,6 @@
 import { can } from '../../../shared/capabilities';
 import type { GroupView, Member } from '../../../shared/groups';
+import { memberName } from '../../domain/groupYear';
 import { useI18n } from '../../i18n/context';
 import { api } from '../../net/api';
 import { useToast } from '../../ui/toastContext';
@@ -16,7 +17,7 @@ export function MemberList({
   view: GroupView;
   onChange: (view: GroupView) => void;
 }) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const toast = useToast();
   const mine = view.me.role;
 
@@ -39,7 +40,7 @@ export function MemberList({
       <ul className={styles.list}>
         {view.members.map((m) => (
           <li key={m.id} className={styles.card}>
-            <span className={styles.name}>{m.name}</span>
+            <span className={styles.name}>{memberName(m, language)}</span>
             {m.id === view.me.id && <span className={styles.muted}>{t.group.me}</span>}
             <span className={`${styles.badge} ${m.role === 'owner' ? styles.owner : ''}`}>
               {t.group.role[m.role]}

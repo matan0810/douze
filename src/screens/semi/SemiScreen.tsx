@@ -5,7 +5,9 @@ import { playerPieces } from '../../domain/pieces';
 import { routeHash, semiView } from '../../domain/routes';
 import { semiStandings } from '../../domain/semis';
 import { useI18n } from '../../i18n/context';
-import { useGame, useGames } from '../../state/context';
+import { useAccount } from '../../state/account';
+import { useGames } from '../../state/context';
+import { useShownGame } from '../../state/shown';
 import { PageTitle } from '../../ui/PageTitle';
 import { StageTabs } from '../../ui/StageTabs';
 import { YearSelect } from '../../ui/YearSelect';
@@ -19,7 +21,9 @@ import styles from './SemiScreen.module.css';
 export function SemiScreen({ year, index }: { year: number; index: number }) {
   const { t, language } = useI18n();
   const { update } = useGames();
-  const game = useGame(year);
+  // In a group each member enters their own pick ("My prediction"): here it is only shown.
+  const local = useAccount().state.kind === 'local';
+  const game = useShownGame(year);
   const [picking, setPicking] = useState<string | null>(null);
   if (!game) return null;
   const semi = game.semis[index];
@@ -42,12 +46,14 @@ export function SemiScreen({ year, index }: { year: number; index: number }) {
         <StageTabs year={year} semis={game.semis.length} season={game.options.season} view={view} />
         <div className="empty frame">
           <p>{t.semi.noCountries}</p>
-          <a
-            className="btn btn-primary"
-            href={routeHash({ name: 'final', year, view: 'settings' })}
-          >
-            {t.semi.toSettings}
-          </a>
+          {local && (
+            <a
+              className="btn btn-primary"
+              href={routeHash({ name: 'final', year, view: 'settings' })}
+            >
+              {t.semi.toSettings}
+            </a>
+          )}
         </div>
       </div>
     );
@@ -65,7 +71,14 @@ export function SemiScreen({ year, index }: { year: number; index: number }) {
       <div className={table.length ? styles.split : styles.single}>
         <div className={styles.side}>
           <QualifiersPanel semi={semi} />
-          <SemiPicks game={game} semi={semi} pieces={pieces} onPick={(id) => setPicking(id)} />
+          {(local || game.players.length > 0) && (
+            <SemiPicks
+              game={game}
+              semi={semi}
+              pieces={pieces}
+              onPick={local ? setPicking : undefined}
+            />
+          )}
         </div>
         {table.length > 0 && <SemiBoard semi={semi} table={table} names={names} pieces={pieces} />}
       </div>

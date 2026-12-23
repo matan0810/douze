@@ -3,7 +3,7 @@ import { seasonBadges } from '../../domain/badges';
 import { playerPieces } from '../../domain/pieces';
 import { seasonStandings } from '../../domain/season';
 import { useI18n } from '../../i18n/context';
-import { useGame } from '../../state/context';
+import { useShownGame } from '../../state/shown';
 import { PageTitle } from '../../ui/PageTitle';
 import { pieceColour } from '../../ui/pieceColour';
 import { StageStickers } from '../../ui/StageStickers';
@@ -18,7 +18,7 @@ const STEP = 0.3;
 /** The season: the final and the semis added up, with the bonus of a perfect semi. */
 export function SeasonScreen({ year }: { year: number }) {
   const { t, language } = useI18n();
-  const game = useGame(year);
+  const game = useShownGame(year);
   if (!game) return null;
   const rows = seasonStandings(game);
   const stickers = seasonBadges(rows);

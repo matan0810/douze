@@ -1,6 +1,7 @@
 import { can } from '../../../shared/capabilities';
 import { routeHash } from '../../domain/routes';
 import { navigate } from '../../hooks/useRoute';
+import { memberName } from '../../domain/groupYear';
 import { useI18n } from '../../i18n/context';
 import { api } from '../../net/api';
 import { useAccount } from '../../state/account';
@@ -16,7 +17,7 @@ import styles from './Groups.module.css';
 
 /** One group: who is in it, the invitation, and what the viewer's role allows. */
 export function GroupScreen({ id }: { id: string }) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const toast = useToast();
   const { state, reload, show } = useGroupView(id);
   const account = useAccount();
@@ -72,7 +73,7 @@ export function GroupScreen({ id }: { id: string }) {
         eyebrow={t.eyebrow.group}
         start={view.name}
         end=""
-        lead={t.groups.as(view.me.name)}
+        lead={t.groups.as(memberName(view.me, language))}
       />
       <div className={styles.stack}>
         <YearsSection view={view} />

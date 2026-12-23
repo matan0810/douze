@@ -7,19 +7,21 @@ import {
   parseResult,
   parseSetResult,
   parseStageSetup,
+  parseYearInfo,
   qualifierCount,
   STAGES,
   type Entry,
   type Stage,
   type StageSetup,
   type StageView,
+  type YearInfo,
   type YearView,
 } from '../../shared/years';
 import { allow, caller, type Caller } from './auth';
 import type { Env } from './env';
-import { body, log, writer } from './groups';
+import { body, log, view, writer } from './groups';
 import { HttpError, json, readJson } from './http';
-import { all, first, int, text, type Row, type Sql } from './sql';
+import { all, first, int, text, textOrNull, type Row, type Sql } from './sql';
 
 /**
  * A group's years (SERVER.md, part 3): managers set each stage's countries and lock; every
@@ -57,14 +59,13 @@ function setupOf(row: Row): StageSetup {
   return setup;
 }
 
-async function stages(sql: Sql, groupId: string, year: number) {
-  const rows = await all(
-    sql
-      .prepare(
-        'SELECT stage, countries, lock_at, joker, result FROM stages WHERE group_id = ?1 AND year = ?2',
-      )
-      .bind(groupId, year),
-  );
+interface StoredStage {
+  stage: Stage;
+  setup: StageSetup;
+  result: string[] | null;
+}
+
+function stagesOf(rows: Row[]): StoredStage[] {
   return rows
     .map((row) => {
       const stage = stageOf(row);
@@ -79,33 +80,137 @@ async function stages(sql: Sql, groupId: string, year: number) {
     .sort((a, b) => STAGES.indexOf(a.stage) - STAGES.indexOf(b.stage));
 }
 
-async function yearView(sql: Sql, groupId: string, year: number, me: string): Promise<YearView> {
-  const now = Date.now();
-  const rows = await all(
-    sql
-      .prepare(
-        'SELECT stage, member_id, body, complete FROM entries WHERE group_id = ?1 AND year = ?2',
-      )
-      .bind(groupId, year),
+async function stages(sql: Sql, groupId: string, year: number) {
+  return stagesOf(
+    await all(
+      sql
+        .prepare(
+          'SELECT stage, countries, lock_at, joker, result FROM stages WHERE group_id = ?1 AND year = ?2',
+        )
+        .bind(groupId, year),
+    ),
   );
-  const views = (await stages(sql, groupId, year)).map(({ stage, setup, result }): StageView => {
-    const locked = now >= setup.lockAt;
-    const mine = rows.filter((row) => stageOf(row) === stage);
+}
+
+function infoOf(row: Row): YearInfo {
+  const info = parseYearInfo({
+    hostCountry: textOrNull(row, 'host_country'),
+    date: textOrNull(row, 'final_date'),
+    season: int(row, 'season') === 1,
+    runningOrder: parseStored(text(row, 'running_order'), (value) => value),
+  });
+  if (!info) throw new HttpError(500, 'Bad stored data');
+  return info;
+}
+
+/**
+ * The group's years as `me` may see them, newest first, or the one asked for: three reads
+ * however many years there are.
+ */
+async function yearViews(
+  sql: Sql,
+  groupId: string,
+  me: string,
+  only: number | null = null,
+): Promise<YearView[]> {
+  const now = Date.now();
+  const of = (query: string) =>
+    all(
+      sql.prepare(`${query} WHERE group_id = ?1 AND (?2 IS NULL OR year = ?2)`).bind(groupId, only),
+    );
+  const [stageRows, entryRows, infoRows] = await Promise.all([
+    of('SELECT year, stage, countries, lock_at, joker, result FROM stages'),
+    of('SELECT year, stage, member_id, body, complete FROM entries'),
+    of('SELECT year, host_country, final_date, season, running_order FROM years'),
+  ]);
+  const listed = [...new Set(stageRows.map((row) => int(row, 'year')))].sort((a, b) => b - a);
+  return (only === null ? listed : [only]).map((year) => {
+    const here = (row: Row) => int(row, 'year') === year;
+    const entries = entryRows.filter(here);
+    const info = infoRows.find(here);
     return {
-      stage,
-      ...setup,
-      locked,
-      done: mine.filter((row) => int(row, 'complete') === 1).map((row) => text(row, 'member_id')),
-      entries: mine
-        .filter((row) => locked || text(row, 'member_id') === me)
-        .map((row) => ({
-          member: text(row, 'member_id'),
-          entry: parseStored(text(row, 'body'), (value) => parseEntry(stage, value, setup)),
-        })),
-      result,
+      year,
+      now,
+      info: info ? infoOf(info) : null,
+      stages: stagesOf(stageRows.filter(here)).map((stored) => stageView(stored, entries, me, now)),
     };
   });
-  return { year, now, stages: views };
+}
+
+/** A stage as `me` may see it: everyone's predictions once it is locked, else one's own. */
+function stageView(
+  { stage, setup, result }: StoredStage,
+  rows: Row[],
+  me: string,
+  now: number,
+): StageView {
+  const locked = now >= setup.lockAt;
+  const mine = rows.filter((row) => stageOf(row) === stage);
+  return {
+    stage,
+    ...setup,
+    locked,
+    done: mine.filter((row) => int(row, 'complete') === 1).map((row) => text(row, 'member_id')),
+    entries: mine
+      .filter((row) => locked || text(row, 'member_id') === me)
+      .map((row) => ({
+        member: text(row, 'member_id'),
+        entry: parseStored(text(row, 'body'), (value) => parseEntry(stage, value, setup)),
+      })),
+    result,
+  };
+}
+
+async function yearView(sql: Sql, groupId: string, year: number, me: string): Promise<YearView> {
+  const [found] = await yearViews(sql, groupId, me, year);
+  return found ?? { year, now: Date.now(), info: null, stages: [] };
+}
+
+/** GET /groups/:id/games: the group and all its years at once, for the viewing screens. */
+export async function readGames(request: Request, env: Env, groupId: string): Promise<Response> {
+  const who = await caller(request, env, groupId);
+  allow(who, 'group.read');
+  const [group, years] = await Promise.all([
+    view(env.DB, groupId, who.group.name, who.member.id),
+    yearViews(env.DB, groupId, who.member.id),
+  ]);
+  return json({ group, years });
+}
+
+/** PUT /groups/:id/years/:year: the year's details, set by a manager; set again, replaced. */
+export async function setYear(
+  request: Request,
+  env: Env,
+  groupId: string,
+  year: number,
+): Promise<Response> {
+  const sql = env.DB;
+  const who = await writer(request, env, groupId);
+  allow(who, 'settings.write');
+  const info = await body(request, parseYearInfo);
+  // Details belong to a year the group plays: its stages come first, and are capped.
+  if (!(await stages(sql, groupId, year)).length)
+    throw new HttpError(404, 'No such year', 'not-found');
+  await sql.batch([
+    sql
+      .prepare(
+        `INSERT INTO years (group_id, year, host_country, final_date, season, running_order)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+         ON CONFLICT (group_id, year) DO UPDATE SET
+           host_country = excluded.host_country, final_date = excluded.final_date,
+           season = excluded.season, running_order = excluded.running_order`,
+      )
+      .bind(
+        groupId,
+        year,
+        info.hostCountry,
+        info.date,
+        info.season ? 1 : 0,
+        JSON.stringify(info.runningOrder),
+      ),
+    ...log(sql, groupId, who.member.name, 'year.set', String(year)),
+  ]);
+  return json(await yearView(sql, groupId, year, who.member.id));
 }
 
 export async function listYears(request: Request, env: Env, groupId: string): Promise<Response> {

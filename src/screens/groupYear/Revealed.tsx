@@ -3,6 +3,7 @@ import type { StageView } from '../../../shared/years';
 import { archive } from '../../domain/archive';
 import { badges } from '../../domain/badges';
 import type { Game } from '../../domain/game';
+import { memberName } from '../../domain/groupYear';
 import { playerPieces } from '../../domain/pieces';
 import { standings } from '../../domain/scoring';
 import { scoringEntries } from '../../domain/stats';
@@ -24,8 +25,8 @@ interface Props {
  * scored by the site's own rules (`scoring.ts`, `semis.ts`).
  */
 export function Revealed({ stage, game, members }: Props) {
-  const { t } = useI18n();
-  const names = new Map(members.map((m) => [m.id, m.name]));
+  const { t, language } = useI18n();
+  const names = new Map(members.map((m) => [m.id, memberName(m, language)]));
   const pieces = playerPieces(game, archive.players);
   const index = stage.stage === 'semi-1' ? 0 : 1;
   const semi = stage.stage === 'final' ? undefined : game.semis[index];

@@ -3,11 +3,15 @@
 // Google is stood in for by a tiny server of the browser test's own: it signs in whoever the
 // test says next, so every sign-in goes through the Worker's real flow.
 
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { createServer as createHttpServer } from 'node:http';
 import { createServer as createViteServer } from 'vite';
 
 export const API_PORT = 8788;
 export const GOOGLE_PORT = 8789;
+/** The address whose first sign-in opens the archive's group. */
+export const ARCHIVE_OWNER = 'archive@example.test';
 const CLIENT_ID = 'e2e-client';
 
 export async function startApi() {
@@ -31,6 +35,11 @@ export async function startApi() {
     ACCOUNT_PEPPER: 'e2e-pepper-e2e-pepper-e2e-pepper-e2e-pepper',
     SITE_URL: '',
   };
+  // The archive's group, seeded as every deploy of the Worker does, waiting for its owner.
+  const owner = createHash('sha256').update(ARCHIVE_OWNER).digest('hex');
+  env.DB.raw.exec(
+    readFileSync('worker/seed/archive.sql', 'utf8').replaceAll('__OWNER_EMAIL_HASH__', owner),
+  );
   // Who signs in next: set by the test just before it clicks "Sign in with Google".
   let next = { email: 'someone@example.test', name: 'Someone', sub: 'sub-someone' };
   const base64url = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
@@ -67,7 +76,11 @@ export async function startApi() {
     res.end();
   });
   await new Promise((resolve) => fake.listen(GOOGLE_PORT, 'localhost', resolve));
-  const quiet = console.log;
+  // The Worker's own log line per request (method, path, status) is noise here.
+  const write = console.log;
+  console.log = (...line) => {
+    if (!/^(GET|PUT|POST|DELETE|OPTIONS)$/.test(String(line[0]))) write(...line);
+  };
   const http = createHttpServer(async (req, res) => {
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);
@@ -79,10 +92,7 @@ export async function startApi() {
       headers,
       body: ['GET', 'HEAD'].includes(req.method ?? '') ? undefined : Buffer.concat(chunks),
     });
-    // The Worker's own log line per request is noise here.
-    console.log = () => undefined;
     const answer = await handle(request, env);
-    console.log = quiet;
     res.writeHead(answer.status, Object.fromEntries(answer.headers));
     res.end(Buffer.from(await answer.arrayBuffer()));
   });

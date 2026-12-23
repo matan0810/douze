@@ -1,8 +1,9 @@
 import { archive } from '../../domain/archive';
+import { personPieces } from '../../domain/personPieces';
 import { routeHash } from '../../domain/routes';
 import { careers, gameStandings, rivalries } from '../../domain/stats';
 import { useI18n } from '../../i18n/context';
-import { useGames } from '../../state/context';
+import { useShown } from '../../state/shown';
 import { Icon } from '../../ui/Icon';
 import { PageTitle } from '../../ui/PageTitle';
 import { PlaceBadge } from '../../ui/PlaceBadge';
@@ -13,12 +14,13 @@ import styles from './HistoryScreen.module.css';
 /** Every final with its winner, and the all-time table across them. */
 export function HistoryScreen() {
   const { t, language } = useI18n();
-  const { games, years } = useGames();
+  const { games, years } = useShown();
   const finals = years.flatMap((y) => {
     const game = games.get(y);
     return game ? [game] : [];
   });
   const all = careers(finals);
+  const pieces = personPieces(finals, archive.players);
 
   return (
     <div className={styles.page}>
@@ -97,7 +99,7 @@ export function HistoryScreen() {
                       <span className={styles.who}>
                         <Token
                           name={c.name[language]}
-                          piece={archive.players.find((p) => p.id === c.key)?.piece ?? 'violet'}
+                          piece={pieces.get(c.key) ?? 'violet'}
                           size="sm"
                         />
                         {c.name[language]}
@@ -119,7 +121,7 @@ export function HistoryScreen() {
         )}
       </section>
 
-      <Rivalries rivalries={rivalries(finals)} />
+      <Rivalries rivalries={rivalries(finals)} pieces={pieces} />
     </div>
   );
 }

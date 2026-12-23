@@ -65,8 +65,8 @@ jobs:
         if: steps.ready.outputs.ok == 'true'
         run: npx wrangler d1 migrations apply DB --remote --config worker/wrangler.jsonc
 
-      # The archive as a standard group (worker/seed/archive.sql, from src/data/). Every
-      # statement is INSERT OR IGNORE, so this changes nothing that exists. The owner's name in
+      # The archive as a standard group (worker/seed/archive.sql, from src/data/). It
+      # works once and marks itself done, so a deploy never puts back what someone deleted. The owner's name in
       # it waits for the Google account whose verified email is in the secret
       # ARCHIVE_OWNER_EMAIL: only its SHA-256 goes into the database, and it is deleted the
       # first time that account signs in. Without the secret, the seed waits.

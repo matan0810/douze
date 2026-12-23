@@ -89,7 +89,8 @@ set out below. No name from Google, no email and no internet address.
   with ids replaced by `:id`, no address, header or body. Every answer is `no-store`,
   `nosniff` and sent with no referrer.
 - **The seeded archive group.** The archive (public data) is put in the database as a
-  standard group on deploy (`worker/seed/archive.sql`, only `INSERT OR IGNORE`). Its owner's
+  standard group once (`worker/seed/archive.sql`, which marks itself done), so a later deploy never
+  puts back a person who deleted their account, or their predictions. Its owner's
   name waits for the Google account whose verified email is in the repository secret
   `ARCHIVE_OWNER_EMAIL`: only the SHA-256 of that email goes into the database (the email
   itself is in no file and no table), and it is deleted the first time that account signs in.
@@ -115,6 +116,7 @@ set out below. No name from Google, no email and no internet address.
 | A role doing too much              | One table of capabilities, deny by default, walked cell by cell                                       | unit (`shared/server.test.ts`)                            |
 | Seeing predictions before closing  | Others' predictions are left out of every answer until the close time has passed                      | unit (`worker/src/years.test.ts`), e2e                    |
 | Changing a prediction after it     | The server refuses a prediction once its stage has closed, by its own clock                           | unit (`worker/src/years.test.ts`)                         |
+| A deleted person coming back       | The archive's group is seeded once; a second run changes nothing                                      | unit (`worker/src/seed.test.ts`)                          |
 | A stranger in a group              | An invitation secret; a new link ends the old; joins and wrong secrets capped                         | unit (`worker/src/groups.test.ts`), e2e                   |
 | Taking someone's name              | A name an account holds is never offered or claimed; only a free name is claimed                      | unit (`worker/src/groups.test.ts`), e2e                   |
 | A forged or replayed sign-in       | Single-use state; issuer, audience, expiry, nonce and verified email checked; return only to the site | unit (`worker/src/google.test.ts`)                        |

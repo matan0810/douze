@@ -67,7 +67,8 @@ first time and never replaces it, and seeds the archive group (2024 to 2026, our
 standard group whose owner's name goes to the account with that email when it first signs in.
 The owner opens the group, makes the invitation link and sends it; each of us signs in and
 picks our own name. After the archive changes, `npm run seed` rewrites
-`worker/seed/archive.sql` (a test fails while it is stale).
+`worker/seed/archive.sql` (a test fails while it is stale). A database is seeded once: what
+changes in the archive later does not reach a group already seeded.
 
 How work is done: `CLAUDE.md`. Rules and numbers: `DESIGN.md`. Changes: `CHANGELOG.md`.
 Security: `SECURITY.md`.

@@ -1,11 +1,13 @@
 import { can } from '../../shared/capabilities';
 import { archive } from '../domain/archive';
-import { memberPieces } from '../domain/pieces';
+import { memberName } from '../domain/groupYear';
+import { groupPieces, memberPieces } from '../domain/pieces';
 import { routeHash } from '../domain/routes';
 import { useI18n } from '../i18n/context';
 import { api } from '../net/api';
 import { useAccount } from '../state/account';
 import { clearSession, useSession } from '../state/session';
+import { useShown } from '../state/shown';
 import { Icon } from '../ui/Icon';
 import { Popover } from '../ui/Popover';
 import { Token } from '../ui/Token';
@@ -19,9 +21,15 @@ export function AccountMenu() {
   const toast = useToast();
   const session = useSession();
   const { group } = useAccount();
+  const { source } = useShown();
   if (!session) return null;
-  const name = group?.me.name ?? session.name;
-  const piece = memberPieces([name], archive.players).get(name) ?? 'pink';
+  // The group's own record of them, once it is here: their colour, and their English name.
+  const view = source?.group.id === group?.id ? source?.group : undefined;
+  const name = view ? memberName(view.me, language) : (group?.me.name ?? session.name);
+  const piece =
+    (view
+      ? groupPieces(view.members, archive.players).get(view.me.id)
+      : memberPieces([name], archive.players).get(name)) ?? 'pink';
 
   const signOut = async () => {
     await api.signOut();

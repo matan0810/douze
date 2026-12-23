@@ -9,6 +9,7 @@ import {
   type GroupView,
 } from '../../shared/groups';
 import { isSecret, newId } from '../../shared/ids';
+import { freePiece, isPiece } from '../../shared/pieces';
 import { hashToken, newToken, tokenMatches } from '../../shared/tokens';
 import { accountCode, partFromGroups } from './account';
 import { allow, caller, signedIn, type Caller } from './auth';
@@ -57,7 +58,7 @@ export function log(
   ];
 }
 
-async function view(
+export async function view(
   sql: Sql,
   groupId: string,
   groupName: string,
@@ -65,13 +66,23 @@ async function view(
 ): Promise<GroupView> {
   const rows = await all(
     sql
-      .prepare('SELECT id, name, role FROM members WHERE group_id = ?1 ORDER BY joined_at, id')
+      .prepare(
+        'SELECT id, name, role, name_en, piece FROM members WHERE group_id = ?1 ORDER BY joined_at, id',
+      )
       .bind(groupId),
   );
   const members = rows.map((row) => {
     const role = row.role;
     if (!isRole(role)) throw new HttpError(500, 'Bad stored data');
-    return { id: text(row, 'id'), name: text(row, 'name'), role };
+    const nameEn = textOrNull(row, 'name_en');
+    const piece = row.piece;
+    return {
+      id: text(row, 'id'),
+      name: text(row, 'name'),
+      role,
+      ...(nameEn ? { nameEn } : {}),
+      ...(isPiece(piece) ? { piece } : {}),
+    };
   });
   const me = members.find((m) => m.id === meId);
   if (!me) throw new HttpError(401, 'Not signed in', 'unauthorized');
@@ -104,9 +115,9 @@ export async function createGroup(request: Request, env: Env): Promise<Response>
       .bind(groupId, wanted.group, await hashToken(invite), now),
     sql
       .prepare(
-        "INSERT INTO members (id, group_id, name, role, joined_at, account_id) VALUES (?1, ?2, ?3, 'owner', ?4, ?5)",
+        "INSERT INTO members (id, group_id, name, role, joined_at, account_id, piece) VALUES (?1, ?2, ?3, 'owner', ?4, ?5, ?6)",
       )
-      .bind(memberId, groupId, wanted.me, now, who.account.id),
+      .bind(memberId, groupId, wanted.me, now, who.account.id, freePiece([])),
     ...log(sql, groupId, wanted.me, 'group.create', wanted.group),
   ]);
   await sweep(sql, now);
@@ -203,18 +214,25 @@ export async function join(request: Request, env: Env, groupId: string): Promise
       .bind(groupId, wanted.name),
   );
   if (!held) {
-    const count = await first(
-      sql.prepare('SELECT COUNT(*) AS n FROM members WHERE group_id = ?1').bind(groupId),
+    const others = await all(
+      sql.prepare('SELECT piece FROM members WHERE group_id = ?1').bind(groupId),
     );
-    if (count && int(count, 'n') >= LIMITS.membersPerGroup)
+    if (others.length >= LIMITS.membersPerGroup)
       throw new HttpError(409, 'The group is full', 'group-full');
     const memberId = newId();
     await sql.batch([
       sql
         .prepare(
-          "INSERT INTO members (id, group_id, name, role, joined_at, account_id) VALUES (?1, ?2, ?3, 'member', ?4, ?5)",
+          "INSERT INTO members (id, group_id, name, role, joined_at, account_id, piece) VALUES (?1, ?2, ?3, 'member', ?4, ?5, ?6)",
         )
-        .bind(memberId, groupId, wanted.name, Date.now(), who.account.id),
+        .bind(
+          memberId,
+          groupId,
+          wanted.name,
+          Date.now(),
+          who.account.id,
+          freePiece(others.map((row) => textOrNull(row, 'piece'))),
+        ),
       ...log(sql, groupId, wanted.name, 'member.join', null),
     ]);
     return json({ group: await view(sql, groupId, group.name, memberId) }, 201);

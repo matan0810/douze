@@ -60,6 +60,7 @@ describe("the group's year as a final", () => {
   }));
   const view: YearView = {
     year: 2026,
+    info: null,
     now: 0,
     stages: [
       {

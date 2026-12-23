@@ -1,28 +1,40 @@
+import { isPiece, PIECES, type Piece } from '../../shared/pieces';
+import type { Member } from '../../shared/groups';
 import { sameName, type Game } from './game';
 import type { Player } from './types';
 
+export { isPiece, PIECES, type Piece };
+
 /**
- * Each player's game piece: a colour that is theirs on every screen and every year
- * (DESIGN.md, section 2). The archive's players name theirs in players.json; a player added
- * on a device takes the first one nobody in that final has, in the order of the final.
+ * Everyone's piece in a final: the one the group keeps for them, or the archive's
+ * (players.json), and for a player added on a device the first one nobody in it has.
  */
-export const PIECES = ['pink', 'cyan', 'violet', 'gold', 'lime', 'coral', 'sky', 'orange'] as const;
-export type Piece = (typeof PIECES)[number];
-
-export function isPiece(value: unknown): value is Piece {
-  return PIECES.some((piece) => piece === value);
-}
-
 export function playerPieces(game: Game, archive: readonly Player[]): Map<string, Piece> {
   const own = new Map(archive.flatMap((p) => (p.piece ? [[p.id, p.piece] as const] : [])));
+  const kept = new Map(game.players.map((p) => [p.id, p.piece]));
   return deal(
     game.players.map((p) => p.id),
-    (id) => own.get(id),
+    (id) => kept.get(id) ?? own.get(id),
+  );
+}
+
+/** The pieces of a group's members, by id: the ones it keeps, and a free one for the rest. */
+export function groupPieces(
+  members: readonly Member[],
+  archive: readonly Player[],
+): Map<string, Piece> {
+  const byId = new Map(members.map((m) => [m.id, m]));
+  return deal(
+    members.map((m) => m.id),
+    (id) => {
+      const member = byId.get(id);
+      return member?.piece ?? archive.find((p) => sameName(p.name, member?.name ?? ''))?.piece;
+    },
   );
 }
 
 /**
- * The pieces of a group's members, by name, in the order they joined: the archive's players
+ * The pieces of names not yet joined, by name, in the order they joined: the archive's players
  * keep theirs, whatever the group.
  */
 export function memberPieces(
