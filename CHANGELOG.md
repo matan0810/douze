@@ -15,7 +15,7 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ## [Unreleased]
 
-## [0.7.0] - 2026-11-28
+## [0.8.0] - 2026-12-23
 
 ### Added
 
@@ -35,6 +35,8 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 - Groups made before sign-in (on phones, with no account) are no longer reachable: open a new
   group. An admin now _frees_ a name (a wrong claim) instead of signing a phone out.
+
+## [0.7.0] - 2026-11-28
 
 ### Removed
 
