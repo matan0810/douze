@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { scenes, told } from '../../domain/ceremony';
 import { UNKNOWN } from '../../domain/marks';
 import { praises } from '../../domain/praise';
@@ -21,7 +21,8 @@ import { showOf, useSceneLight } from './sceneLight';
 export function RevealScreen({ year }: { year: number }) {
   const { t, language } = useI18n();
   const game = useShownGame(year);
-  const me = useShown().source?.group.me.id;
+  const { source, onWatched } = useShown();
+  const me = source?.group.me.id;
   const marks = useMarks();
   const [at, setAt] = useState(0);
   const [card, setCard] = useState<string>();
@@ -46,6 +47,13 @@ export function RevealScreen({ year }: { year: number }) {
   );
   const scene = list[at];
   useSceneLight(scene, list[at + 1], cast);
+
+  // Once the champion is on the stage there is nothing left to keep from this device.
+  const over = scene?.kind === 'person' && scene.rank === 1;
+  const watched = useEffectEvent(() => onWatched(year));
+  useEffect(() => {
+    if (over) watched();
+  }, [over]);
 
   if (!cast) return null;
   if (!scene)

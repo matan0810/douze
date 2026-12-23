@@ -8,7 +8,9 @@ import { playerPieces } from '../../domain/pieces';
 import { standings } from '../../domain/scoring';
 import { scoringEntries } from '../../domain/stats';
 import { semiStandings } from '../../domain/semis';
+import { routeHash } from '../../domain/routes';
 import { useI18n } from '../../i18n/context';
+import { useShown } from '../../state/shown';
 import { Leaderboard } from '../results/Leaderboard';
 import { SemiBoard } from '../semi/SemiBoard';
 import { EntryList } from './EntryList';
@@ -26,6 +28,7 @@ interface Props {
  */
 export function Revealed({ stage, game, members }: Props) {
   const { t, language } = useI18n();
+  const { waiting } = useShown();
   const names = new Map(members.map((m) => [m.id, memberName(m, language)]));
   const pieces = playerPieces(game, archive.players);
   const index = stage.stage === 'semi-1' ? 0 : 1;
@@ -33,7 +36,14 @@ export function Revealed({ stage, game, members }: Props) {
   if (!stage.entries.length) return <p className="empty frame">{t.groupYear.nobody}</p>;
 
   const board =
-    stage.stage === 'final' && game.result ? (
+    stage.stage === 'final' && game.year === waiting ? (
+      <a
+        className="btn btn-primary"
+        href={routeHash({ name: 'final', year: game.year, view: 'reveal' })}
+      >
+        {t.reveal.open}
+      </a>
+    ) : stage.stage === 'final' && game.result ? (
       <Leaderboard
         year={game.year}
         table={standings(scoringEntries(game), game.result, game.finalists, game.options.joker)}

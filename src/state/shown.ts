@@ -15,6 +15,10 @@ export interface Shown {
   years: number[];
   /** The group they are of, as the server sent it. */
   source?: GroupGames;
+  /** The final whose end is not given away yet (`watched.ts`), on every one of these screens. */
+  waiting?: number;
+  /** Its ceremony was watched to the champion, or skipped. */
+  onWatched: (year: number) => void;
   reload: () => void;
 }
 

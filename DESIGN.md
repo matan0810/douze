@@ -259,6 +259,13 @@ the whole site is their group.
   A card opened before step 4 shows only what was predicted, so nothing is given away.
   Applause is counted on the device and is not kept.
 
+- **The invitation** (`src/state/watched.ts`; the owner, 2026-12-23): the end of a final is not given
+  away before its ceremony. Until the champion is shown on this device, or _Straight to the
+  results_ is chosen, the results, the players' cards, the statistics and the season are an
+  invitation to the ceremony; the home page invites to it, and its podium, all the years and the
+  group's year leave that final out. Only the newest year waits, per group: once the next year opens, it is history.
+  A new device asks once more.
+
 - **Stages**: a year with semis shows chips above the champion, _Final · Semi-final 1 ·
   Semi-final 2 · Season_.
 - **Semi-final** (per year and semi): who qualified, lit (read only, like the final's

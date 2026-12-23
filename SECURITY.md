@@ -13,6 +13,7 @@ Update it whenever any of these change (CLAUDE.md, section 4).
 | `eurorank:session`              | The signed-in session: a token and the first name         |
 | `eurorank:kept`                 | Years whose predictions the person chose to keep here     |
 | `eurorank:group`                | The group on show, by its id                              |
+| `eurorank:watched`              | The newest final whose ceremony was watched, per group    |
 | `eurorank:invites`              | The invitation links this device made, per group          |
 
 Every value read back is parsed and checked (`src/hooks/storage.ts`,

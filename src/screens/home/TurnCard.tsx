@@ -4,6 +4,7 @@ import { comingYear } from '../../domain/yearSetup';
 import { routeHash } from '../../domain/routes';
 import { useI18n } from '../../i18n/context';
 import { useIsAdmin } from '../../state/account';
+import { useShown } from '../../state/shown';
 import { Countdown } from './Countdown';
 import styles from './GroupHome.module.css';
 
@@ -13,9 +14,15 @@ export function TurnCard({ source }: { source: GroupGames }) {
   const turn = myTurn(source, comingYear(new Date()));
   // A year is the site's admin's to open and to fill, for every group; the rest wait for it.
   const admin = useIsAdmin();
+  const { waiting } = useShown();
   const setup = routeHash({ name: 'adminYear', year: turn.year });
   const mine = routeHash({ name: 'mine' });
-  const card = (title: string, text: string, link?: { href: string; label: string }) => (
+  const card = (
+    title: string,
+    text: string,
+    link?: { href: string; label: string },
+    year: number = turn.year,
+  ) => (
     <section className={styles.turn}>
       {link && (
         <a className={`stage-cta ${styles.go}`} href={link.href}>
@@ -26,7 +33,7 @@ export function TurnCard({ source }: { source: GroupGames }) {
         <Countdown />
         <h2 className={styles.title}>{title}</h2>
         <p className={styles.small}>
-          {t.eurovision(turn.year)}
+          {t.eurovision(year)}
           {'stage' in turn &&
             turn.stage !== 'final' &&
             ` · ${t.stage.semi(turn.stage === 'semi-1' ? 1 : 2)}`}
@@ -36,6 +43,13 @@ export function TurnCard({ source }: { source: GroupGames }) {
       </div>
     </section>
   );
+  if (waiting !== undefined)
+    return card(
+      t.invite.title,
+      t.invite.short,
+      { href: routeHash({ name: 'final', year: waiting, view: 'reveal' }), label: t.reveal.open },
+      waiting,
+    );
   switch (turn.kind) {
     case 'next':
       return card(

@@ -32,7 +32,9 @@ export function GroupPodium({ source }: { source: GroupGames }) {
   const { t, language } = useI18n();
   const shown = useShown();
   const marks = useMarks();
-  const found = podium(shown.games.values());
+  // A final whose ceremony waits counts for nothing yet: the titles would tell who won.
+  const told = [...shown.games.values()].filter((g) => g.year !== shown.waiting);
+  const found = podium(told);
   const year = resultYear(shown);
 
   if (!found || year === undefined) {
@@ -58,12 +60,10 @@ export function GroupPodium({ source }: { source: GroupGames }) {
 
   const href = (id: string) => {
     // Their table of the last final they were scored in.
-    const last = shown.years.find(
-      (y) =>
-        shown.games.get(y)?.result &&
-        shown.games.get(y)?.players.some((p) => p.id === id && p.order.length),
-    );
-    return routeHash({ name: 'player', year: last ?? year, id });
+    const last = told
+      .filter((g) => g.result && g.players.some((p) => p.id === id && p.order.length))
+      .map((g) => g.year);
+    return routeHash({ name: 'player', year: last.length ? Math.max(...last) : year, id });
   };
   const first = found.rows.slice(0, 3);
   const rest = found.rows.slice(3);

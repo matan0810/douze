@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import type { GroupGames } from '../shared/groups';
 import { routeHash, semiIndex, type FinalView, type Route } from './domain/routes';
 import { useRoute } from './hooks/useRoute';
 import { useI18n } from './i18n/context';
@@ -20,6 +19,7 @@ import { GroupPlan } from './screens/plan/GroupPlan';
 import { RevealScreen } from './screens/reveal/RevealScreen';
 import { SeasonScreen } from './screens/season/SeasonScreen';
 import { SemiScreen } from './screens/semi/SemiScreen';
+import { Invitation } from './screens/results/Invitation';
 import { ResultsScreen } from './screens/results/ResultsScreen';
 import { StatsScreen } from './screens/stats/StatsScreen';
 import { useAccount, useIsAdmin, type Account } from './state/account';
@@ -94,7 +94,7 @@ export function App() {
     <div className={styles.app}>
       <NavBar route={route} year={shown.games.has(year) ? year : latest} />
       <main className={styles.main}>
-        {gate(route, account, shown) ?? screen(route, known, shown.source, admin)}
+        {gate(route, account, shown) ?? screen(route, known, shown, admin)}
       </main>
       <footer className={styles.footer}>
         <span>{t.brand}</span>
@@ -130,7 +130,10 @@ function gate(route: Route, { state, reload: retry }: Account, shown: Shown) {
   return undefined;
 }
 
-function screen(route: Route, known: boolean, source: GroupGames | undefined, admin: boolean) {
+/** The views of a final that say how it ended: before its ceremony they are an invitation. */
+const ENDINGS: readonly FinalView[] = ['table', 'stats', 'season'];
+
+function screen(route: Route, known: boolean, { source, waiting }: Shown, admin: boolean) {
   const home = source ? <GroupHome source={source} /> : null;
   switch (route.name) {
     case 'home':
@@ -165,6 +168,8 @@ function screen(route: Route, known: boolean, source: GroupGames | undefined, ad
     case 'final':
     case 'player':
       if (!known) return home;
+      if (route.year === waiting && (route.name === 'player' || ENDINGS.includes(route.view)))
+        return <Invitation year={route.year} />;
       if (route.name === 'player')
         return <ResultsScreen key={route.year} year={route.year} open={route.id} />;
       if (route.view === 'stats') return <StatsScreen key={route.year} year={route.year} />;

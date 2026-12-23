@@ -546,6 +546,12 @@ const he = {
     joker: (name: string) => `ג'וקר: ${name}`,
     jokerHint: "סמנו ג'וקר אחד: הנקודות עליו נספרות פעמיים",
   },
+  invite: {
+    title: 'התוצאות הגיעו',
+    short: 'טקס החשיפה מחכה לך',
+    text: 'מי דייק, מי הפתיע ומי לוקח את האליפות? טקס החשיפה מחכה לך.',
+    skip: 'ישר לתוצאות',
+  },
   results: {
     title: 'תוצאות',
     none: 'עוד אין תוצאה. היא תופיע כאן כשהדירוג הרשמי יוזן.',
@@ -1212,6 +1218,12 @@ const en: Strings = {
     suggestions: 'Suggestions',
     joker: (name) => `Joker: ${name}`,
     jokerHint: 'Mark one joker: its points count twice',
+  },
+  invite: {
+    title: 'The results are in',
+    short: 'the reveal is waiting for you',
+    text: 'Who got it right, who surprised, and who takes the title? The reveal is waiting for you.',
+    skip: 'Straight to the results',
   },
   results: {
     title: 'Results',

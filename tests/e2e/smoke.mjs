@@ -90,6 +90,34 @@ async function main() {
     const bar = page.getByRole('banner');
     await bar.getByRole('link', { name: 'הבית' }).click();
     const podium = page.getByRole('region', { name: 'הפודיום של הקבוצה' });
+    // Until the ceremony is watched here, nothing says who won 2026: Matan's only title.
+    await page.getByRole('heading', { level: 2, name: 'התוצאות הגיעו' }).waitFor();
+    await podium.getByText('שתי אליפויות').waitFor();
+    assert.equal(await podium.getByText('אליפות אחת').count(), 0);
+    for (const hidden of ['/2026', '/2026/stats', '/2026/season']) {
+      await page.goto(`${base}${hidden}`);
+      await page.getByRole('heading', { level: 1, name: 'התוצאות הגיעו' }).waitFor();
+      assert.equal(
+        await page
+          .getByRole('main')
+          .getByText(/158|מתן/)
+          .count(),
+        0,
+        `${hidden} keeps the secret`,
+      );
+    }
+    await page.goto(`${base}/history`);
+    const sealed = page.getByRole('listitem').filter({ hasText: '2026' });
+    await sealed.getByText('טקס החשיפה מחכה לך').waitFor();
+    assert.equal(await page.getByText(/158/).count(), 0, 'the history keeps the secret');
+    await page.goto(`${base}/2026`);
+    await page.getByRole('button', { name: 'ישר לתוצאות' }).click();
+    await page.getByRole('heading', { level: 1, name: 'מתן' }).waitFor();
+    await page.reload();
+    await page.getByRole('heading', { level: 1, name: 'מתן' }).waitFor();
+    await bar.getByRole('link', { name: 'הבית' }).click();
+    step('invitation: the end is kept until the ceremony, everywhere, or skipped for good');
+
     for (const [i, [name, titles]] of [
       ['אורי', 'שתי אליפויות'],
       ['מתן', 'אליפות אחת'],
@@ -144,7 +172,11 @@ async function main() {
     assert.equal((await download).suggestedFilename(), 'douze-2026.png');
     step('results: the table as an image');
 
-    await page.getByRole('link', { name: /טקס החשיפה/ }).click();
+    // As on a device that has not watched it yet: the ceremony itself opens the results.
+    await page.evaluate(() => localStorage.removeItem('eurorank:watched'));
+    await page.reload();
+    await page.getByRole('heading', { level: 1, name: 'התוצאות הגיעו' }).waitFor();
+    await page.getByRole('link', { name: 'טקס החשיפה' }).click();
     await atHash(page, '#/2026/reveal');
     const reveal = page.getByRole('main');
     const on = (name) => reveal.getByRole('button', { name, exact: true }).click();
@@ -190,6 +222,8 @@ async function main() {
     assert.equal(await reveal.getByRole('listitem').count(), 3);
     await on('עוד פעם');
     await title(/שלושה שחקנים/);
+    await page.goto(`${base}/2026`);
+    await page.getByRole('heading', { level: 1, name: 'מתן' }).waitFor();
     step('reveal: country by country to the winner, then the players, up to the champion');
 
     await page.goto(`${base}/2026/semi-1`);
@@ -675,6 +709,13 @@ async function main() {
   await official.getByRole('button', { name: 'שמירת התוצאה' }).click();
   await night.getByRole('button', { name: 'תיקון התוצאה' }).waitFor();
   await adi.reload();
+  // The group's page keeps the end too, until its ceremony is watched or skipped.
+  await adi.getByRole('main').getByRole('link', { name: 'טקס החשיפה' }).waitFor();
+  assert.equal(await adi.getByText('4 בול').count(), 0);
+  await adi.goto(`${base}/2027`);
+  await adi.getByRole('button', { name: 'ישר לתוצאות' }).click();
+  await adi.getByRole('table', { name: 'מה ניחשנו, ומה קרה' }).waitFor();
+  await adi.goBack();
   await adi.getByText('4 בול').waitFor();
   // The semi: closed, its qualifiers entered, and the season adds it up.
   await semi.getByRole('button', { name: 'סגירת הניחושים עכשיו' }).click();
@@ -685,6 +726,9 @@ async function main() {
   await semi.getByRole('button', { name: 'שמירה', exact: true }).click();
   await semi.getByRole('button', { name: 'עריכה' }).waitFor();
   step('admin: a stage closed and its result entered once, and every group has its table');
+  await page.goto(`${base}/2027/season`);
+  await page.getByRole('button', { name: 'ישר לתוצאות' }).click();
+  await page.getByRole('heading', { level: 1, name: 'מתן' }).waitFor();
   await page.goto(`${base}/2027/season`);
   await page.getByRole('table').getByRole('row', { name: /מתן/ }).getByText('+5').waitFor();
   await page.goto(`${base}/2027`);

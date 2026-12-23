@@ -14,12 +14,14 @@ import styles from './HistoryScreen.module.css';
 /** Every final with its winner, and the all-time table across them. */
 export function HistoryScreen() {
   const { t, language } = useI18n();
-  const { games, years } = useShown();
+  const { games, years, waiting } = useShown();
   const finals = years.flatMap((y) => {
     const game = games.get(y);
     return game ? [game] : [];
   });
-  const all = careers(finals);
+  // A final whose ceremony waits is in the list, and its winner nowhere.
+  const told = finals.filter((g) => g.year !== waiting);
+  const all = careers(told);
   const pieces = personPieces(finals, archive.players);
 
   return (
@@ -38,7 +40,8 @@ export function HistoryScreen() {
         </h2>
         <ul className={styles.years}>
           {finals.map((game) => {
-            const top = gameStandings(game).filter((s) => s.rank === 1);
+            const waits = game.year === waiting;
+            const top = waits ? [] : gameStandings(game).filter((s) => s.rank === 1);
             const names = top.map(
               (s) => game.players.find((p) => p.id === s.player)?.name[language] ?? s.player,
             );
@@ -55,6 +58,8 @@ export function HistoryScreen() {
                         <Icon name="crown" size={15} />
                         {t.history.winnerOf(names.join(' · '), top[0].total)}
                       </>
+                    ) : waits ? (
+                      t.invite.short
                     ) : (
                       t.history.noResult
                     )}
@@ -121,7 +126,7 @@ export function HistoryScreen() {
         )}
       </section>
 
-      <Rivalries rivalries={rivalries(finals)} pieces={pieces} />
+      <Rivalries rivalries={rivalries(told)} pieces={pieces} />
     </div>
   );
 }
