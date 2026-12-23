@@ -117,11 +117,15 @@ export class Stage {
     window.addEventListener('resize', wake);
     window.addEventListener('scroll', wake, { passive: true });
     this.still.addEventListener('change', wake);
+    // The page can move the ball's place with no scroll and no resize, as when more of it loads.
+    const page = new ResizeObserver(wake);
+    page.observe(document.body);
     wake();
     return () => {
       window.removeEventListener('resize', wake);
       window.removeEventListener('scroll', wake);
       this.still.removeEventListener('change', wake);
+      page.disconnect();
       cancelAnimationFrame(this.frame);
       this.frame = 0;
       this.canvases = undefined;
@@ -152,6 +156,8 @@ export class Stage {
       this.look = look;
       this.into = 0;
       this.boost = 1;
+      // What was painted while the picture was on its way still showed the old one.
+      this.painted = '';
       this.wake();
     });
   }
