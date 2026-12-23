@@ -11,6 +11,9 @@
   min-height: 390px;
   margin-inline: auto;
   padding-block-end: 14px;
+  /* To the edges of a phone, where the glow of a ball is cut: it must not widen the page. */
+  padding-inline: var(--gutter);
+  overflow-x: clip;
 }
 
 .screen > :global(.stage-cta),

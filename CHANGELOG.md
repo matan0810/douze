@@ -48,6 +48,10 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 - A country taken out of a year and put back returns to its place in everyone's prediction.
 - Predictions kept on a device are offered for a move only into years the group plays.
 
+### Fixed
+
+- _All the years_ fits the narrowest phones in English.
+
 ## [0.9.0] - 2026-12-23
 
 ### Added

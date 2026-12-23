@@ -18,6 +18,10 @@ describe('fit', () => {
     expect(fit('', 80)).toContain('80px');
   });
 
+  it('leaves room for what stands beside it', () => {
+    expect(fit('Matan', 200, 0.5)).toBe(fit('MatanMatan', 200));
+  });
+
   it('keeps every country readable on the narrowest phone', () => {
     for (const { name } of countryById.values())
       for (const text of [name.he, name.en]) expect(at(text, 100, 288)).toBeGreaterThan(24);

@@ -2,8 +2,13 @@ import type { Mark } from '../../domain/marks';
 import { routeHash } from '../../domain/routes';
 import type { Standing } from '../../domain/scoring';
 import { useI18n } from '../../i18n/context';
+import { fit } from '../../stage/fit';
 import { Token } from '../../ui/Token';
 import styles from './Standings.module.css';
+
+/** What the points beside the name leave it, and the letters after which it takes two lines. */
+const BESIDE_POINTS = 0.6;
+const ONE_LINE = 14;
 
 interface Props {
   year: number;
@@ -24,7 +29,12 @@ export function Standings({ year, table, me, names, mark }: Props) {
   if (!champion) return null;
   const title = new Intl.ListFormat(language, { type: 'conjunction' }).format(first.map(name));
   const heading = (
-    <h1 className={`stage-title ${styles.name} ${title.length > 6 ? styles.long : ''}`}>{title}</h1>
+    <h1
+      className={`stage-title ${styles.name}`}
+      style={{ fontSize: fit(title.slice(0, ONE_LINE), 138, BESIDE_POINTS) }}
+    >
+      {title}
+    </h1>
   );
 
   return (

@@ -64,9 +64,9 @@ async function main() {
     return { context, page };
   };
   const noOverflow = async (page, where) => {
-    const extra = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
-    );
+    // Against the device's own width: a phone widens its window to whatever sticks out.
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+    const extra = wide - page.viewportSize().width;
     assert.ok(extra <= 0, `${where}: the page is ${extra}px wider than the screen`);
   };
 
