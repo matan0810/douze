@@ -63,6 +63,8 @@ async function main() {
     });
     const talk = { waiting: new Set(), last: 0 };
     const heard = (change) => (request) => {
+      // What a page leaves behind when it is loaded anew may never report its end.
+      if (change === 'add' && request.isNavigationRequest()) talk.waiting.clear();
       talk.waiting[change](request);
       talk.last = Date.now();
     };
@@ -78,7 +80,7 @@ async function main() {
   const settled = async (page, until = Date.now() + 15_000) => {
     const { waiting, last } = talks.get(page);
     if (!waiting.size && Date.now() - last > 250) return;
-    assert.ok(Date.now() < until, 'the page never stops asking the server');
+    assert.ok(Date.now() < until, `still waiting for ${[...waiting].map((r) => r.url())}`);
     await new Promise((resolve) => setTimeout(resolve, 50));
     return settled(page, until);
   };
