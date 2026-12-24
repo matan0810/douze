@@ -20,7 +20,7 @@ const BESIDE = 4;
 export function SemiCountries({ semi, me, names, mark }: Props) {
   const { t, language } = useI18n();
   const all = believers(semi);
-  const row = ({ country, players }: (typeof all)[number]) => {
+  const row = ({ country, players, eleventh }: (typeof all)[number]) => {
     // Mine first: in a large group only a few are drawn.
     const sorted = [...players].sort((a, b) => Number(b === me) - Number(a === me));
     const shown = sorted.length > BESIDE ? sorted.slice(0, BESIDE - 1) : sorted;
@@ -30,7 +30,14 @@ export function SemiCountries({ semi, me, names, mark }: Props) {
         <strong>{countryName(country, language)}</strong>
         <span className={styles.who}>
           {shown.map((id) => (
-            <Token key={id} mark={mark(id)} size="sm" />
+            <span key={id} className={styles.person}>
+              <Token mark={mark(id)} size="sm" />
+              {eleventh.includes(id) && (
+                <span className={`${styles.eleventh} stage-hit`} aria-hidden="true">
+                  11
+                </span>
+              )}
+            </span>
           ))}
           {sorted.length > shown.length && (
             <span className="num" aria-hidden="true">
@@ -38,7 +45,12 @@ export function SemiCountries({ semi, me, names, mark }: Props) {
             </span>
           )}
           <span className="visually-hidden">
-            {sorted.map((id) => names.get(id) ?? id).join(', ')}
+            {sorted
+              .map((id) => {
+                const name = names.get(id) ?? id;
+                return eleventh.includes(id) ? `${name} (${t.semi.reserve})` : name;
+              })
+              .join(', ')}
           </span>
         </span>
       </li>

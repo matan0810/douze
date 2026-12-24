@@ -259,6 +259,12 @@ async function main() {
     await stage.getByText('18', { exact: true }).waitFor();
     const through = stage.getByRole('region', { name: 'מי עלה' });
     assert.equal(await through.getByRole('listitem').count(), 10);
+    // Who had a country in 11th place is told from who had it among the ten.
+    await through
+      .getByText(/\(מקום 11\)/)
+      .first()
+      .waitFor({ state: 'attached' });
+    assert.ok((await through.getByText('11', { exact: true }).count()) > 0);
     // A tap on a player opens what they picked: ten and the eleventh.
     await stage.getByRole('button', { name: /עדי/ }).click();
     const picked = page.getByRole('dialog', { name: 'עדי' });

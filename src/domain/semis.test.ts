@@ -143,9 +143,9 @@ describe('who believed in each country of a semi', () => {
       ],
     };
     expect(believers(semi)).toEqual([
-      { country: 'a', qualified: true, players: ['x', 'y'] },
-      { country: 'b', qualified: true, players: ['x', 'y'] },
-      { country: 'c', qualified: false, players: ['x', 'y'] },
+      { country: 'a', qualified: true, players: ['x', 'y'], eleventh: ['x'] },
+      { country: 'b', qualified: true, players: ['x', 'y'], eleventh: [] },
+      { country: 'c', qualified: false, players: ['x', 'y'], eleventh: ['y'] },
     ]);
     expect(believers({ ...semi, qualifiers: null })[0]?.qualified).toBeNull();
   });
@@ -156,5 +156,14 @@ describe('who believed in each country of a semi', () => {
     const full = semi.predictions.filter((p) => isCompletePick(p, semi)).length;
     const named = believers(semi).reduce((sum, c) => sum + c.players.length, 0);
     expect(named).toBe(full * 11);
+  });
+
+  it('2026, semi 2: tells the eleventh of each from their ten', () => {
+    const semi = archive.editions.find((e) => e.year === 2026)?.semis?.[1];
+    if (!semi) throw new Error('no semi');
+    const eleventh = (id: string) => believers(semi).find((c) => c.country === id)?.eleventh;
+    expect(eleventh('cyprus')).toEqual(['ori']);
+    expect(eleventh('malta')).toEqual(['matan']);
+    expect(eleventh('bulgaria')).toEqual([]);
   });
 });

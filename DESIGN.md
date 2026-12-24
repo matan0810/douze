@@ -313,7 +313,8 @@ the whole site is their group.
   Semi-final 2 · Season_.
 - **Semi-final** (per year and semi): its champion on the ball, everyone after them in a row, and the
   semi's countries: who qualified and who stayed out, the most believed in first, each with whoever
-  had named it (`believers`; me first, up to four and then a number). A tap on a player opens their
+  had named it (`believers`; me first, up to four and then a number), a gold _11_ on whoever
+  had it in 11th place. A tap on a player opens their
   card: the ten and the eleventh, lit where they were right. The pick itself is made in _My
   prediction_ by tapping (the first ten taps go through, the next is 11th; a tap on a chosen
   country takes it back).

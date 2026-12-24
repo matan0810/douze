@@ -15,6 +15,11 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ## [Unreleased]
 
+### Fixed
+
+- A semi-final's page marks who had a country in 11th place, with a gold 11 on their ball. Until now only
+  the player's card said so.
+
 ## [0.12.0] - 2026-12-24
 
 ### Added

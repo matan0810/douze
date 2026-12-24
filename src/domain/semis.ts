@@ -96,17 +96,21 @@ export interface Believed {
   qualified: boolean | null;
   /** Whoever named it, among the ten or as the eleventh. */
   players: string[];
+  /** Those of them who had it as the eleventh, which is worth less. */
+  eleventh: string[];
 }
 
 /** Every country of a semi and who said it would qualify, the most believed in first. */
 export function believers(semi: Semi): Believed[] {
+  const complete = semi.predictions.filter((p) => isCompletePick(p, semi));
   return semi.countries
     .map((country) => ({
       country,
       qualified: semi.qualifiers && semi.qualifiers.includes(country),
-      players: semi.predictions
-        .filter((p) => isCompletePick(p, semi) && [...p.picks, p.reserve].includes(country))
+      players: complete
+        .filter((p) => [...p.picks, p.reserve].includes(country))
         .map((p) => p.player),
+      eleventh: complete.filter((p) => p.reserve === country).map((p) => p.player),
     }))
     .sort((a, b) => b.players.length - a.players.length);
 }
