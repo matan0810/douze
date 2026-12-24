@@ -36,13 +36,25 @@ export function planOrder(game: Pick<Game, 'finalists' | 'runningOrder'>): strin
   return [...running, ...game.finalists.filter((id) => !running.includes(id))];
 }
 
+/** The song after this one in the running order; with none on stage yet, the first. */
+export function songAfter(order: readonly string[], now: string | undefined): string | undefined {
+  return now === undefined ? order[0] : order[order.indexOf(now) + 1];
+}
+
 /**
- * The next song to place: the next in the running order not placed or skipped; after the
+ * The next song to place: the one on stage now, if the admin says which and it still waits
+ * for its place (one skipped waits for the end); otherwise the next in the running order not placed or skipped; after the
  * last, the skipped ones, in the order they were skipped. Undefined once all are placed.
  */
-export function nextSong(plan: Plan, order: readonly string[]): string | undefined {
+export function nextSong(
+  plan: Plan,
+  order: readonly string[],
+  onStage?: string,
+): string | undefined {
   const placed = new Set(plan.placed);
   const skipped = new Set(plan.skipped);
+  if (onStage && order.includes(onStage) && !placed.has(onStage) && !skipped.has(onStage))
+    return onStage;
   return (
     order.find((id) => !placed.has(id) && !skipped.has(id)) ??
     plan.skipped.find((id) => !placed.has(id))

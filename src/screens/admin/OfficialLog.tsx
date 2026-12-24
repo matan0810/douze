@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { OfficialLogEntry } from '../../../shared/official';
+import { isId } from '../../../shared/ids';
 import { isStage } from '../../../shared/years';
 import { useI18n } from '../../i18n/context';
 import { officialApi } from '../../net/api';
@@ -15,6 +16,7 @@ export function OfficialLog() {
   const [entries, setEntries] = useState<OfficialLogEntry[] | null>(null);
   const when = new Intl.DateTimeFormat(language, { dateStyle: 'short', timeStyle: 'short' });
   const subject = (raw: string) => {
+    if ([raw].some(isId)) return <bdi>{raw}</bdi>;
     const [year = '', stage] = raw.split(' ');
     return isStage(stage) ? `${stageName(stage)} ${year}` : year;
   };

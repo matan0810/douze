@@ -116,6 +116,7 @@ export default defineConfig(({ mode }) => ({
   ],
   define: {
     __APP_VERSION__: JSON.stringify(version),
+    __BUILT_AT__: String(Date.now()),
   },
   // GitHub Pages serves a project site at /<repository>/; package.json's name is the repository.
   base: `/${name}/`,

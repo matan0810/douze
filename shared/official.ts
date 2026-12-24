@@ -144,13 +144,22 @@ export const OFFICIAL_ACTIONS = [
   'stage.close',
   'result.set',
   'result.clear',
+  'message.set',
+  'message.clear',
+  'songs.start',
+  'songs.end',
+  'groups.pause',
+  'groups.resume',
+  'signIn.pause',
+  'signIn.resume',
+  'group.handover',
 ] as const;
 export type OfficialAction = (typeof OFFICIAL_ACTIONS)[number];
 
 export interface OfficialLogEntry {
   at: number;
   action: OfficialAction;
-  /** The year, and the stage when there is one: `2027 final`. */
+  /** The year, and the stage when there is one: `2027 final`; a group's id; or nothing. */
   subject: string;
 }
 

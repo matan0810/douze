@@ -18,6 +18,7 @@ import type { Env } from './env';
 import { HttpError, json, readJson } from './http';
 import { isAdmin } from './official';
 import { address, hit, sweep } from './rate';
+import { isPaused } from './site';
 import { all, first, int, text, textOrNull, type Sql, type Statement } from './sql';
 
 /**
@@ -95,6 +96,7 @@ export async function view(
 export async function createGroup(request: Request, env: Env): Promise<Response> {
   const sql = env.DB;
   const who = await signedIn(request, env);
+  if (await isPaused(sql, 'groups')) throw new HttpError(503, 'No new groups now', 'paused');
   await hit(env, 'create', address(request), LIMITS.groupsPerAddressPerDay, DAY);
   await hit(env, 'write', who.tokenHash, LIMITS.writesPerMinute, 60);
   const wanted = await body(request, parseCreateGroup);

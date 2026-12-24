@@ -9,13 +9,20 @@ import { Loading } from '../../ui/Loading';
 import { PageTitle } from '../../ui/PageTitle';
 import list from '../groups/Groups.module.css';
 import styles from './Admin.module.css';
+import { Brakes } from './Brakes';
+import { Health } from './Health';
+import { MessageForm } from './MessageForm';
 import { OfficialLog } from './OfficialLog';
+import { SiteNumbers } from './SiteNumbers';
 import { useOfficial } from './useOfficial';
+import { useOverview } from './useOverview';
 
-/** The site's admin: the official years, each prepared once and played by every group. */
+/** The site's admin: the official years, played by every group, and the site as a whole. */
 export function AdminScreen() {
   const { t } = useI18n();
   const { state, reload } = useOfficial();
+  const whole = useOverview();
+  const { overview, error } = whole;
   if (state.kind === 'loading') return <Loading />;
   if (state.kind === 'failed') return <Failed error={state.error} onRetry={() => void reload()} />;
 
@@ -72,7 +79,16 @@ export function AdminScreen() {
             </span>
           </a>
         </section>
+        {error && <Failed error={error} onRetry={() => void whole.reload()} />}
+        {overview && (
+          <>
+            <SiteNumbers overview={overview} />
+            <MessageForm {...whole} />
+            <Health overview={overview} />
+          </>
+        )}
         <OfficialLog />
+        <Brakes {...whole} />
       </div>
     </div>
   );

@@ -4,6 +4,7 @@ import { useRoute } from './hooks/useRoute';
 import { useI18n } from './i18n/context';
 import { RehearsalBar } from './layout/RehearsalBar';
 import { NavBar } from './layout/NavBar';
+import { SiteMessage } from './layout/SiteMessage';
 import { AdminScreen } from './screens/admin/AdminScreen';
 import { RehearsalScreen } from './screens/admin/RehearsalScreen';
 import { AdminYearScreen } from './screens/admin/AdminYearScreen';
@@ -35,6 +36,13 @@ import styles from './App.module.css';
 
 function yearOf(route: Route): number | undefined {
   return 'year' in route ? route.year : undefined;
+}
+
+/** The ceremony and planning mode fill the screen: no word from the admin over them. */
+const FULL_STAGE: readonly (FinalView | undefined)[] = ['reveal', 'plan'];
+
+function viewOf(route: Route): FinalView | undefined {
+  return route.name === 'final' ? route.view : undefined;
 }
 
 export function App() {
@@ -110,7 +118,7 @@ function Site({ route }: { route: Route }) {
     <div className={styles.app}>
       <NavBar route={route} year={shown.games.has(year) ? year : latest} />
       <main className={styles.main}>
-        {rehearsing && <RehearsalBar />}
+        {rehearsing ? <RehearsalBar /> : !FULL_STAGE.includes(viewOf(route)) && <SiteMessage />}
         {(rehearsing ? undefined : gate(route, account, shown)) ??
           screen(route, known, shown, admin)}
       </main>

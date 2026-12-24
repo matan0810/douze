@@ -10,7 +10,8 @@ export type Value = string | number | null;
 export interface Statement {
   bind(...values: Value[]): Statement;
   first(): Promise<unknown>;
-  all(): Promise<{ results: unknown[] }>;
+  /** `meta` is D1's own account of the query, the database's size among it. */
+  all(): Promise<{ results: unknown[]; meta?: unknown }>;
   run(): Promise<unknown>;
 }
 

@@ -15,6 +15,16 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ## [Unreleased]
 
+### Added
+
+- On the night the admin says which song is on stage, and planning mode moves to it on every phone.
+- The admin can put one line at the top of the site for everyone, in Hebrew and English, until a set time.
+- The admin's screen shows the site in numbers (groups, accounts, finished predictions; no names), the
+  versions that run, the database's size and the server's failures.
+- The admin can stop new groups or signing in for a while, and hand a group that lost its owner to
+  another member.
+- A daily check opens an issue when the site nears what is free: groups, requests, and the database.
+
 ### Changed
 
 - The site's text and numbers are set in Heebo; titles on the stage stay in Karantina.
@@ -25,6 +35,7 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 - A semi-final's page marks who had a country in 11th place, with a gold 11 on their ball. Until now only
   the player's card said so.
+- The button that saves a group's new name was grey.
 
 ## [0.12.0] - 2026-12-24
 

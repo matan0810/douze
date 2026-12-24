@@ -60,18 +60,26 @@ export async function readJson(request: Request, maxBytes: number): Promise<unkn
  * Runs a handler and turns what it throws into an answer. An `HttpError` says what it chose
  * to say; anything else is a plain 500 that names nothing: no message, no stack, no data.
  */
-export async function guard(run: () => Promise<Response>): Promise<Response> {
+export async function guard(
+  run: () => Promise<Response>,
+  /** Told the kind of a failure that is the server's own, before it is answered. */
+  failed: (kind: string) => Promise<void> = async () => undefined,
+): Promise<Response> {
   try {
     return await run();
   } catch (error) {
-    if (error instanceof HttpError)
+    if (error instanceof HttpError) {
+      if (error.status === 500) await failed(error.message);
       return json(
         { error: error.message, ...(error.code ? { code: error.code } : {}) },
         error.status,
         error.headers,
       );
+    }
     // Only the kind of error is logged, never its message, which may hold a secret.
-    console.error('unhandled', error instanceof Error ? error.name : typeof error);
+    const kind = error instanceof Error ? error.name : typeof error;
+    console.error('unhandled', kind);
+    await failed(kind);
     return json({ error: 'Something went wrong' }, 500);
   }
 }

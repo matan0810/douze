@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseRoute, routeHash, type Route } from './routes';
+import { groupInLink, parseRoute, routeHash, type Route } from './routes';
 
 describe('addresses', () => {
   it.each<[string, Route]>([
@@ -86,5 +86,19 @@ describe('the addresses of groups', () => {
   it("open a group's year on its final unless a stage is named, and the group without a year", () => {
     expect(parseRoute(`#/group/${id}/2027/semi-9`)).toMatchObject({ stage: 'final' });
     expect(parseRoute(`#/group/${id}/1900`)).toEqual({ name: 'group', id });
+  });
+});
+
+describe('a pasted link to a group', () => {
+  const id = 'AAAAAAAAAAAAAAAAAAAAAA';
+  it('gives the group, from its page, one of its years, or its bare id', () => {
+    for (const text of [
+      `https://matan0810.github.io/douze/#/group/${id}`,
+      ` https://matan0810.github.io/douze/#/group/${id}/2027 `,
+      id,
+    ])
+      expect(groupInLink(text)).toBe(id);
+    for (const text of ['', 'https://example.com', 'https://matan0810.github.io/douze/#/2027'])
+      expect(groupInLink(text)).toBeUndefined();
   });
 });

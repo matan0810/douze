@@ -225,6 +225,7 @@ export const AUDIT_ACTIONS = [
   'member.leave',
   'member.release',
   'role.change',
+  'owner.change',
   'invite.rotate',
   'stage.set',
   'stage.remove',
@@ -257,6 +258,7 @@ export const ERROR_CODES = [
   'not-closed',
   'year-over',
   'in-use',
+  'paused',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

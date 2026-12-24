@@ -602,6 +602,33 @@ async function main() {
   await page.goto(`${base}/`);
   step('admin: closed to everyone else, open to the account named by its code');
 
+  // The site as a whole: its numbers, a message to everyone, and the brakes, in one marked place.
+  await page.goto(`${base}/admin`);
+  const numbers = page.getByRole('region', { name: 'האתר במספרים' });
+  await numbers.getByText('קבוצות', { exact: true }).waitFor();
+  await page.getByText('לא היו תקלות בשרת ב-90 הימים האחרונים.').waitFor();
+  await page.getByLabel('בעברית').fill('הגמר הערב בעשר');
+  await page.getByRole('button', { name: '3 ימים' }).click();
+  await page.getByRole('button', { name: 'פרסום ההודעה' }).click();
+  const word = page.getByRole('complementary', { name: 'הודעה מהאתר' });
+  await word.getByText('הגמר הערב בעשר').waitFor();
+  // Everyone reads it, signed in or not.
+  const { context: outside, page: visitor } = await open({ locale: 'he-IL' }, 'visitor');
+  await visitor.goto(`${base}/`);
+  await visitor.getByText('הגמר הערב בעשר').waitFor();
+  await outside.close();
+  await page.getByRole('button', { name: 'הורדת ההודעה' }).click();
+  await word.waitFor({ state: 'detached' });
+  await page.getByText('פעולות מסוכנות').click();
+  const stop = page.getByRole('switch', { name: /עצירת קבוצות חדשות/ });
+  await stop.click();
+  await page.locator('[role="switch"][aria-checked="true"]').waitFor();
+  await stop.click();
+  await page.locator('[role="switch"][aria-checked="true"]').waitFor({ state: 'detached' });
+  assert.equal(await page.getByRole('button', { name: 'העברת הקבוצה' }).isDisabled(), true);
+  await page.goto(`${base}/`);
+  step('admin: numbers, a message everyone reads until it is taken down, and the brakes');
+
   // A dress rehearsal: the whole evening with a made-up group, and nothing of it kept or sent.
   const writes = [];
   const listen = (request) => {
@@ -875,6 +902,22 @@ async function main() {
   await adi.getByRole('button', { name: 'למקום 2 במגירה' }).waitFor();
   await adi.getByRole('button', { name: 'חזרה', exact: true }).click();
   await adi.getByText('שיר 2 מתוך 4').waitFor();
+  // The admin says which song is on stage, and her phone moves to it when it asks next.
+  await page.goto(`${base}/admin/2027`);
+  const songs = page.getByRole('group', { name: 'השיר על הבמה' });
+  await songs.getByRole('button', { name: /השיר הראשון עולה/ }).click();
+  const third = songs.getByRole('listitem').nth(2);
+  await third.getByRole('button').click();
+  await songs.getByText(/שיר 3 מתוך 4/).waitFor();
+  const singing = (await third.getByRole('button').innerText()).replace(/\d+/, '').trim();
+  await adi.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await adi.getByRole('heading', { level: 1, name: singing }).waitFor();
+  await adi.getByText(/עכשיו על הבמה/).waitFor();
+  await songs.getByRole('button', { name: 'השירים נגמרו' }).click();
+  await songs.getByRole('button', { name: /השיר הראשון עולה/ }).waitFor();
+  await adi.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await adi.getByRole('heading', { level: 1, name: singing }).waitFor({ state: 'detached' });
+  step('planning: the phone moves to the song the admin puts on stage');
   await adi.getByRole('link', { name: 'לניחושים של כולם' }).click();
   await adi.getByText('בעבודה: 1 מתוך 4').waitFor();
   await adi.getByRole('button', { name: 'עריכת הניחוש' }).click();

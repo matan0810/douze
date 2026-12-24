@@ -279,7 +279,7 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
   year in `editions/`; `src/state/` the account, the group on show and what this device keeps; `src/net/` the calls to the server; `src/screens/` one folder per
   screen; `src/stage/` the mirror ball behind every page; `src/picker/`, `src/ui/`, `src/layout/` shared pieces; `src/export/` sharing;
   `src/i18n/` strings; `src/styles/` tokens and the font; `public/flags/` the flags;
-  `scripts/` version bump, CHANGELOG, release plan, `flags.ts`, and `ball.ts` with
+  `scripts/` version bump, CHANGELOG, release plan, the daily usage check (`usage.ts`), `flags.ts`, and `ball.ts` with
   `brand.ts` for the brand files; `tests/e2e/` browser
   test; `.github/` workflows and Dependabot.
 - **Data and how to update it:** a new year is a new file, `src/data/editions/<year>.json`:

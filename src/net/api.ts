@@ -33,6 +33,15 @@ import {
   type OfficialLogEntry,
 } from '../../shared/official';
 
+import {
+  parseNews,
+  parseOverview,
+  type Brake,
+  type Overview,
+  type SiteMessage,
+  type SiteNews,
+} from '../../shared/site';
+
 /**
  * The server, as the site sees it (SERVER.md; the Worker in `worker/`). Its address comes from
  * the build (`VITE_API_URL`); without one, there are no groups on this build. Every answer
@@ -92,7 +101,7 @@ async function call<T>(
       typeof data === 'object' && data !== null && 'code' in data ? data.code : undefined;
     return { ok: false, error: isErrorCode(code) ? code : 'unknown' };
   }
-  if (method !== 'GET' && /^\/(groups|official)\//.test(path))
+  if (method !== 'GET' && (/^\/(groups|official)\//.test(path) || path === '/admin/owner'))
     window.dispatchEvent(new Event(GROUP_CHANGED));
   const value = parse(data);
   return value === undefined ? { ok: false, error: 'unknown' } : { ok: true, value };
@@ -178,6 +187,24 @@ export const officialApi = {
       { method: 'PUT', path: `/official/${year}/${stage}/result`, body: { result } },
       parseOfficial,
     ),
+};
+
+/** What the site's admin tells everyone; anyone may ask, signed in or not. */
+export const siteNews = (): Promise<Result<SiteNews>> =>
+  call({ method: 'GET', path: '/site' }, parseNews);
+
+/** The site as a whole, for its admin alone. Every change answers with all of it. */
+export const adminApi = {
+  read: (): Promise<Result<Overview>> => call({ method: 'GET', path: '/admin' }, parseOverview),
+  setMessage: (message: SiteMessage) =>
+    call({ method: 'PUT', path: '/admin/message', body: message }, parseOverview),
+  clearMessage: () => call({ method: 'DELETE', path: '/admin/message' }, parseOverview),
+  setSong: (year: number, country: string | null) =>
+    call({ method: 'PUT', path: '/admin/song', body: { year, country } }, parseOverview),
+  setPause: (what: Brake, paused: boolean) =>
+    call({ method: 'PUT', path: '/admin/pause', body: { what, paused } }, parseOverview),
+  handOver: (group: string, code: string) =>
+    call({ method: 'POST', path: '/admin/owner', body: { group, code } }, parseOverview),
 };
 
 /** Where to send a person to sign in with Google: the Worker, which sends them on and back. */

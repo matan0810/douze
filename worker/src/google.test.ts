@@ -1,6 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 import { parseMe, parseSession } from '../../shared/accounts';
-import { addPrediction, call, create, env, joinAs, joined, memberAccount } from '../test/client';
+import {
+  addPrediction,
+  admin,
+  call,
+  create,
+  env,
+  joinAs,
+  joined,
+  memberAccount,
+} from '../test/client';
 import { codeOf, finish, lastTokenRequest, ok, SITE, start, withGoogle } from '../test/google';
 import { handle } from './app';
 import { forgetAccount } from './account';
@@ -49,6 +58,25 @@ describe('signing in with Google', () => {
     const made = parseSession(await session.json());
     expect(made).toMatchObject({ name: 'מתן', back: '/join/abc-def' });
     expect((await call('POST', '/auth/session', { body: { code } })).status).toBe(401);
+  });
+
+  it('is refused to everyone but the admin while paused, and those signed in stay', async () => {
+    withGoogle();
+    const boss = await admin();
+    const pause = (paused: boolean) =>
+      call('PUT', '/admin/pause', { token: boss.token, body: { what: 'signIn', paused } });
+    const signIn = async (extra = {}) => {
+      const { state, nonce } = await start();
+      return finish(state, (n) => ok(n, extra), nonce);
+    };
+    const { token } = await collect(await signIn());
+    await pause(true);
+    expect((await signIn()).headers.get('Location')).toBe(`${SITE}#/signed-in/paused`);
+    expect((await call('GET', '/me', { token })).status).toBe(200);
+    // The admin has to get in, to let the others in again.
+    env.ADMIN_ACCOUNT = parseMe(await (await call('GET', '/me', { token })).json())?.code ?? '';
+    expect((await collect(await signIn())).token).toMatch(/^[\w-]{43}$/);
+    expect((await signIn({ sub: 'google-sub-2' })).headers.get('Location')).toMatch(/paused$/);
   });
 
   it('keeps nothing about the person: no name, no email, no Google id, no token, no address', async () => {

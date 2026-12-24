@@ -57,7 +57,13 @@ export function AdminYearScreen({ year }: { year: number }) {
       />
       <div className={styles.stack}>
         {published && (
-          <LiveStages year={year} groups={groups} stages={published.stages} run={run} />
+          <LiveStages
+            year={year}
+            groups={groups}
+            details={published.details}
+            stages={published.stages}
+            run={run}
+          />
         )}
         {!over && found?.draft && (
           <ReviewDraft

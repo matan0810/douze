@@ -37,7 +37,11 @@ export function SignedScreen({ code }: { code: string }) {
       {failed ? (
         <div className={styles.actions}>
           <p className="note note-warn" role="alert">
-            {code === 'unavailable' ? t.signIn.unavailable : t.signIn.failed}
+            {code === 'unavailable'
+              ? t.signIn.unavailable
+              : code === 'paused'
+                ? t.signIn.paused
+                : t.signIn.failed}
           </p>
           <SignInButton />
         </div>

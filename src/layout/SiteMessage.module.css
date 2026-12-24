@@ -1,0 +1,13 @@
+.message {
+  padding: 10px var(--gutter);
+  border-block-end: 1px solid var(--line-strong);
+  background: var(--velvet);
+}
+
+.message p {
+  max-width: 680px;
+  margin: 0 auto;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+}

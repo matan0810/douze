@@ -25,6 +25,8 @@ let ip = 0;
 beforeEach(() => {
   env.DB = testDatabase();
   delete env.ADMIN_ACCOUNT;
+  delete env.VERSION;
+  delete env.DEPLOYED_AT;
   vi.spyOn(console, 'log').mockImplementation(() => undefined);
 });
 

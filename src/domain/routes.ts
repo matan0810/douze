@@ -24,7 +24,7 @@ export function semiIndex(view: FinalView): number | undefined {
 }
 
 /** How a sign-in that did not finish ends, in place of a code. */
-export const SIGN_IN_ENDS = ['failed', 'expired', 'unavailable'];
+export const SIGN_IN_ENDS = ['failed', 'expired', 'unavailable', 'paused'];
 
 export type Route =
   | { name: 'home' }
@@ -80,6 +80,16 @@ export function parseRoute(hash: string): Route {
   if (second === 'player' && third && /^[\w-]{1,60}$/.test(third))
     return { name: 'player', year, id: third };
   return { name: 'final', year, view: isView(second) ? second : 'table' };
+}
+
+/** The group a pasted link leads to, or whose bare id it is. */
+export function groupInLink(text: string): string | undefined {
+  const pasted = text.trim();
+  const [bare] = [pasted].filter(isId);
+  if (bare) return bare;
+  const at = pasted.indexOf('#');
+  const route = at < 0 ? undefined : parseRoute(pasted.slice(at));
+  return route?.name === 'group' || route?.name === 'groupYear' ? route.id : undefined;
 }
 
 export function routeHash(route: Route): string {

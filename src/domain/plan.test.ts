@@ -9,6 +9,7 @@ import {
   planOrder,
   planRanking,
   skip,
+  songAfter,
   undo,
   followsPlan,
 } from './plan';
@@ -40,6 +41,21 @@ describe('planning mode', () => {
     expect(planRanking(plan)).toEqual(['a']);
     expect(nextSong(plan, order)).toBe('c');
     expect(undo(emptyPlan())).toEqual(emptyPlan());
+  });
+
+  it('moves to the song on stage, and back to those left behind once it has its place', () => {
+    expect(nextSong(emptyPlan(), order, 'b')).toBe('b');
+    const plan = place(emptyPlan(), 'b', 'top', 0);
+    expect(nextSong(plan, order, 'b')).toBe('c');
+    // Skipped on purpose, or not in this final: no reason to show it.
+    expect(nextSong(skip(emptyPlan(), 'b'), order, 'b')).toBe('c');
+    expect(nextSong(emptyPlan(), order, 'z')).toBe('c');
+  });
+
+  it('knows the song after the one on stage, for the admin', () => {
+    expect(songAfter(order, undefined)).toBe('c');
+    expect(songAfter(order, 'c')).toBe('a');
+    expect(songAfter(order, 'd')).toBeUndefined();
   });
 
   it('a song missed while watching comes back after the last one', () => {

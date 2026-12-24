@@ -9,6 +9,7 @@ import {
   type OfficialSetup,
   type OfficialYear,
 } from '../../shared/official';
+import { isAccountCode } from '../../shared/site';
 import {
   isStage,
   isYearOver,
@@ -27,6 +28,7 @@ import type { Env } from './env';
 import { body } from './groups';
 import { HttpError, json } from './http';
 import { hit } from './rate';
+import { clearState } from './site';
 import { all, first, int, text, textOrNull, type Row, type Sql, type Statement } from './sql';
 
 /**
@@ -99,35 +101,44 @@ function officialDetailsOf(row: Row): OfficialDetails {
 
 // --- Who may ---
 
-/** Whether an account is the site's admin: the one whose code the Worker's secret names. */
-export async function isAdmin(env: Env, accountId: string): Promise<boolean> {
+/** Whether an identity (the keyed hash of Google's id) is the one the Worker's secret names. */
+export function namesAdmin(env: Env, identity: string): boolean {
   const wanted = env.ADMIN_ACCOUNT?.trim() ?? '';
-  if (!/^[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}$/.test(wanted)) return false;
+  return isAccountCode(wanted) && accountCode(identity) === wanted;
+}
+
+/** Whether an account is the site's admin. */
+export async function isAdmin(env: Env, accountId: string): Promise<boolean> {
   const row = await first(
     env.DB.prepare('SELECT google_sub FROM accounts WHERE id = ?1').bind(accountId),
   );
-  return !!row && accountCode(text(row, 'google_sub')) === wanted;
+  return !!row && namesAdmin(env, text(row, 'google_sub'));
 }
 
-async function admin(request: Request, env: Env): Promise<Signed> {
+export async function admin(request: Request, env: Env): Promise<Signed> {
   const who = await signedIn(request, env);
   if (!(await isAdmin(env, who.account.id))) throw new HttpError(403, 'Not allowed', 'forbidden');
   return who;
 }
 
 /** A write by the admin, counted against the write limit like anyone's. */
-async function adminWrites(request: Request, env: Env): Promise<Sql> {
+export async function adminWrites(request: Request, env: Env): Promise<Sql> {
   const who = await admin(request, env);
   await hit(env, 'write', who.tokenHash, LIMITS.writesPerMinute, 60);
   return env.DB;
 }
 
-function log(sql: Sql, action: OfficialAction, year: number, stage?: Stage): Statement[] {
+export function log(
+  sql: Sql,
+  action: OfficialAction,
+  subject: number | string,
+  stage?: Stage,
+): Statement[] {
   const now = Date.now();
   return [
     sql
       .prepare('INSERT INTO official_log (at, action, subject) VALUES (?1, ?2, ?3)')
-      .bind(now, action, stage ? `${year} ${stage}` : String(year)),
+      .bind(now, action, stage ? `${subject} ${stage}` : String(subject)),
     sql
       .prepare(
         `DELETE FROM official_log WHERE at < ?1 OR id NOT IN
@@ -351,7 +362,7 @@ export async function withdraw(request: Request, env: Env, year: number): Promis
   return everything(sql);
 }
 
-async function publishedStage(sql: Sql, year: number, stage: Stage): Promise<StoredStage> {
+export async function publishedStage(sql: Sql, year: number, stage: Stage): Promise<StoredStage> {
   const found = (await published(sql, year))?.find((s) => s.stage === stage);
   if (!found) throw new HttpError(404, 'No such stage', 'not-found');
   return found;
@@ -375,6 +386,8 @@ export async function closeStage(
         'UPDATE official_stages SET lock_at = MIN(lock_at, ?1) WHERE year = ?2 AND stage = ?3',
       )
       .bind(Date.now(), year, stage),
+    // The songs are over once the final closes.
+    ...(stage === 'final' ? [clearState(sql, 'song')] : []),
     ...log(sql, 'stage.close', year, stage),
   ]);
   return everything(sql);

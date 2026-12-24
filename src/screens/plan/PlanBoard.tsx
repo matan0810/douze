@@ -24,6 +24,8 @@ import styles from './Plan.module.css';
 
 interface Props {
   game: Game;
+  /** The song on stage right now, where the site's admin says which. */
+  onStage?: string | undefined;
   /** Where the plan in progress is kept (`planKey`). */
   storageKey: string;
   /** Whether the plan is saved as it goes. */
@@ -37,7 +39,7 @@ interface Props {
 }
 
 /** The song on stage is the ball itself: pulled, or sent by a tap, into one of four drawers. */
-export function PlanBoard({ game, storageKey, note, onChange, onSave, children }: Props) {
+export function PlanBoard({ game, onStage, storageKey, note, onChange, onSave, children }: Props) {
   const { t, language } = useI18n();
   const [plan, setPlan] = useLocalStorage(storageKey, emptyPlan(), (value) =>
     parsePlan(value, game.finalists),
@@ -45,19 +47,29 @@ export function PlanBoard({ game, storageKey, note, onChange, onSave, children }
   const [saving, setSaving] = useState(false);
   const [drawer, setDrawer] = useState<Drawer>();
   const [hot, setHot] = useState<Drawer>();
+  // The song in hand: it stays until it has its place, whatever goes on stage meanwhile.
+  const [held, setHeld] = useState<string>();
   const bands = useRef<HTMLDivElement>(null);
   const order = planOrder(game);
-  const song = nextSong(plan, order);
+  const song = held ?? nextSong(plan, order, onStage);
   const country = song ? countryById.get(song) : undefined;
   const name = country?.name[language] ?? song ?? '';
 
+  const letGo = () => {
+    setDrawer(undefined);
+    setHeld(undefined);
+  };
   const step = (next: Plan) => {
     setPlan(next);
     onChange(plan, next);
-    setDrawer(undefined);
+    letGo();
   };
   const put = (into: Drawer, index: number) => song && step(place(plan, song, into, index));
-  const choose = (into: Drawer) => (plan.drawers[into].length ? setDrawer(into) : put(into, 0));
+  const choose = (into: Drawer) => {
+    if (!plan.drawers[into].length) return put(into, 0);
+    setHeld(song);
+    setDrawer(into);
+  };
 
   const pull = ({ x, y }: { x: number; y: number }, dropped: boolean) => {
     const under = DRAWERS.find((d) => {
@@ -65,7 +77,9 @@ export function PlanBoard({ game, storageKey, note, onChange, onSave, children }
       return box && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
     });
     setHot(dropped ? undefined : under);
-    if (dropped && under) choose(under);
+    if (!dropped) setHeld(song);
+    else if (under) choose(under);
+    else setHeld(undefined);
   };
 
   const save = async () => {
@@ -75,18 +89,34 @@ export function PlanBoard({ game, storageKey, note, onChange, onSave, children }
   };
 
   const undoButton = plan.placed.length > 0 && (
-    <button type="button" className={styles.link} onClick={() => step(undo(plan))}>
+    <button
+      type="button"
+      className={styles.link}
+      onClick={() => {
+        const last = plan.placed.at(-1);
+        step(undo(plan));
+        setHeld(last);
+      }}
+    >
       {t.plan.undo}
     </button>
   );
-  const at = [plan.placed.length + 1, order.length] as const;
+  // With the song on stage known, a song's number is its place in the evening.
+  const at = [
+    onStage && song ? order.indexOf(song) + 1 : plan.placed.length + 1,
+    order.length,
+  ] as const;
 
   return (
     <div className={styles.board}>
       <div className={styles.show}>
         {song && (
           <span className="stage-chip num">
-            {isReturning(plan, song) ? t.plan.returning(...at) : t.plan.onStage(...at)}
+            {isReturning(plan, song)
+              ? t.plan.returning(...at)
+              : onStage && song !== onStage
+                ? t.plan.upNext(...at)
+                : t.plan.onStage(...at)}
           </span>
         )}
         <StageBall
@@ -120,7 +150,7 @@ export function PlanBoard({ game, storageKey, note, onChange, onSave, children }
           <>
             <p className={styles.ask}>
               {t.plan.chooseSlot(t.plan.drawer[drawer].replace('?', ''))}{' '}
-              <button type="button" className={styles.link} onClick={() => setDrawer(undefined)}>
+              <button type="button" className={styles.link} onClick={letGo}>
                 {t.plan.back}
               </button>
             </p>
@@ -139,7 +169,14 @@ export function PlanBoard({ game, storageKey, note, onChange, onSave, children }
         <div className={styles.links}>
           {undoButton}
           {song && !drawer && order.some((id) => id !== song && !plan.placed.includes(id)) && (
-            <button type="button" className={styles.link} onClick={() => setPlan(skip(plan, song))}>
+            <button
+              type="button"
+              className={styles.link}
+              onClick={() => {
+                setPlan(skip(plan, song));
+                letGo();
+              }}
+            >
               {t.plan.skip}
             </button>
           )}
@@ -150,7 +187,7 @@ export function PlanBoard({ game, storageKey, note, onChange, onSave, children }
               onClick={() => {
                 if (!window.confirm(t.plan.confirmRestart)) return;
                 setPlan(emptyPlan());
-                setDrawer(undefined);
+                letGo();
               }}
             >
               {t.plan.restart}

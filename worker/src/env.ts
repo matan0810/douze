@@ -19,6 +19,9 @@ export interface Env {
    * repository's. Without it nobody is the admin, and nobody can become one from the site.
    */
   ADMIN_ACCOUNT?: string;
+  /** The version this Worker was deployed at, and when (ms): set by the deploy. */
+  VERSION?: string;
+  DEPLOYED_AT?: string;
   /** The site's address, where sign-in sends people home (and only there). */
   SITE_URL?: string;
 }

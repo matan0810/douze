@@ -17,6 +17,8 @@ import {
   rotateInvite,
   setRole,
 } from './groups';
+import { clearMessage, handOver, readOverview, setMessage, setPause, setSong } from './admin';
+import { recordError } from './errors';
 import { corsHeaders, guard, HttpError, json } from './http';
 import {
   closeStage,
@@ -28,6 +30,7 @@ import {
   setResult,
   withdraw,
 } from './official';
+import { readSite } from './site';
 import { listYears, moveEntries, readGames, readYear, saveEntry, setOptions } from './years';
 
 /** The service's name, as the health address reports it. */
@@ -47,7 +50,9 @@ function yearStage(year = '', stage = ''): [number, Stage] {
  * checked before any handler runs. Anything else is a 404: deny by default.
  */
 const ROUTES: [method: string, path: string, run: Handler][] = [
-  ['GET', '/health', async () => json({ ok: true, service: SERVICE })],
+  ['GET', '/health', async (_, e) => json({ ok: true, service: SERVICE, version: e.VERSION })],
+  // What the admin tells everyone: the message, and the song on stage.
+  ['GET', '/site', (_, e) => readSite(e)],
   ['GET', '/auth/google', (r, e) => startSignIn(r, e)],
   ['GET', '/auth/google/callback', (r, e) => finishSignIn(r, e)],
   ['POST', '/auth/session', (r, e) => collectSession(r, e)],
@@ -88,6 +93,12 @@ const ROUTES: [method: string, path: string, run: Handler][] = [
     (r, e, [g = '', y, s]) => saveEntry(r, e, g, ...yearStage(y, s)),
   ],
   // The site's admin only: every one of these asks `official.ts` who is calling, first.
+  ['GET', '/admin', (r, e) => readOverview(r, e)],
+  ['PUT', '/admin/message', (r, e) => setMessage(r, e)],
+  ['DELETE', '/admin/message', (r, e) => clearMessage(r, e)],
+  ['PUT', '/admin/song', (r, e) => setSong(r, e)],
+  ['PUT', '/admin/pause', (r, e) => setPause(r, e)],
+  ['POST', '/admin/owner', (r, e) => handOver(r, e)],
   ['GET', '/official', (r, e) => readOfficial(r, e)],
   ['GET', '/official/log', (r, e) => readOfficialLog(r, e)],
   ['PUT', '/official/:year', (r, e, [y]) => saveDraft(r, e, Number(y))],
@@ -139,12 +150,15 @@ async function route(request: Request, env: Env): Promise<Response> {
  */
 export async function handle(request: Request, env: Env): Promise<Response> {
   const cors = corsHeaders(request, env);
+  const shape = new URL(request.url).pathname.replace(/[A-Za-z0-9_-]{22}/g, ':id');
   const answer =
     request.method === 'OPTIONS'
       ? new Response(null, { status: 204, headers: cors })
-      : await guard(() => route(request, env));
+      : await guard(
+          () => route(request, env),
+          (kind) => recordError(env.DB, `${request.method} ${shape}`, kind),
+        );
   for (const [name, value] of Object.entries(cors)) answer.headers.set(name, value);
-  const shape = new URL(request.url).pathname.replace(/[A-Za-z0-9_-]{22}/g, ':id');
   console.log(request.method, shape, answer.status);
   return answer;
 }

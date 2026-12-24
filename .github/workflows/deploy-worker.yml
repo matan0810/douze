@@ -86,7 +86,12 @@ jobs:
 
       - name: Deploy
         if: steps.ready.outputs.ok == 'true'
-        run: npx wrangler deploy --config worker/wrangler.jsonc | tee deploy.log
+        # The version and the time go with it, for the admin's screen.
+        run: |
+          set -o pipefail
+          npx wrangler deploy --config worker/wrangler.jsonc \
+            --var "VERSION:$(node -p 'require("./package.json").version')" \
+            --var "DEPLOYED_AT:$(date +%s)000" | tee deploy.log
 
       # Google sign-in: the OAuth client's id and secret become secrets of the Worker (never
       # in the repository, never in a log). Without them, sign-in is off and says so.

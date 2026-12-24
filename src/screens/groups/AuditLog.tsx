@@ -9,6 +9,7 @@ import styles from './Groups.module.css';
 const SUBJECTS: readonly AuditEntry['action'][] = [
   'member.release',
   'role.change',
+  'owner.change',
   'entries.move',
   'options.set',
 ];

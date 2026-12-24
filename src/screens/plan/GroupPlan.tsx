@@ -6,6 +6,7 @@ import { routeHash } from '../../domain/routes';
 import { navigate } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
 import { useKept, useRehearsal } from '../../state/rehearsal';
+import { useSongOnStage } from '../../state/site';
 import { useShown } from '../../state/shown';
 import { useToast } from '../../ui/toastContext';
 import styles from './Plan.module.css';
@@ -19,7 +20,8 @@ import { PlanBoard } from './PlanBoard';
 export function GroupPlan({ source, year }: { source: GroupGames; year: number }) {
   const { t } = useI18n();
   const toast = useToast();
-  const { server } = useRehearsal();
+  const { server, on: rehearsing } = useRehearsal();
+  const onStage = useSongOnStage(year, !rehearsing);
   const kept = useKept();
   const { games, reload } = useShown();
   const { me, id } = source.group;
@@ -73,6 +75,7 @@ export function GroupPlan({ source, year }: { source: GroupGames; year: number }
   return (
     <PlanBoard
       game={game}
+      onStage={onStage}
       storageKey={kept(planKey(year, me.id))}
       note={(plan) => (followsPlan(saved, plan) ? t.plan.savedAlong : t.plan.savedApart)}
       onChange={change}

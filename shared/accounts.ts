@@ -2,6 +2,7 @@ import { isRole, type Role } from './capabilities';
 import { isId, isSecret } from './ids';
 import { record } from './json';
 import { parseName } from './groups';
+import { isAccountCode } from './site';
 
 /**
  * What the site and the Worker say about who someone is (SERVER.md, "Identity"): a Google
@@ -59,12 +60,7 @@ const MAX_GROUPS = 50;
 
 export function parseMe(value: unknown): Me | undefined {
   const json = record(value, ['code', 'groups', 'admin']);
-  if (
-    !json ||
-    typeof json.code !== 'string' ||
-    !/^[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}$/.test(json.code)
-  )
-    return undefined;
+  if (!json || !isAccountCode(json.code)) return undefined;
   if (json.admin !== undefined && json.admin !== true) return undefined;
   if (!Array.isArray(json.groups) || json.groups.length > MAX_GROUPS) return undefined;
   const groups = json.groups.map((raw): MyGroup | undefined => {

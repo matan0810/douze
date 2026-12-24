@@ -35,15 +35,16 @@ Live at https://matan0810.github.io/douze.
 | `src/styles/`            | Tokens and the shared forms of the look; the bundled font                                                         |
 | `public/flags/`          | A flag for every country (`node scripts/flags.ts` draws them)                                                     |
 | `public/brand/`          | The mirror ball, icons and the card (`node scripts/brand.ts`)                                                     |
-| `scripts/`               | Version bump, CHANGELOG helpers, release plan, flags                                                              |
+| `scripts/`               | Version bump, CHANGELOG helpers, release plan, flags, daily usage                                                 |
 | `tests/e2e/`             | Browser test (`smoke.mjs`): every screen and flow, desktop and phone, both languages; `api.mjs` the Worker for it |
-| `.github/workflows/`     | `checks.yml`, `ci.yml` (branches), `deploy.yml` (Pages)                                                           |
+| `.github/workflows/`     | `checks.yml`, `ci.yml` (branches), `deploy.yml` (Pages), `deploy-worker.yml`, `usage.yml` (daily)                 |
 
 ## The server
 
 The groups need the Worker (`worker/`, issue #1). `deploy-worker.yml` deploys it from
 `master` once the repository has the secrets `CLOUDFLARE_API_TOKEN` (an API token with
-Workers Scripts: Edit and D1: Edit on the account) and `CLOUDFLARE_ACCOUNT_ID`; it creates
+Workers Scripts: Edit and D1: Edit on the account, and Account Analytics: Read for the daily
+usage check) and `CLOUDFLARE_ACCOUNT_ID`; it creates
 the database the first time and applies the migrations. The site learns the Worker's
 address from the repository variable `API_URL` (Settings → Secrets and variables → Actions
 → Variables), read by `deploy.yml`'s build. Without it the site is built with no groups.

@@ -7,8 +7,10 @@ import { signedIn } from './auth';
 import type { Env } from './env';
 import { body } from './groups';
 import { HttpError, json } from './http';
+import { namesAdmin } from './official';
 import { keyed } from './pepper';
 import { address, hit } from './rate';
+import { isPaused } from './site';
 import { first, int, text } from './sql';
 
 /**
@@ -209,6 +211,9 @@ export async function finishSignIn(request: Request, env: Env): Promise<Response
     typeof answer === 'object' && answer !== null && 'id_token' in answer ? answer.id_token : null;
   const claims = claimsOf(token, clientId, text(pending, 'nonce'));
   if (!claims) return failed();
+  // Paused for everyone but the admin, who has to get in to let the others in again.
+  if ((await isPaused(sql, 'signIn')) && !namesAdmin(env, await keyed(env, `google:${claims.sub}`)))
+    return redirect(toSite(env, '/signed-in/paused'));
   const account = await accountFor(env, claims);
   const loginCode = newToken();
   await sql

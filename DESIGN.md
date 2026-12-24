@@ -217,6 +217,27 @@ the whole site is their group.
   - **Which years a group plays**: those still open when the group was made, and those it has
     something of. A final that was over before the group existed is not its history.
   - The year after next May's is offered from June (`comingYear`).
+- **The site's admin** (`#/admin`, `shared/site.ts`, `worker/src/admin.ts`; issue #10) also sees and
+  steers the site as a whole, under the years:
+  - **Numbers only**: groups, accounts, the groups predicting the newest published year, and its
+    finished predictions by stage. Never a name, nor who is in which group.
+  - **A message to everyone**: one line of up to 120 characters at the top of every page but the
+    ceremony and planning mode, for a day, 3, 7 or 30; English is optional. It goes by itself.
+  - **Health**: the versions of the site and the server and when each was published, the size of the
+    database, and the server's own failures of the last 90 days, by address and kind.
+  - **Usage** is measured daily by a workflow (`scripts/usage.ts`), which opens an issue for each line
+    crossed: 100, 250, 500, 1,000 and 1,500 groups, then every 100; and 50% and 80% of what is free
+    (`shared/free.ts`) in requests, rows read and rows written a day, and in the database's size.
+  - **When something goes wrong**, in the marked place: new groups or signing in can be stopped
+    (whoever is signed in goes on, and the admin can always sign in), and a group that lost its
+    owner is handed to a member, by the group's link and that member's account code; the old owner
+    stays as a player.
+- **On stage now** (issue #10): during the final the admin moves from song to song on the year's page,
+  with one button, or a tap on any song. Planning mode shows that song on every phone, unless it has its
+  place already or was skipped; otherwise the songs left behind come up. A song in hand is never pulled
+  away. A phone asks every 30 seconds while a song is on and every two minutes before, only while it is
+  looked at: about 120 requests an hour for each phone, of the server's free 100,000 a day. A song
+  nobody moved on from ends after an hour, and the songs end when the final closes.
 - **Two roles** in words: whoever opened the group and whoever they named are both _managers_,
   the rest _players_. Only the opener names managers, renews the link and deletes the group;
   below they are the _owner_ and the _admins_, as the server calls them.

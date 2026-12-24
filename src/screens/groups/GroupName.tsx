@@ -55,7 +55,7 @@ export function GroupName({
         />
       </label>
       <div className={styles.actions}>
-        <button type="submit" className="btn btn-gold" disabled={busy || !name.trim()}>
+        <button type="submit" className="btn btn-primary" disabled={busy || !name.trim()}>
           {t.group.saveName}
         </button>
         <button type="button" className="btn btn-quiet" onClick={() => setName(undefined)}>
