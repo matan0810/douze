@@ -10,7 +10,7 @@ import { AdminYearScreen } from './screens/admin/AdminYearScreen';
 import { GroupYearScreen } from './screens/groupYear/GroupYearScreen';
 import { GroupScreen } from './screens/groups/GroupScreen';
 import { GroupsScreen } from './screens/groups/GroupsScreen';
-import { PrivacyScreen } from './screens/privacy/PrivacyScreen';
+import { PrivacyLink } from './ui/PrivacyLink';
 import { SignedScreen } from './screens/groups/SignedScreen';
 import { JoinScreen } from './screens/groups/JoinScreen';
 import { HistoryScreen } from './screens/history/HistoryScreen';
@@ -80,7 +80,6 @@ function Site({ route }: { route: Route }) {
       groupYear: t.nav.groups,
       join: t.join.title,
       signedIn: t.signIn.title,
-      privacy: t.privacy.title,
       settings: t.accountPage.title,
       admin: t.admin.open,
       rehearsal: t.rehearsal.name,
@@ -117,7 +116,7 @@ function Site({ route }: { route: Route }) {
       </main>
       <footer className={styles.footer}>
         <span>{t.brand}</span>
-        <a href={routeHash({ name: 'privacy' })}>{t.privacy.link}</a>
+        <PrivacyLink />
         <span className="num" title={t.version(__APP_VERSION__)}>
           v{__APP_VERSION__}
         </span>
@@ -130,8 +129,8 @@ function Site({ route }: { route: Route }) {
 const OWN_GROUP: readonly Route['name'][] = ['group', 'groupYear'];
 /** The official years and the rehearsal, for the site's admin alone; anyone else sees home at their address. */
 const ADMIN: readonly Route['name'][] = ['admin', 'adminYear', 'rehearsal'];
-/** The screens that need no group: the way in, and what is kept about a person. */
-const OPEN: readonly Route['name'][] = ['signedIn', 'join', 'privacy'];
+/** The screens that need no group: the way in. */
+const OPEN: readonly Route['name'][] = ['signedIn', 'join'];
 
 /** What stands in place of the screen asked for, for someone who is not in a group yet. */
 function gate(route: Route, { state, reload: retry }: Account, shown: Shown) {
@@ -184,8 +183,6 @@ function screen(route: Route, known: boolean, { source, waiting }: Shown, admin:
       return admin ? <RehearsalScreen /> : home;
     case 'signedIn':
       return <SignedScreen code={route.code} />;
-    case 'privacy':
-      return <PrivacyScreen />;
     case 'settings':
       return <SettingsScreen />;
     case 'join':

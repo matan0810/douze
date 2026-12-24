@@ -434,10 +434,7 @@ const he = {
     deleted: 'החשבון נמחק',
     out: 'התנתקות',
   },
-  privacy: {
-    link: 'פרטיות',
-    title: 'מדיניות פרטיות',
-  },
+  privacy: 'פרטיות',
   join: {
     title: 'הצטרפות לקבוצה',
     lead: (group: string) => `הוזמנתם לקבוצה "${group}".`,
@@ -1130,10 +1127,7 @@ const en: Strings = {
     deleted: 'The account was deleted',
     out: 'Sign out',
   },
-  privacy: {
-    link: 'Privacy',
-    title: 'Privacy policy',
-  },
+  privacy: 'Privacy',
   join: {
     title: 'Join the group',
     lead: (group) => `You are invited to "${group}".`,

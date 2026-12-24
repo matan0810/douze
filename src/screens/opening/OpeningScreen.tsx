@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { countryById } from '../../domain/archive';
-import { routeHash } from '../../domain/routes';
 import { useMedia } from '../../hooks/useMedia';
 import { useI18n } from '../../i18n/context';
 import { prepare, type Show } from '../../stage/look';
 import { StageBall } from '../../stage/StageBall';
+import { PrivacyLink } from '../../ui/PrivacyLink';
 import { Wordmark } from '../../ui/Wordmark';
 import { SignInButton } from '../groups/SignInButton';
 import styles from './OpeningScreen.module.css';
@@ -43,9 +43,7 @@ export function OpeningScreen() {
         <SignInButton />
       </div>
       <p className={styles.small}>{t.opening.invited}</p>
-      <a className={`${styles.small} ${styles.privacy}`} href={routeHash({ name: 'privacy' })}>
-        {t.privacy.link}
-      </a>
+      <PrivacyLink className={`${styles.small} ${styles.privacy}`} />
     </div>
   );
 }

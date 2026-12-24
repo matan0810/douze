@@ -1117,13 +1117,15 @@ async function main() {
   );
   step('groups: the group is deleted by typing its name, then the account, and the site closes');
 
-  // What is kept, in the footer, in both languages.
-  await page.getByRole('contentinfo').getByRole('link', { name: 'פרטיות' }).click();
-  await page.getByRole('heading', { level: 1, name: /מדיניות פרטיות/ }).waitFor();
-  await page.getByText(/ללא שם מ־Google, ללא כתובת מייל/).waitFor();
-  step('privacy: the page says what is kept, linked from the footer');
-
+  // One privacy page for all the owner's sites, each language to its half.
+  const privacy = 'https://matan0810.github.io/privacy.html';
+  const footer = page.getByRole('contentinfo');
+  const linked = (name) => footer.getByRole('link', { name }).getAttribute('href');
+  assert.equal(await linked('פרטיות'), privacy);
   await page.getByRole('button', { name: 'Switch to English' }).click();
+  assert.equal(await linked('Privacy'), `${privacy}#en`);
+  step('privacy: the footer leads to the one page of all the sites');
+
   assert.equal(await page.evaluate(() => document.documentElement.dir), 'ltr');
   await page.reload();
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
@@ -1142,7 +1144,6 @@ async function main() {
     '/2025/semi-2',
     '/mine',
     '/groups',
-    '/privacy',
     '/history',
     `/group/${archiveGroup}`,
     `/group/${archiveGroup}/2026`,

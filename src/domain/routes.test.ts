@@ -59,7 +59,6 @@ describe('the addresses of groups', () => {
       { name: 'join', id, secret } as const,
       { name: 'signedIn', code: secret } as const,
       { name: 'signedIn', code: 'failed' } as const,
-      { name: 'privacy' } as const,
       { name: 'groupYear', id, year: 2027, stage: 'final' } as const,
       { name: 'groupYear', id, year: 2027, stage: 'semi-2' } as const,
       { name: 'admin' } as const,

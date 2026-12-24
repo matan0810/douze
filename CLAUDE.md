@@ -154,7 +154,7 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
 - **Sign-in is one method on every site** (the owner, 2026-12-20): Google through the site's
   own Worker, as the template's `SERVER.md`, part 2, "Sign-in" sets out: the code flow with
   PKCE, a one-time code home (never a token in an address), every hash keyed by the Worker's
-  pepper, no name or email kept, deletion on time and on request, a privacy page. A site with
+  pepper, no name or email kept, deletion on time and on request, a link to the owner's one privacy page. A site with
   no accounts has no sign-in; none invents another.
 - Supply chain: `ignore-scripts=true` in `.npmrc`, `npm ci` from the lockfile, `npm audit`
   blocks high advisories in runtime dependencies.
