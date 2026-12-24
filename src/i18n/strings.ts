@@ -170,6 +170,13 @@ const he = {
     total: 'סה״כ',
     none: 'אין עדיין ניקוד בעונה הזו.',
   },
+  accountPage: {
+    title: 'הגדרות חשבון',
+    account: 'החשבון',
+    signedInAs: (name: string) => `מחוברים בשם ${name}`,
+    danger: 'פעולות מסוכנות',
+    cancel: 'ביטול',
+  },
   settings: {
     final: 'המדינות בגמר',
     semis: 'חצאי גמר',
@@ -227,12 +234,17 @@ const he = {
     leave: 'יציאה מהקבוצה',
     leaveConfirm: 'לצאת מהקבוצה? השם והניחושים שלכם נשמרים בה, ואפשר לחזור אליהם עם קישור הזמנה.',
     remove: 'מחיקת הקבוצה',
+    rename: 'שינוי שם הקבוצה',
+    name: 'שם הקבוצה',
+    saveName: 'שמירת השם',
+    removeWarning: 'מחיקת הקבוצה מוחקת את כל הניחושים והטבלאות שלה, לתמיד.',
     removePrompt: (name: string) => `כדי למחוק את כל מה שבקבוצה, הקלידו את שמה: ${name}`,
     audit: 'יומן פעולות',
     auditShow: 'הצגת היומן',
     auditEmpty: 'אין עדיין פעולות ביומן.',
     action: {
       'group.create': 'פתח את הקבוצה',
+      'group.rename': 'שינה את שם הקבוצה:',
       'member.join': 'הצטרף',
       'member.claim': 'תפס את השם שלו',
       'member.leave': 'יצא מהקבוצה',
@@ -298,6 +310,11 @@ const he = {
     qualifiersHint: (n: number) => `סמנו את ${n} המדינות שעלו לגמר`,
     enterResult: 'הזנת התוצאה הרשמית',
     editResult: 'תיקון התוצאה',
+    resultIn: 'התוצאה הוזנה.',
+    correction: (stage: string) => `תיקון: ${stage}`,
+    dangerWarning: 'רק לתיקון טעות. כל שינוי כאן משפיע מיד על כל הקבוצות ועל הטבלאות שלהן.',
+    correctConfirm: (stage: string, groups: number) =>
+      `לשנות את התוצאה (${stage}) ${groups === 1 ? 'בקבוצה אחת' : `בכל ${groups} הקבוצות`}? הטבלאות ישתנו מיד.`,
     resultTitle: 'התוצאה הרשמית',
     resultHint: 'הסדר הרשמי של הגמר, מהמקום הראשון עד האחרון. אם האתר כבר יודע אותו, הוא כבר כאן.',
     saveResult: 'שמירת התוצאה',
@@ -384,6 +401,8 @@ const he = {
     failed: 'ההתחברות לא הצליחה. נסו שוב.',
     unavailable: 'ההתחברות עוד לא מוגדרת באתר הזה.',
     delete: 'מחיקת החשבון שלי',
+    deleteYes: 'כן, למחוק',
+    deleteWarning: 'מחיקת החשבון אינה הפיכה.',
     deleteConfirm:
       'למחוק את החשבון, ההתחברויות, קבוצות שאתם לבד בהן ואת מקומכם בשאר הקבוצות, כולל הניחושים? אי אפשר לבטל.',
     deleted: 'החשבון נמחק',
@@ -392,34 +411,6 @@ const he = {
   privacy: {
     link: 'פרטיות',
     title: 'מדיניות פרטיות',
-    lead: 'מה נשמר עליכם, למה, לכמה זמן, ואיך מוחקים.',
-    contact: 'שאלות על פרטיות: פתחו פנייה באתר הפרויקט',
-    sections: [
-      {
-        title: 'מה נשמר במכשיר שלכם',
-        text: 'השפה שבחרתם, משחקים שערכתם פעם במכשיר הזה, מה שבחרתם להשאיר בו, מגירות התכנון, קישורי הזמנה שיצרתם, הקבוצה המוצגת, וההתחברות שלכם (אסימון ושם פרטי). מחיקת נתוני האתר בדפדפן מוחקת הכול.',
-      },
-      {
-        title: 'מה נשמר בשרת',
-        text: 'חשבון: מזהה מוצפן של חשבון ה-Google שלכם, ומתי נוצר ומתי נעשה בו שימוש לאחרונה. אנחנו לא שומרים שם, כתובת מייל או תמונה מ-Google. בכל קבוצה: השם שבחרתם בה, הצבע והתפקיד שלכם, הניחושים שהזנתם ויומן הפעולות של הקבוצה. בנוסף: אסימון התחברות מוצפן לכל מכשיר, ומוני הגבלה שאינם מכילים כתובת אלא גיבוב מוצפן שלה.',
-      },
-      {
-        title: 'מה מבקשים מ-Google',
-        text: 'ההתחברות מבקשת את הפרופיל הבסיסי ואת כתובת המייל, רק כדי לזהות אתכם. השם הפרטי נשאר במכשיר שלכם לצורך ברכה. המייל משמש פעם אחת, כדי להתאים שם שמחכה לכם בקבוצה, ולא נשמר.',
-      },
-      {
-        title: 'לכמה זמן',
-        text: 'התחברות נשארת שנה, או עד שמתנתקים. חשבון שלא נעשה בו שימוש 24 חודשים נמחק, והשם והניחושים שלו נשארים בקבוצות שיש בהן אחרים. נתונים שזמנם עבר נמחקים אוטומטית כל כמה דקות.',
-      },
-      {
-        title: 'איך מוחקים',
-        text: 'בתפריט החשבון, "מחיקת החשבון שלי" מוחקת את החשבון, את ההתחברויות, קבוצות שאתם לבד בהן, ואת מקומכם בשאר הקבוצות, כולל הניחושים שלכם. מי שפתח קבוצה שיש בה אחרים צריך קודם למחוק אותה.',
-      },
-      {
-        title: 'מי רואה ומי מקבל',
-        text: 'חברי הקבוצה רואים את השם שבחרתם בה, ואת הניחושים שלכם כשהשלב נסגר. אנחנו לא מוכרים ולא מעבירים נתונים, ואין פרסומות או מעקב. השרת רץ ב-Cloudflare וההתחברות דרך Google, והם מעבדים את הבקשות בשמנו.',
-      },
-    ],
   },
   join: {
     title: 'הצטרפות לקבוצה',
@@ -846,6 +837,13 @@ const en: Strings = {
     total: 'Total',
     none: 'No season points yet.',
   },
+  accountPage: {
+    title: 'Account settings',
+    account: 'Account',
+    signedInAs: (name: string) => `Signed in as ${name}`,
+    danger: 'Dangerous actions',
+    cancel: 'Cancel',
+  },
   settings: {
     final: 'Countries in the final',
     semis: 'Semi-finals',
@@ -907,12 +905,17 @@ const en: Strings = {
     leaveConfirm:
       'Leave the group? Your name and predictions stay in it, and an invitation link brings you back to them.',
     remove: 'Delete the group',
+    rename: 'Rename the group',
+    name: 'Group name',
+    saveName: 'Save the name',
+    removeWarning: 'Deleting the group removes all its predictions and tables, for good.',
     removePrompt: (name) => `To delete everything in the group, type its name: ${name}`,
     audit: 'Activity log',
     auditShow: 'Show the log',
     auditEmpty: 'Nothing in the log yet.',
     action: {
       'group.create': 'opened the group',
+      'group.rename': 'renamed the group:',
       'member.join': 'joined',
       'member.claim': 'claimed their name',
       'member.leave': 'left the group',
@@ -978,6 +981,12 @@ const en: Strings = {
     qualifiersHint: (n) => `Mark the ${n} countries that qualified`,
     enterResult: 'Enter the official result',
     editResult: 'Correct the result',
+    resultIn: 'The result is in.',
+    correction: (stage: string) => `Correct: ${stage}`,
+    dangerWarning:
+      'Only for fixing a mistake. A change here reaches every group and its tables at once.',
+    correctConfirm: (stage: string, groups: number) =>
+      `Change the result (${stage}) in ${groups === 1 ? 'one group' : `all ${groups} groups`}? The tables change at once.`,
     resultTitle: 'The official result',
     resultHint:
       'The official order of the final, from first to last. If the site already knows it, it is here.',
@@ -1065,6 +1074,8 @@ const en: Strings = {
     failed: 'Signing in did not work. Try again.',
     unavailable: 'Sign-in is not set up on this site yet.',
     delete: 'Delete my account',
+    deleteYes: 'Yes, delete',
+    deleteWarning: 'Deleting the account cannot be undone.',
     deleteConfirm:
       'Delete the account, its sign-ins, groups you are alone in and your place in the other groups, with your predictions? This cannot be undone.',
     deleted: 'The account was deleted',
@@ -1073,34 +1084,6 @@ const en: Strings = {
   privacy: {
     link: 'Privacy',
     title: 'Privacy policy',
-    lead: 'What is kept about you, why, for how long, and how to delete it.',
-    contact: 'Questions about privacy: open an issue on the project',
-    sections: [
-      {
-        title: 'What is kept on your device',
-        text: 'The language you chose, games you edited on this device, invitation links you made, and your sign-in (a token and your first name). Clearing the site’s data in the browser removes all of it.',
-      },
-      {
-        title: 'What is kept on the server',
-        text: 'An account: a keyed hash of your Google account’s id, when it was made and when it was last used. We keep no name, email address or picture from Google. In each group: the name you chose there, your colour and role, the predictions you entered and the group’s log. Besides: a hashed sign-in token for each device, and rate-limit counters that hold a keyed hash of an address, never the address.',
-      },
-      {
-        title: 'What is asked of Google',
-        text: 'Signing in asks for the basic profile and the email address, only to know who you are. Your first name stays on your device for the greeting. The email is used once, to match a name waiting for you in a group, and is not kept.',
-      },
-      {
-        title: 'For how long',
-        text: 'A sign-in lasts a year, or until you sign out. An account not used for 24 months is deleted, while its names and predictions stay in groups others are in. Data whose time is up is deleted automatically every few minutes.',
-      },
-      {
-        title: 'How to delete',
-        text: 'In the account menu, “Delete my account” removes the account, its sign-ins, groups you are alone in, and your place in other groups, with your predictions. Whoever opened a group with others in it must delete it first.',
-      },
-      {
-        title: 'Who sees it, who receives it',
-        text: 'Group members see the name you chose there, and your predictions once a stage closes. We sell and pass on nothing, and there are no ads or tracking. The server runs on Cloudflare and sign-in goes through Google, which process requests on our behalf.',
-      },
-    ],
   },
   join: {
     title: 'Join the group',

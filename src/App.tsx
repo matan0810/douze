@@ -22,6 +22,7 @@ import { SeasonScreen } from './screens/season/SeasonScreen';
 import { SemiScreen } from './screens/semi/SemiScreen';
 import { Invitation } from './screens/results/Invitation';
 import { ResultsScreen } from './screens/results/ResultsScreen';
+import { SettingsScreen } from './screens/settings/SettingsScreen';
 import { StatsScreen } from './screens/stats/StatsScreen';
 import { useAccount, useIsAdmin, type Account } from './state/account';
 import { useRehearsal } from './state/rehearsal';
@@ -78,6 +79,7 @@ function Site({ route }: { route: Route }) {
       join: t.join.title,
       signedIn: t.signIn.title,
       privacy: t.privacy.title,
+      settings: t.accountPage.title,
       admin: t.admin.open,
       rehearsal: t.rehearsal.name,
     };
@@ -132,6 +134,8 @@ const OPEN: readonly Route['name'][] = ['signedIn', 'join', 'privacy'];
 function gate(route: Route, { state, reload: retry }: Account, shown: Shown) {
   if (OPEN.includes(route.name)) return undefined;
   if (state.kind === 'out') return <OpeningScreen />;
+  // The account's own page works with no group, and while the groups cannot be read.
+  if (route.name === 'settings') return undefined;
   if (state.kind === 'loading') return <Loading />;
   if (state.kind === 'failed') return <Failed error={state.error} onRetry={() => void retry()} />;
   if (state.admin && ADMIN.includes(route.name)) return undefined;
@@ -179,6 +183,8 @@ function screen(route: Route, known: boolean, { source, waiting }: Shown, admin:
       return <SignedScreen code={route.code} />;
     case 'privacy':
       return <PrivacyScreen />;
+    case 'settings':
+      return <SettingsScreen />;
     case 'join':
       return <JoinScreen key={`${route.id}-${route.secret}`} id={route.id} secret={route.secret} />;
     case 'final':

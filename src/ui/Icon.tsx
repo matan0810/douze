@@ -22,6 +22,7 @@ const PATHS = {
   small: 'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',
   check: 'M4 12.5l5 5L20 6.5',
   plus: 'M12 4v16M4 12h16',
+  person: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 20c1-4 4-6 8-6s7 2 8 6',
   warn: 'M12 3L2 20h20zM12 9v5M12 17v.01',
   save: 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6',
   rise: 'M4 18L10 12l4 4 6-8M14 8h6v6',

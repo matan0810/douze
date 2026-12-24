@@ -2,6 +2,7 @@ import type { Official, OfficialStage } from '../../../shared/official';
 import { knownResult } from '../../domain/groupYear';
 import { useI18n } from '../../i18n/context';
 import { officialApi, type Result } from '../../net/api';
+import { CountryChips } from '../../ui/CountryChips';
 import { useGame } from '../../state/context';
 import { LockLine } from '../groupYear/LockLine';
 import { ResultEntry } from './ResultEntry';
@@ -15,7 +16,7 @@ interface Props {
   run: (change: Promise<Result<Official>>, done: string) => Promise<boolean>;
 }
 
-/** The night itself, for every group at once: closing each stage, then entering its result. */
+/** The night itself, for every group at once: closing each stage, then entering its result, once. */
 export function LiveStages({ year, groups, stages, run }: Props) {
   const { t } = useI18n();
   const stageName = useStageName();
@@ -38,7 +39,14 @@ export function LiveStages({ year, groups, stages, run }: Props) {
         >
           <h3>{stageName(stage.stage)}</h3>
           <LockLine stage={stage} onClose={() => close(stage)} />
-          {stage.locked && (
+          {stage.result && <p>{t.admin.resultIn}</p>}
+          {stage.result && stage.stage !== 'final' && (
+            <CountryChips
+              countries={stage.countries}
+              state={(id) => (stage.result?.includes(id) ? 'on' : 'off')}
+            />
+          )}
+          {stage.locked && !stage.result && (
             <ResultEntry
               stage={stage}
               known={knownResult(stage, base)}

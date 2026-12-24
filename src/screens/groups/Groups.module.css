@@ -104,14 +104,6 @@ a.card:hover {
   font-weight: 800;
 }
 
-.danger {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding-block-start: 16px;
-  border-block-start: 1px solid var(--line);
-}
-
 .log {
   display: flex;
   flex-direction: column;

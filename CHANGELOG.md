@@ -15,6 +15,18 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ## [Unreleased]
 
+### Added
+
+- An account settings page: who is signed in, the account code, signing out and deleting it.
+- A group's managers can rename it.
+
+### Changed
+
+- Deleting an account or a group, and correcting a result already entered, sit in one marked,
+  closed "dangerous actions" area; a correction asks first.
+- The privacy page is laid out like the owner's other sites: a summary, numbered sections and a
+  table of what is kept.
+
 ## [0.11.1] - 2026-12-23
 
 ### Fixed

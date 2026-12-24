@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { isYearOver } from '../../../shared/years';
+import { Corrections } from './Corrections';
 import { draftFrom, formOf, unsavedIn } from '../../domain/yearSetup';
 import { baselineGame } from '../../state/games';
 import { routeHash } from '../../domain/routes';
@@ -80,12 +81,17 @@ export function AdminYearScreen({ year }: { year: number }) {
             onSave={() => void save()}
           />
         )}
-        {published?.stages.every((s) => !s.result) && (
-          <div className={styles.actions}>
-            <button type="button" className="btn btn-quiet" onClick={() => void withdraw()}>
-              {t.admin.withdraw}
-            </button>
-          </div>
+        {published && (
+          <Corrections
+            groups={groups}
+            stages={published.stages}
+            onSave={(stage, result) =>
+              run(officialApi.setResult(year, stage.stage, result), t.admin.resultSaved)
+            }
+            onWithdraw={
+              published.stages.every((s) => !s.result) ? () => void withdraw() : undefined
+            }
+          />
         )}
       </div>
     </div>

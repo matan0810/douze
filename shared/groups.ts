@@ -42,6 +42,15 @@ export function parseCreateGroup(value: unknown): CreateGroup | undefined {
   return group && me ? { group, me } : undefined;
 }
 
+export interface RenameGroup {
+  name: string;
+}
+
+export function parseRenameGroup(value: unknown): RenameGroup | undefined {
+  const name = parseName(record(value, ['name'])?.name);
+  return name ? { name } : undefined;
+}
+
 export interface Join {
   name: string;
   /** The joiner says this name, already in the group and held by nobody, is theirs. */
@@ -210,6 +219,7 @@ export interface AuditEntry {
 
 export const AUDIT_ACTIONS = [
   'group.create',
+  'group.rename',
   'member.join',
   'member.claim',
   'member.leave',

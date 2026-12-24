@@ -3,6 +3,7 @@ import { LIMITS } from '../../shared/config';
 import {
   parseCreateGroup,
   parseDeleteGroup,
+  parseRenameGroup,
   parseJoin,
   parseSetRole,
   type AuditAction,
@@ -342,6 +343,19 @@ export async function leave(request: Request, env: Env, groupId: string): Promis
     ...log(sql, groupId, who.member.name, 'member.leave', null),
   ]);
   return new Response(null, { status: 204 });
+}
+
+/** PUT /groups/:id/name: the group's name, by a manager. */
+export async function renameGroup(request: Request, env: Env, groupId: string): Promise<Response> {
+  const sql = env.DB;
+  const who = await writer(request, env, groupId);
+  allow(who, 'settings.write');
+  const { name } = await body(request, parseRenameGroup);
+  await sql.batch([
+    sql.prepare('UPDATE groups SET name = ?1 WHERE id = ?2').bind(name, groupId),
+    ...log(sql, groupId, who.member.name, 'group.rename', name),
+  ]);
+  return json(await view(sql, groupId, name, who.member.id));
 }
 
 export async function deleteGroup(request: Request, env: Env, groupId: string): Promise<Response> {

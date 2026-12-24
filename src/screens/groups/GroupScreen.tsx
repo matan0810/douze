@@ -7,11 +7,13 @@ import { api } from '../../net/api';
 import { useAccount } from '../../state/account';
 import { useShown } from '../../state/shown';
 import { forgetInvite } from '../../state/invites';
+import { Danger } from '../../ui/Danger';
 import { Failed } from '../../ui/Failed';
 import { PageTitle } from '../../ui/PageTitle';
 import { useToast } from '../../ui/toastContext';
 import { AuditLog } from './AuditLog';
 import { DeviceGames } from './DeviceGames';
+import { GroupName } from './GroupName';
 import { InviteBox } from './InviteBox';
 import { MemberList } from './MemberList';
 import { useGroupView } from './useGroupView';
@@ -81,6 +83,7 @@ export function GroupScreen({ id }: { id: string }) {
       />
       <div className={styles.stack}>
         {manager && <InviteBox view={view} onRenewed={() => void reload()} />}
+        {manager && <GroupName view={view} onRenamed={show} />}
         {source?.group.id === id ? (
           <>
             <ManageYear source={source} />
@@ -93,18 +96,20 @@ export function GroupScreen({ id }: { id: string }) {
         )}
         <MemberList view={view} onChange={show} />
         {can(view.me.role, 'audit.read') && <AuditLog group={id} />}
-        <div className={styles.danger}>
-          {view.me.role !== 'owner' && (
+        {view.me.role !== 'owner' && (
+          <div>
             <button type="button" className="btn btn-quiet" onClick={leave}>
               {t.group.leave}
             </button>
-          )}
-          {can(view.me.role, 'group.delete') && (
+          </div>
+        )}
+        {can(view.me.role, 'group.delete') && (
+          <Danger warning={t.group.removeWarning}>
             <button type="button" className="btn btn-quiet" onClick={remove}>
               {t.group.remove}
             </button>
-          )}
-        </div>
+          </Danger>
+        )}
       </div>
     </div>
   );

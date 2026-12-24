@@ -135,6 +135,8 @@ export const api = {
     call({ method: 'DELETE', path: `/groups/${id}/members/${member}/claim` }, parseGroupView),
   leave: (id: string): Promise<Result<null>> =>
     call({ method: 'DELETE', path: `/groups/${id}/members/me` }, nothing),
+  renameGroup: (id: string, name: string): Promise<Result<GroupView>> =>
+    call({ method: 'PUT', path: `/groups/${id}/name`, body: { name } }, parseGroupView),
   deleteGroup: (id: string, confirm: string): Promise<Result<null>> =>
     call({ method: 'DELETE', path: `/groups/${id}`, body: { confirm } }, nothing),
   audit: (id: string): Promise<Result<AuditEntry[]>> =>

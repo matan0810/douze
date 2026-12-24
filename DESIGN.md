@@ -152,7 +152,7 @@ the whole site is their group.
 - **The bar**: the name; the group on show (with several, a tap offers the others, and the
   choice is remembered on the device); four screens, _Home_, _My prediction_, _Results_ and
   _Statistics_; and the person's own circle, with the account's menu: the group's page,
-  another group, the language, signing out and deleting the account. _All the years_ is in the
+  another group, the account settings, the language and signing out. _All the years_ is in the
   year picker of each screen.
 - **My prediction** (`#/mine`): the newest year the group on show plays.
 - **Every viewing screen shows the group on show** (`src/state/shown.ts`): home, results,
@@ -203,6 +203,9 @@ the whole site is their group.
   - **A year that is over does not change** (the owner, 2026-12-24): once the final's result is in,
     no group's manager changes its choices, and its details, countries and dates take no draft and no
     publishing (`isYearOver`, checked by the server). Only a result can still be entered or corrected.
+  - **What cannot be undone has one marked place** (the owner, 2026-12-24): a closed "dangerous
+    actions" area on its page: deleting the account (account settings), deleting a group (the
+    group's page), and correcting an entered result or taking a year back (the admin's year).
   - A year published by mistake can be taken back while nobody has predicted it. The log lists
     what was done.
   - **Which years a group plays**: those still open when the group was made, and those it has
@@ -334,8 +337,8 @@ the whole site is their group.
 - **Groups**: a group is the people who play together,
   each signed in with their own Google account, from any device (the template's `SERVER.md`,
   "Sign-in"; the site keeps no password, and the Worker keeps no name and no email, only a
-  keyed hash of Google's id). The footer's _Privacy_ says what is kept; _Delete my account_ on
-  the account's menu removes it (an owner of a group others are in deletes that first).
+  keyed hash of Google's id). The footer's _Privacy_ says what is kept; _Delete my account_ in
+  the account settings removes it (an owner of a group others are in deletes that first).
   _Sign in with Google_ is the first step of everything here: the site only sends the person
   to Google and back. _My groups_ lists the groups the account is in, on any device, and opens
   a new one with a name for it and one's own. The opener is its _owner_ and gets the group's

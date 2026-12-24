@@ -47,7 +47,9 @@ export type Route =
   /** Back from Google: the one-time code to collect a session with, or `failed`. */
   | { name: 'signedIn'; code: string }
   /** What is kept about a person, and how to delete it. */
-  | { name: 'privacy' };
+  | { name: 'privacy' }
+  /** The account's own settings: signing out and deleting it. */
+  | { name: 'settings' };
 
 const isView = (v: unknown): v is FinalView => FINAL_VIEWS.some((view) => view === v);
 
@@ -73,6 +75,7 @@ export function parseRoute(hash: string): Route {
   if (first === 'join' && isId(second) && isSecret(third))
     return { name: 'join', id: second, secret: third };
   if (first === 'privacy') return { name: 'privacy' };
+  if (first === 'settings') return { name: 'settings' };
   if (first === 'signed-in' && second && (SIGN_IN_ENDS.includes(second) || isSecret(second)))
     return { name: 'signedIn', code: second };
   const year = /^\d{4}$/.test(first ?? '') ? Number(first) : NaN;
@@ -112,5 +115,7 @@ export function routeHash(route: Route): string {
       return `#/signed-in/${route.code}`;
     case 'privacy':
       return '#/privacy';
+    case 'settings':
+      return '#/settings';
   }
 }

@@ -36,7 +36,11 @@ export function ResultEntry({ stage, known, onSave }: Props) {
   };
   return (
     <div>
-      <button type="button" className="btn btn-primary" onClick={() => setEditing(true)}>
+      <button
+        type="button"
+        className={stage.result ? 'btn btn-line' : 'btn btn-primary'}
+        onClick={() => setEditing(true)}
+      >
         <Icon name="results" size={16} />
         {stage.result ? t.admin.editResult : t.admin.enterResult}
       </button>

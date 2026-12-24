@@ -11,16 +11,14 @@ import { useShown } from '../state/shown';
 import { Icon } from '../ui/Icon';
 import { Popover } from '../ui/Popover';
 import { Token } from '../ui/Token';
-import { useToast } from '../ui/toastContext';
 import styles from './Menu.module.css';
 import bar from './NavBar.module.css';
 
 /** The person's own circle in the bar, and everything about their account behind it. */
 export function AccountMenu() {
   const { t, language, setLanguage } = useI18n();
-  const toast = useToast();
   const session = useSession();
-  const { group, state } = useAccount();
+  const { group } = useAccount();
   const admin = useIsAdmin();
   const { source } = useShown();
   if (!session) return null;
@@ -36,14 +34,6 @@ export function AccountMenu() {
     await api.signOut();
     clearSession();
   };
-  const deleteAccount = async () => {
-    if (!window.confirm(t.signIn.deleteConfirm)) return;
-    const answer = await api.deleteMe();
-    if (!answer.ok) return toast(t.errors[answer.error]);
-    clearSession();
-    toast(t.signIn.deleted);
-  };
-
   return (
     <Popover
       label={t.account.open(name)}
@@ -62,7 +52,7 @@ export function AccountMenu() {
         {group && (
           <li>
             <a className={styles.item} href={routeHash({ name: 'group', id: group.id })}>
-              <Icon name="settings" />
+              <Icon name="group" />
               {can(group.me.role, 'settings.write') ? t.account.manage : t.account.theGroup}
             </a>
           </li>
@@ -82,6 +72,12 @@ export function AccountMenu() {
           </li>
         )}
         <li>
+          <a className={styles.item} href={routeHash({ name: 'settings' })}>
+            <Icon name="person" />
+            {t.accountPage.title}
+          </a>
+        </li>
+        <li>
           <button
             type="button"
             className={styles.item}
@@ -100,21 +96,7 @@ export function AccountMenu() {
             {t.signIn.out}
           </button>
         </li>
-        <li>
-          <button
-            type="button"
-            className={`${styles.item} ${styles.warn}`}
-            onClick={() => void deleteAccount()}
-          >
-            {t.signIn.delete}
-          </button>
-        </li>
       </ul>
-      {state.kind === 'ready' && (
-        <p className={styles.code}>
-          {t.account.code} <bdi className="num">{state.code}</bdi>
-        </p>
-      )}
     </Popover>
   );
 }

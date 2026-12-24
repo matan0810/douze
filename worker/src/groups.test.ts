@@ -382,3 +382,29 @@ describe('addresses', () => {
     );
   });
 });
+
+describe("a group's name", () => {
+  const rename = (id: string, token: string, body: unknown) =>
+    call('PUT', `/groups/${id}/name`, { token, body });
+
+  it('is changed by its managers, trimmed, and logged', async () => {
+    const made = await create();
+    const answer = await rename(made.group.id, made.token, { name: '  המשרד ' });
+    expect(parseGroupView(await answer.json())?.name).toBe('המשרד');
+    const log = await call('GET', `/groups/${made.group.id}/audit`, { token: made.token });
+    expect(await log.text()).toContain('group.rename');
+  });
+
+  it('is not changed by a player, a stranger or a bad value', async () => {
+    const made = await create();
+    const player = await joined(made.group.id, made.invite, 'עדי');
+    expect((await rename(made.group.id, player.token, { name: 'אחר' })).status).toBe(403);
+    expect((await rename(made.group.id, (await account()).token, { name: 'אחר' })).status).toBe(
+      401,
+    );
+    for (const body of [{ name: '' }, { name: 'x'.repeat(500) }, { name: 'א', more: 1 }])
+      expect((await rename(made.group.id, made.token, body)).status).toBe(400);
+    const read = await call('GET', `/groups/${made.group.id}`, { token: made.token });
+    expect(parseGroupView(await read.json())?.name).toBe('החברים');
+  });
+});

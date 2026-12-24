@@ -577,9 +577,11 @@ async function main() {
   await page.getByRole('heading', { level: 2, name: 'השנה עוד לא נפתחה' }).waitFor();
   await account(page).click();
   assert.equal(await menu.getByRole('link', { name: 'ניהול האתר' }).count(), 0);
-  const code = (await menu.getByText('קוד החשבון').locator('bdi').innerText()).trim();
+  await menu.getByRole('link', { name: 'הגדרות חשבון' }).click();
+  const code = (await page.getByText('קוד החשבון').locator('bdi').innerText()).trim();
   assert.match(code, /^[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}$/);
   api.nameAdmin(code);
+  await page.goto(`${base}/admin`);
   await page.reload();
   await page.getByRole('heading', { level: 1, name: 'ניהול האתר' }).waitFor();
   await page.getByRole('link', { name: /אירוויזיון 2026.*הסתיימה/ }).waitFor();
@@ -846,7 +848,11 @@ async function main() {
   const official = page.getByRole('dialog', { name: 'התוצאה הרשמית' });
   await place(official);
   await official.getByRole('button', { name: 'שמירת התוצאה' }).click();
-  await night.getByRole('button', { name: 'תיקון התוצאה' }).waitFor();
+  await night.getByText('התוצאה הוזנה.').waitFor();
+  // Correcting it is in one marked place, closed until asked for.
+  assert.equal(await page.getByRole('button', { name: 'תיקון התוצאה' }).isVisible(), false);
+  await page.getByText('פעולות מסוכנות').click();
+  await page.getByRole('button', { name: 'תיקון התוצאה' }).waitFor();
   // With the final's result in, the year is over: no form of its details any more.
   await page.getByText('השנה הסתיימה: אי אפשר לשנות יותר את הפרטים שלה.').waitFor();
   assert.equal(await page.getByRole('button', { name: 'שמירת טיוטה' }).count(), 0);
@@ -909,6 +915,7 @@ async function main() {
   await adi.getByRole('heading', { level: 2, name: 'הניחוש שלך עוד לא הוזן' }).waitFor();
   await adi.getByText('אירוויזיון 2028 · חצי גמר 1').waitFor();
   // Nobody predicted it yet, so it can still be taken back; 2027, which they did, cannot.
+  await page.getByText('פעולות מסוכנות').click();
   await page.getByRole('button', { name: 'ביטול הפרסום של השנה' }).click();
   await atHash(page, '#/admin');
   await page.getByRole('button', { name: 'הצגת היומן' }).click();
@@ -989,10 +996,25 @@ async function main() {
   step('groups: a player leaves; their name waits, and is taken back with one tap');
 
   await page.reload();
+  // The name is a manager's to change; deleting is folded away and marked.
+  await page.getByRole('button', { name: 'שינוי שם הקבוצה' }).click();
+  await page.getByLabel('שם הקבוצה').fill('המשרד החדש');
+  await page.getByRole('button', { name: 'שמירת השם' }).click();
+  await page.getByRole('heading', { level: 1, name: 'המשרד החדש' }).waitFor();
+  await page.getByRole('button', { name: 'שינוי שם הקבוצה' }).click();
+  await page.getByLabel('שם הקבוצה').fill('החברים');
+  await page.getByRole('button', { name: 'שמירת השם' }).click();
+  await page.getByRole('heading', { level: 1, name: 'החברים', exact: true }).waitFor();
+  assert.equal(await page.getByRole('button', { name: 'מחיקת הקבוצה' }).count(), 0);
+  step('groups: a manager renames the group');
+  await page.getByText('פעולות מסוכנות').click();
   await page.getByRole('button', { name: 'מחיקת הקבוצה' }).click();
   await bar.getByRole('link', { name: 'המשרד' }).waitFor();
   await account(page).click();
-  await menu.getByRole('button', { name: 'מחיקת החשבון שלי' }).click();
+  await menu.getByRole('link', { name: 'הגדרות חשבון' }).click();
+  await page.getByText('פעולות מסוכנות').click();
+  await page.getByRole('button', { name: 'מחיקת החשבון שלי' }).click();
+  await page.getByRole('button', { name: 'כן, למחוק' }).click();
   await page.getByRole('button', { name: 'התחברות עם Google' }).waitFor();
   assert.equal(
     await page.evaluate(() => localStorage.getItem('eurorank:session')),
@@ -1004,7 +1026,7 @@ async function main() {
   // What is kept, in the footer, in both languages.
   await page.getByRole('contentinfo').getByRole('link', { name: 'פרטיות' }).click();
   await page.getByRole('heading', { level: 1, name: /מדיניות פרטיות/ }).waitFor();
-  await page.getByText(/אנחנו לא שומרים שם, כתובת מייל או תמונה/).waitFor();
+  await page.getByText(/ללא שם מ־Google, ללא כתובת מייל/).waitFor();
   step('privacy: the page says what is kept, linked from the footer');
 
   await page.getByRole('button', { name: 'Switch to English' }).click();
