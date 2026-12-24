@@ -15,6 +15,8 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-24
+
 ### Added
 
 - An account settings page: who is signed in, the account code, signing out and deleting it.
