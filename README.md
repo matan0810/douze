@@ -49,7 +49,7 @@ address from the repository variable `API_URL` (Settings → Secrets and variabl
 → Variables), read by `deploy.yml`'s build. Without it the site is built with no groups.
 
 People sign in with Google, by the owner's one method for every site (the template's
-`SERVER.md`, part 2, "Sign-in"). One-time setup, in the browser, once for all the owner's sites:
+`SERVER.md`, part 2, "Sign-in"). One-time setup, in the browser, once for the owner's sites (Pastpaper and OnAir have Google projects of their own):
 
 1. A Google Cloud project for all of them (named for the owner's apps), whose consent screen
    (Google Auth Platform → Branding) shows that name, with only the basic scopes (openid, email,

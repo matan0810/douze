@@ -1117,14 +1117,14 @@ async function main() {
   );
   step('groups: the group is deleted by typing its name, then the account, and the site closes');
 
-  // One privacy page for all the owner's sites, each language to its half.
+  // The privacy page the owner's sites share, each language to its half.
   const privacy = 'https://matan0810.github.io/privacy.html';
   const footer = page.getByRole('contentinfo');
   const linked = (name) => footer.getByRole('link', { name }).getAttribute('href');
   assert.equal(await linked('פרטיות'), privacy);
   await page.getByRole('button', { name: 'Switch to English' }).click();
   assert.equal(await linked('Privacy'), `${privacy}#en`);
-  step('privacy: the footer leads to the one page of all the sites');
+  step('privacy: the footer leads to the shared page');
 
   assert.equal(await page.evaluate(() => document.documentElement.dir), 'ltr');
   await page.reload();

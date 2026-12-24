@@ -361,7 +361,7 @@ the whole site is their group.
 - **Groups**: a group is the people who play together,
   each signed in with their own Google account, from any device (the template's `SERVER.md`,
   "Sign-in"; the site keeps no password, and the Worker keeps no name and no email, only a
-  keyed hash of Google's id). The footer's _Privacy_ leads to the one privacy page of all the owner's sites; _Delete my account_ in
+  keyed hash of Google's id). The footer's _Privacy_ leads to the privacy page the owner's sites share; _Delete my account_ in
   the account settings removes it (an owner of a group others are in deletes that first).
   _Sign in with Google_ is the first step of everything here: the site only sends the person
   to Google and back. _My groups_ lists the groups the account is in, on any device, and opens

@@ -66,8 +66,7 @@ and the accounts, as set out below. No name from Google, no email and no interne
   expired sessions, unfinished sign-ins and codes, spent counters, and accounts idle for 24
   months. "Delete my account" (`DELETE /me`) removes the account, its sessions, the groups it
   is alone in and its place in others with its predictions; the owner of a group others are in
-  must delete or hand it over first. The one privacy page of all the
-  owner's sites (`https://matan0810.github.io/privacy.html`, repository `matan0810.github.io`) says all this to
+  must delete or hand it over first. The privacy page the owner's sites share (`https://matan0810.github.io/privacy.html`, repository `matan0810.github.io`) says all this to
   the person: a change to what is kept or for how long changes it too.
 - **On the device.** `eurorank:session` holds the session token and the first name;
   `eurorank:invites` holds, per group, the link its owner made, so the page can show it again.

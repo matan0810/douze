@@ -34,7 +34,7 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 - On the home page, whoever has not won yet is shown with their highest place.
 - Deleting an account or a group, and correcting a result already entered, sit in one marked,
   closed "dangerous actions" area; a correction asks first.
-- _Privacy_ leads to the one privacy page of all the owner's sites, which says what Douze keeps too; the
+- _Privacy_ leads to the privacy page the owner's sites share, which says what Douze keeps too; the
   site has no page of its own.
 
 ## [0.11.1] - 2026-12-23
