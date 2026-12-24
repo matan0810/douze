@@ -61,6 +61,10 @@ export function apiOrigin(): string | undefined {
  */
 export const GROUP_CHANGED = 'eurorank:group-changed';
 
+const CHANGES = /^\/(groups|official)\/|^\/admin\/owner$/;
+/** Deleting or leaving a group: there is nothing of it to read again, and asking is refused. */
+const GONE = /^\/groups\/[^/]+(\/members\/me)?$/;
+
 const TIMEOUT = 10_000;
 
 interface Call {
@@ -101,7 +105,7 @@ async function call<T>(
       typeof data === 'object' && data !== null && 'code' in data ? data.code : undefined;
     return { ok: false, error: isErrorCode(code) ? code : 'unknown' };
   }
-  if (method !== 'GET' && (/^\/(groups|official)\//.test(path) || path === '/admin/owner'))
+  if (method !== 'GET' && CHANGES.test(path) && !(method === 'DELETE' && GONE.test(path)))
     window.dispatchEvent(new Event(GROUP_CHANGED));
   const value = parse(data);
   return value === undefined ? { ok: false, error: 'unknown' } : { ok: true, value };

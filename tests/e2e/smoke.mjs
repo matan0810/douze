@@ -1151,8 +1151,11 @@ async function main() {
   assert.equal(await page.getByRole('button', { name: 'מחיקת הקבוצה' }).count(), 0);
   step('groups: a manager renames the group');
   await page.getByText('פעולות מסוכנות').click();
+  // However late the list of groups comes, nothing asks for the deleted one: that is refused.
+  api.slowDown('/me', 500);
   await page.getByRole('button', { name: 'מחיקת הקבוצה' }).click();
   await bar.getByRole('link', { name: 'המשרד' }).waitFor();
+  api.slowDown();
   await account(page).click();
   await menu.getByRole('link', { name: 'הגדרות חשבון' }).click();
   await page.getByText('פעולות מסוכנות').click();

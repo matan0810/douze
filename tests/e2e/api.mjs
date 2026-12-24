@@ -81,6 +81,7 @@ export async function startApi() {
   console.log = (...line) => {
     if (!/^(GET|PUT|POST|DELETE|OPTIONS)$/.test(String(line[0]))) write(...line);
   };
+  const slow = { path: '', ms: 0 };
   const http = createHttpServer(async (req, res) => {
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);
@@ -93,6 +94,8 @@ export async function startApi() {
       body: ['GET', 'HEAD'].includes(req.method ?? '') ? undefined : Buffer.concat(chunks),
     });
     const answer = await handle(request, env);
+    if (req.method === 'GET' && req.url === slow.path)
+      await new Promise((resolve) => setTimeout(resolve, slow.ms));
     res.writeHead(answer.status, Object.fromEntries(answer.headers));
     res.end(Buffer.from(await answer.arrayBuffer()));
   });
@@ -112,6 +115,8 @@ export async function startApi() {
       // Where sign-in sends people home: the preview serves the site under its base path.
       env.SITE_URL = `${origin}/douze/`;
     },
+    /** Answers reads of one path late, as a slow network does; no path, none. */
+    slowDown: (path = '', ms = 0) => Object.assign(slow, { path, ms }),
     close: async () => {
       await new Promise((resolve) => http.close(resolve));
       await new Promise((resolve) => fake.close(resolve));
