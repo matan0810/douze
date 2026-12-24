@@ -15,6 +15,8 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-24
+
 ### Added
 
 - Applause at the end of the ceremony is the whole group's: everyone sees the same count, and the
