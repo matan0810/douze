@@ -90,7 +90,7 @@ of joining the winning two.
   exact in gold, within 2 in pink, within 5 in violet, beyond in ash (`closeness.ts`, the
   `--exact`, `--near`, `--off`, `--far` tokens).
 - **Type.** Karantina (`--font-stage`, bundled) for titles and names on the stage: tall and
-  narrow, so a long name is still large on a phone; never for digits. Rubik (variable, bundled): rounded and friendly, regular for text and heavy
+  narrow, so a long name is still large on a phone; never for digits. Heebo (variable, bundled; the owner, 2026-12-24): plain and easy to read, regular for text and heavy
   (800) for titles, scores and big numbers (`--font`, `--font-display`, `--display-weight`).
   Syne for the wordmark only (its digits
   are unreadable small). Earlier: Noto Sans Hebrew, thin and narrow, for "light on velvet".

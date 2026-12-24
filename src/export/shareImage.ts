@@ -1,3 +1,4 @@
+import { FONT } from '../styles/font';
 import type { Mark } from '../domain/marks';
 import type { Standing } from '../domain/scoring';
 import type { Strings } from '../i18n/strings';
@@ -46,8 +47,8 @@ export async function drawShareImage(input: Input): Promise<Blob | null> {
   const title = new Intl.ListFormat(language, { type: 'conjunction' }).format(first.map(nameOf));
   await Promise.all([
     document.fonts.load('700 200px Karantina', title),
-    document.fonts.load('900 60px Rubik', title),
-    document.fonts.load('700 40px Rubik', title),
+    document.fonts.load(`900 60px ${FONT}`, title),
+    document.fonts.load(`700 40px ${FONT}`, title),
   ]);
   const look = await lookFor(
     first.length === 1 ? { kind: 'player', mark: mark(champion.player) } : { kind: 'brand' },
@@ -70,14 +71,14 @@ export async function drawShareImage(input: Input): Promise<Blob | null> {
   g.fillStyle = css(WHITE);
   g.shadowColor = 'rgb(0 0 0 / 80%)';
   g.shadowBlur = 24;
-  g.font = '700 44px Rubik, sans-serif';
+  g.font = `700 44px ${FONT}, sans-serif`;
   g.fillText(over, WIDTH / 2, 790);
   let size = 290;
   g.font = `700 ${size}px Karantina, sans-serif`;
   size = Math.min(size, (size * (WIDTH - 2 * EDGE)) / g.measureText(title).width);
   g.font = `700 ${size}px Karantina, sans-serif`;
   g.fillText(title, WIDTH / 2, 912 + size * 0.33);
-  g.font = '900 72px Rubik, sans-serif';
+  g.font = `900 72px ${FONT}, sans-serif`;
   g.fillStyle = token('--brand-gold', '#ffe66d');
   g.fillText(t.points(champion.total), WIDTH / 2, 1112);
   g.shadowBlur = 0;
@@ -94,16 +95,16 @@ export async function drawShareImage(input: Input): Promise<Blob | null> {
     g.fillRect(Math.min(x(0), x(wide)), middle + row / 2 - 1, wide, 2);
     g.fillStyle = css(WHITE, 0.75);
     g.textAlign = 'center';
-    g.font = `900 ${34 * k}px Rubik, sans-serif`;
+    g.font = `900 ${34 * k}px ${FONT}, sans-serif`;
     g.fillText(String(s.rank), x(26 * k), middle + 12 * k);
     drawToken(g, mark(s.player), x(96 * k), middle, 32 * k);
     g.fillStyle = css(WHITE);
     g.textAlign = rtl ? 'left' : 'right';
-    g.font = `900 ${50 * k}px Rubik, sans-serif`;
+    g.font = `900 ${50 * k}px ${FONT}, sans-serif`;
     g.fillText(String(s.total), x(wide), middle + 17 * k);
     const left = wide - g.measureText(String(s.total)).width - 160 * k;
     g.textAlign = rtl ? 'right' : 'left';
-    g.font = `700 ${42 * k}px Rubik, sans-serif`;
+    g.font = `700 ${42 * k}px ${FONT}, sans-serif`;
     g.fillText(
       shorten(nameOf(s), (text) => g.measureText(text).width <= left),
       x(144 * k),
@@ -112,7 +113,7 @@ export async function drawShareImage(input: Input): Promise<Blob | null> {
   });
 
   g.textAlign = 'center';
-  g.font = '500 28px Rubik, sans-serif';
+  g.font = `500 28px ${FONT}, sans-serif`;
   g.fillStyle = css(WHITE, 0.7);
   g.fillText(t.ofMax(champion.max), WIDTH / 2, height - 44);
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));

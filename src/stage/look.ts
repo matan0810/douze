@@ -1,3 +1,4 @@
+import { FONT } from '../styles/font';
 import type { Mark } from '../domain/marks';
 import type { Piece } from '../domain/pieces';
 import { distance, fromHex, mix, scale, WHITE, type Rgb } from './colour';
@@ -136,7 +137,7 @@ export function drawInitial(
   y: number,
   size: number,
 ) {
-  g.font = `900 ${size * (text.length > 1 ? 0.72 : 1)}px Rubik`;
+  g.font = `900 ${size * (text.length > 1 ? 0.72 : 1)}px ${FONT}`;
   g.textAlign = 'center';
   g.textBaseline = 'alphabetic';
   const m = g.measureText(text);
@@ -156,7 +157,7 @@ async function flagPicture(code: string): Promise<Look> {
 }
 
 async function playerPicture(mark: Mark): Promise<Look> {
-  await document.fonts.load('900 70px Rubik', mark.initial);
+  await document.fonts.load(`900 70px ${FONT}`, mark.initial);
   const letter = picture(96, (g) => {
     g.fillStyle = '#fff';
     drawInitial(g, mark.initial, 48, 48, 70);

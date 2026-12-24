@@ -15,6 +15,12 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ## [Unreleased]
 
+### Changed
+
+- The site's text and numbers are set in Heebo; titles on the stage stay in Karantina.
+- Ten flags are drawn in their official shades (Australia, Estonia, France, Germany, Hungary, Ireland, Moldova,
+  Norway, Romania, the United Kingdom).
+
 ### Fixed
 
 - A semi-final's page marks who had a country in 11th place, with a gold 11 on their ball. Until now only

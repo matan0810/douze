@@ -72,7 +72,7 @@
   --far: #7d7291;
 
   /* Type: text, display (titles and scores, thin), and the brand's Latin face */
-  --font: Rubik, system-ui, sans-serif;
+  --font: Heebo, system-ui, sans-serif;
   --font-display: var(--font);
   --display-weight: 800;
   --display-stretch: 100%;
