@@ -35,6 +35,13 @@ describe('the reveal ceremony', () => {
     });
   });
 
+  it('leads one person on their own to the stage too', () => {
+    const game = game2026();
+    const alone = { ...game, players: game.players.filter((p) => p.id === 'matan') };
+    const list = scenes(gameStandings(alone), game.finalists.length, ['matan']);
+    expect(kinds(list).slice(-4)).toEqual(['winner', 'drum', 'p1', 'all']);
+  });
+
   it('has nothing to tell without a scored prediction', () => {
     expect(scenes([], 25)).toEqual([]);
   });

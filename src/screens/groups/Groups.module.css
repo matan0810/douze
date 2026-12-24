@@ -157,3 +157,28 @@ a.card:hover {
   font-size: 1.3rem;
   line-height: 1;
 }
+
+/* Two ways to play, side by side; the chosen one is lit. */
+.how {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.how button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: none;
+  color: var(--soft);
+  font-weight: 700;
+}
+
+.how button[aria-pressed='true'] {
+  border-color: var(--brand-gold);
+  color: inherit;
+}

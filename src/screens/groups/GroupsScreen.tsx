@@ -1,43 +1,16 @@
-import { useState, type FormEvent } from 'react';
-import { parseName } from '../../../shared/groups';
 import { routeHash } from '../../domain/routes';
-import { navigate } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
-import { api } from '../../net/api';
 import { useAccount } from '../../state/account';
-import { rememberInvite } from '../../state/invites';
 import { Icon } from '../../ui/Icon';
 import { PageTitle } from '../../ui/PageTitle';
 import styles from './Groups.module.css';
+import { OpenGroup } from './OpenGroup';
 
 /** The groups the account is in, and a way to open a new one. */
 export function GroupsScreen() {
   const { t } = useI18n();
-  const { state, choose, reload } = useAccount();
+  const { state } = useAccount();
   const mine = state.kind === 'ready' ? state.groups : null;
-  const [group, setGroup] = useState('');
-  const [me, setMe] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const valid = !!parseName(group) && !!parseName(me);
-
-  const create = async (event: FormEvent) => {
-    event.preventDefault();
-    const groupName = parseName(group);
-    const myName = parseName(me);
-    if (!groupName || !myName) return;
-    setBusy(true);
-    const made = await api.createGroup(groupName, myName);
-    if (!made.ok) {
-      setBusy(false);
-      return setError(t.errors[made.error]);
-    }
-    const { group: view, invite } = made.value;
-    if (invite) rememberInvite(view.id, invite);
-    choose(view.id);
-    await reload();
-    navigate({ name: 'group', id: view.id });
-  };
 
   return (
     <div className={styles.page}>
@@ -66,38 +39,7 @@ export function GroupsScreen() {
           )}
         </section>
 
-        <form className={styles.form} onSubmit={create} aria-labelledby="create">
-          <h2 id="create" className="section-label">
-            {t.groups.create}
-          </h2>
-          <label className={styles.field}>
-            <span>{t.groups.groupName}</span>
-            <input
-              className="input"
-              value={group}
-              maxLength={40}
-              onChange={(e) => setGroup(e.target.value)}
-            />
-          </label>
-          <label className={styles.field}>
-            <span>{t.groups.myName}</span>
-            <input
-              className="input"
-              value={me}
-              maxLength={40}
-              onChange={(e) => setMe(e.target.value)}
-            />
-          </label>
-          {error && (
-            <p className="note note-warn" role="alert">
-              {error}
-            </p>
-          )}
-          <button type="submit" className="btn btn-primary" disabled={!valid || busy}>
-            <Icon name="plus" size={16} />
-            {t.groups.createButton}
-          </button>
-        </form>
+        <OpenGroup />
       </div>
     </div>
   );
