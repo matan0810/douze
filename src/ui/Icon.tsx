@@ -40,6 +40,8 @@ const PATHS = {
   group:
     'M3 20v-2.5a4.5 4.5 0 0 1 9 0V20M7.5 9a3 3 0 1 0 0-.01M14 20v-2a4 4 0 0 1 7 0v2M17.5 10a2.5 2.5 0 1 0 0-.01',
   plan: 'M4 4h16v6H4zM4 14h16v6H4zM10 7h4M10 17h4',
+  sound: 'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11',
+  silent: 'M4 9h4l5-4v14l-5-4H4zM16 9.5l5 5M21 9.5l-5 5',
   settings: 'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4',
 } as const;
 

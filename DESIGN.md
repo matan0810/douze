@@ -300,7 +300,9 @@ the whole site is their group.
   stage, the third and the champion, and the ball lights up as the others' come in, within five
   seconds. It is kept for each final, so whoever watches later finds it there; only the totals, never who
   clapped, up to 9,999. Taps go out together, once a second at most, and the others' are asked for during
-  three minutes of a scene (`useClaps.ts`). In a rehearsal it stays on the device. Without the server
+  three minutes of a scene (`useClaps.ts`). In a rehearsal it stays on the device. It is
+  heard too (`applause.ts`, made in the browser, no sound file), softer hands for one's own and a crowd for the
+  others'; a button beside it silences it, and the device remembers. Without the server
   the ceremony goes on, and the claps count here alone.
 
   **On a wide screen** (from 1200 × 600, `WIDE` in `sizes.ts`; the owner's choice, 2026-12-23; what it
@@ -392,7 +394,8 @@ the whole site is their group.
   the account settings removes it (an owner of a group others are in deletes that first).
   _Sign in with Google_ is the first step of everything here: the site only sends the person
   to Google and back. _My groups_ lists the groups the account is in, on any device, and opens
-  a new one with a name for it and one's own. The opener is its _owner_ and gets the group's
+  a new one with a name for it and one's own. Someone on their own is a group of one (issue #5): _On my
+  own_ asks for their name alone, names the group after them and leads to predicting; friends can still be invited. The opener is its _owner_ and gets the group's
   invitation, a link with a secret; anyone with the link sees the group's name, signs in and is
   asked _Who are you?_: the names that nobody holds yet (the archive's players, someone who
   left) wait as game pieces, each with the years it has predictions from, and a tap and a yes

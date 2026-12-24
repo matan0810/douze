@@ -265,6 +265,9 @@ async function main() {
     await reveal.getByText('158', { exact: true }).waitFor();
     // The applause is the whole group's: claps from another phone join the ones made here.
     await on('מחיאות כפיים');
+    await on('השתקת הכפיים');
+    await reveal.getByRole('button', { name: 'השמעת הכפיים' }).waitFor();
+    assert.equal(await page.evaluate(() => localStorage.getItem('eurorank:sound')), 'false');
     await on('כפיים · 1');
     await reveal.getByRole('button', { name: 'כפיים · 2' }).waitFor();
     const theirs = await page.evaluate(
@@ -1259,6 +1262,22 @@ async function main() {
   await noa.getByRole('link', { name: 'הניחוש שלי' }).waitFor();
   const storageState = await first.storageState();
   await first.close();
+  // Someone on their own gives only their name, and goes straight to predicting.
+  const { context: solo, page: gal } = await open(
+    { ...devices['iPhone 13'], locale: 'he-IL' },
+    'gal',
+  );
+  await gal.goto(url);
+  await signIn(gal, 'gal@example.test', 'גל');
+  await gal.getByRole('button', { name: 'לבד' }).click();
+  assert.equal(await gal.getByLabel('שם הקבוצה').count(), 0);
+  await gal.getByLabel('השם שלך').fill('גל');
+  await noOverflow(gal, 'opening a game alone on a phone');
+  await gal.getByRole('button', { name: 'מתחילים לנחש' }).click();
+  await atHash(gal, '#/mine');
+  await gal.getByRole('banner').getByText('הניחושים של גל').waitFor();
+  await solo.close();
+  step('groups: someone on their own is a group of one, and predicts at once');
   // They only look, so they run side by side.
   const walk = async (locale) => {
     const { context, page: phone } = await open(

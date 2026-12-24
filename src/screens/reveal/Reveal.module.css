@@ -107,6 +107,7 @@
 }
 
 .two {
+  position: relative;
   display: flex;
   gap: 10px;
   width: 100%;
@@ -167,6 +168,27 @@
 
 .screen .skip {
   width: 76px;
+}
+
+.sound {
+  position: absolute;
+  inset-block-end: calc(100% + 8px);
+  inset-inline-start: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 45%);
+}
+
+/* Over the numbers of a wide screen there is no room for it: it stands at the end of the row. */
+@media (width >= 1200px) and (height >= 600px) {
+  .sound {
+    inset-block-end: 4px;
+    inset-inline-start: calc(100% + 10px);
+  }
 }
 
 .side:active {

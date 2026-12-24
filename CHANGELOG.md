@@ -19,6 +19,8 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 - Applause at the end of the ceremony is the whole group's: everyone sees the same count, and the
   ball lights up when others clap. Only totals are kept, never who clapped.
+- Applause is heard, one's own and the others', with a button beside it that silences it on this device.
+- Playing alone: opening a group offers _On my own_, which asks for a name and goes straight to predicting.
 
 ## [0.13.0] - 2026-12-24
 

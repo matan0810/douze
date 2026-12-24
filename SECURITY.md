@@ -14,6 +14,7 @@ Update it whenever any of these change (CLAUDE.md, section 4).
 | `eurorank:kept`                 | Years whose predictions the person chose to keep here     |
 | `eurorank:group`                | The group on show, by its id                              |
 | `eurorank:watched`              | The newest final whose ceremony was watched, per group    |
+| `eurorank:sound`                | Whether the applause is heard                             |
 | `eurorank:invites`              | The invitation links this device made, per group          |
 
 Every value read back is parsed and checked (`src/hooks/storage.ts`,
