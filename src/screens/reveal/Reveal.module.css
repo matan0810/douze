@@ -61,7 +61,6 @@
   width: clamp(120px, 85.7dvh - var(--header) - var(--tabs) - 298px, min(82vw, 380px));
 }
 
-.restBall,
 .allBall {
   width: clamp(76px, 100dvh - var(--header) - var(--tabs) - 366px, min(38vw, 19dvh));
   margin-block-start: calc(var(--header) * -0.8);
@@ -117,6 +116,35 @@
   padding-inline: 6px;
 }
 
+/* The time a scene has left, filling the way on. */
+.next {
+  position: relative;
+  overflow: hidden;
+  background: rgb(255 255 255 / 78%);
+}
+
+.time {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  transform-origin: left;
+  animation: time linear both;
+}
+
+[dir='rtl'] .time {
+  transform-origin: right;
+}
+
+@keyframes time {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.label {
+  position: relative;
+}
+
 .side {
   flex: none;
   width: 36%;
@@ -128,6 +156,17 @@
   font-size: min(0.95rem, 4vw);
   font-weight: 800;
   transition: transform 0.12s ease;
+}
+
+.screen .hush {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  padding: 0;
+}
+
+.screen .skip {
+  width: 76px;
 }
 
 .side:active {

@@ -17,8 +17,9 @@ afterEach(() => {
 });
 
 const details = { hostCountry: 'bulgaria', date: '2027-05-15', runningOrder: ['austria'] };
+const countries = [...final, ...semi, 'finland'];
 const draftOf = (lockAt = Date.now() + hour): OfficialDraft => ({
-  details,
+  details: { ...details, countries },
   stages: [
     { stage: 'final', countries: final, lockAt },
     { stage: 'semi-1', countries: semi, lockAt: lockAt - 1000 },
@@ -89,8 +90,9 @@ describe('a draft', () => {
     expect(await years()).toEqual([]);
     const live = await read(await call('POST', '/official/2027/publish', { token: boss.token }));
     expect(live.years[0]?.draft).toBeNull();
-    expect(live.years[0]?.published?.details).toEqual(details);
+    expect(live.years[0]?.published?.details).toEqual({ ...details, countries });
     expect((await years())?.[0]?.info).toEqual({ ...details, season: true });
+    // The list is the admin's: a group has the countries of its stages.
   });
 
   it('can be dropped, and leaves what is published as it is', async () => {
@@ -115,6 +117,9 @@ describe('a draft', () => {
       { ...good, details: { ...details, date: '2027-02-30' } },
       { ...good, details: { ...details, hostCountry: 'atlantis' } },
       { ...good, details: { ...details, runningOrder: ['austria', 'austria'] } },
+      { ...good, details: { ...good.details, countries: ['atlantis'] } },
+      // A stage takes its countries from those of the year.
+      { ...good, details: { ...good.details, countries: final } },
       { ...good, stages: [first, first] },
       { ...good, stages: [{ ...first, countries: ['albania', 'atlantis'] }] },
       { ...good, stages: [{ ...first, joker: true }] },

@@ -1,0 +1,36 @@
+.duel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  width: 100%;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px clamp(20px, 9vw, 110px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.people li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 40vw;
+}
+
+.people strong {
+  font-family: var(--font-stage);
+  font-size: min(2.6rem, 6dvh);
+  line-height: 1;
+  overflow-wrap: anywhere;
+}

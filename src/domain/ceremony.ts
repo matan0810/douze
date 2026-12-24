@@ -2,12 +2,12 @@ import type { Game } from './game';
 import type { Standing } from './scoring';
 import { gameStandings, scoredPlayers } from './stats';
 
-/** From this place on, each country waits for a tap; the places before it tell themselves. */
-export const TAPPED = 10;
+/** The places everyone waits for: each of them stands longer on the stage. */
+export const TOP = 10;
+/** The points stop being told before the last countries: at most this many, and a fifth of all. */
+const SEALED = 5;
 /** How many people a race can show side by side on a phone. */
 const RACE = 4;
-/** The places that get a scene of their own. */
-const PODIUM = 3;
 
 /**
  * One scene of the reveal (DESIGN.md, section 4). The countries come from the last place to
@@ -18,40 +18,68 @@ export type Scene =
   | { kind: 'country'; place: number }
   /** The winning country: it closes the points, and nobody's total is shown. */
   | { kind: 'winner' }
-  /** Everyone after the third place, together. */
-  | { kind: 'rest' }
-  /** The dark before the champion. */
-  | { kind: 'drum' }
+  /** The dark before the champion, with whoever can still be it, in the order of the group. */
+  | { kind: 'drum'; players: string[] }
   /** Whoever took a place on the podium; people level on it share the scene. */
   | { kind: 'person'; rank: number; players: string[] }
   | { kind: 'all' };
 
-/** The scenes of a final of `size` countries, in order; none while nobody is scored. */
-export function scenes(table: readonly Pick<Standing, 'player' | 'rank'>[], size: number): Scene[] {
+/**
+ * The scenes of a final of `size` countries, in order; none while nobody is scored. Nobody
+ * else's place is told before the champion: who is missing would tell who is still in. `group`
+ * is the players in the group's own order, which gives nothing away.
+ */
+export function scenes(
+  table: readonly Pick<Standing, 'player' | 'rank'>[],
+  size: number,
+  group: readonly string[] = [],
+): Scene[] {
   if (!table.length || !size) return [];
   const countries = Array.from({ length: size - 1 }, (_, i) => ({
     kind: 'country' as const,
     place: size - i,
   }));
-  const people = [3, 2, 1].flatMap((rank): Scene[] => {
-    const players = table.filter((s) => s.rank === rank).map((s) => s.player);
-    if (!players.length) return [];
-    const scene: Scene = { kind: 'person', rank, players };
-    return rank === 1 ? [{ kind: 'drum' }, scene] : [scene];
-  });
+  const at = (...ranks: number[]) =>
+    table.filter((s) => ranks.includes(s.rank)).map((s) => s.player);
+  const last = at(1, 2).sort((a, b) => group.indexOf(a) - group.indexOf(b));
+  const third = at(3);
   return [
     { kind: 'intro' },
     ...countries,
     { kind: 'winner' },
-    ...(table.some((s) => s.rank > PODIUM) ? [{ kind: 'rest' as const }] : []),
-    ...people,
+    ...(third.length ? [{ kind: 'person' as const, rank: 3, players: third }] : []),
+    { kind: 'drum', players: last },
+    { kind: 'person', rank: 1, players: at(1) },
     { kind: 'all' },
   ];
 }
 
 /** Whether the scenes so far have said who took which place: before that, no card may. */
 export function told(scene: Scene): boolean {
-  return ['rest', 'person', 'all'].includes(scene.kind);
+  return scene.kind === 'person' || scene.kind === 'all';
+}
+
+/**
+ * The first place whose country no longer tells anyone's points, in a final of `size`
+ * countries: from here to the winner only the guesses are shown, so the end stays open.
+ */
+export function sealedFrom(size: number): number {
+  return Math.min(SEALED, Math.floor(size / SEALED));
+}
+
+/**
+ * How long a scene stands before the next one comes by itself, in ms; undefined for one that
+ * waits for a person: the opening, the dark before the champion, and all that follows it.
+ */
+export function dwell(scene: Scene): number | undefined {
+  if (scene.kind === 'winner') return 8000;
+  if (scene.kind === 'person') return scene.rank === 1 ? undefined : 9000;
+  if (scene.kind !== 'country') return undefined;
+  const { place } = scene;
+  if (place > TOP) return 1200;
+  if (place > 5) return 3500;
+  if (place > 3) return 4500;
+  return place === 3 ? 5500 : 6500;
 }
 
 export interface Runner {

@@ -163,6 +163,8 @@ export interface Career {
   finals: number;
   titles: number;
   podiums: number;
+  /** The highest place they ever took. */
+  highest: number;
   points: number;
   /** Average share of the maximum, 0 to 1. */
   average: number;
@@ -188,6 +190,7 @@ export function careers(games: readonly Game[]): Career[] {
         finals: 0,
         titles: 0,
         podiums: 0,
+        highest: s.rank,
         points: 0,
         average: 0,
         best: { year: game.year, total: s.total, share: s.share },
@@ -195,6 +198,7 @@ export function careers(games: readonly Game[]): Career[] {
       entry.average = (entry.average * entry.finals + s.share) / (entry.finals + 1);
       entry.finals++;
       entry.points += s.total;
+      entry.highest = Math.min(entry.highest, s.rank);
       if (s.rank === 1) entry.titles++;
       if (s.rank <= 3) entry.podiums++;
       if (s.share > entry.best.share)

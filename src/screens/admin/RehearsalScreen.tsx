@@ -4,6 +4,7 @@ import { routeHash } from '../../domain/routes';
 import { useI18n } from '../../i18n/context';
 import { useRehearsal } from '../../state/rehearsal';
 import { PageTitle } from '../../ui/PageTitle';
+import { Switch } from '../../ui/Switch';
 import styles from './Admin.module.css';
 
 const PLAYERS = 12;
@@ -14,6 +15,8 @@ export function RehearsalScreen() {
   const { start } = useRehearsal();
   const [players, setPlayers] = useState(PLAYERS);
   const [ending, setEnding] = useState<Ending>('clear');
+  const [semis, setSemis] = useState(true);
+  const plan = { players, ending, semis };
   return (
     <div className={styles.page}>
       <PageTitle title={t.rehearsal.title} lead={t.rehearsal.lead} />
@@ -55,12 +58,23 @@ export function RehearsalScreen() {
           </div>
         </section>
         <section className={styles.section}>
+          <Switch
+            label={t.settings.withSemis}
+            hint={t.settings.withSemisHint}
+            on={semis}
+            onChange={setSemis}
+          />
+        </section>
+        <section className={styles.section}>
           <button
             type="button"
             className={`stage-cta ${styles.begin}`}
-            onClick={() => start({ players, ending })}
+            onClick={() => start(plan, 'start')}
           >
             {t.rehearsal.start}
+          </button>
+          <button type="button" className="btn btn-line" onClick={() => start(plan, 'ceremony')}>
+            {t.rehearsal.toCeremony}
           </button>
           <p className={styles.none}>{t.rehearsal.safe}</p>
           <a href={routeHash({ name: 'admin' })}>{t.admin.back}</a>

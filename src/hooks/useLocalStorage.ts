@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { loadStored } from './storage';
+import { keep, loadStored } from './storage';
 
 /**
  * `useState` that survives reloads. What was saved is checked by `parse` (undefined means
@@ -16,7 +16,7 @@ export function useLocalStorage<T>(
     (next: T) => {
       setValue(next);
       try {
-        localStorage.setItem(key, JSON.stringify(next));
+        keep(key, JSON.stringify(next));
       } catch {
         // Persisting is best-effort; the in-memory value still updates.
       }

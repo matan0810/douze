@@ -8,6 +8,8 @@ import { PlayerBall } from '../../stage/PlayerBall';
 import { Flag } from '../../ui/Flag';
 import { useCast } from './cast';
 import styles from './Person.module.css';
+import { tieBreaks } from '../../domain/scoring';
+import { useTieText } from '../../i18n/useTieText';
 import { PersonDetails } from './PersonDetails';
 import { WIDE } from './sizes';
 
@@ -24,12 +26,14 @@ export function Person({ rank, players }: { rank: number; players: readonly stri
   const points = useCountUp(score?.total ?? 0, 200);
   const alone = players.length === 1;
   const names = new Intl.ListFormat(language, { type: 'conjunction' }).format(players.map(name));
+  const tie = rank === 1 ? tieBreaks(table).find((b) => players.includes(b.first)) : undefined;
+  const explain = useTieText(name);
   const exact = alone && score ? score.rows.filter((r) => r.off === 0) : [];
 
   return (
     <div className={styles.person}>
       <p className={`stage-chip ${styles.rank}`}>
-        {rank === 1 ? t.reveal.title(game.year) : t.reveal.rank(rank)}
+        {rank === 1 ? t.reveal.title(game.year) : t.reveal.third}
       </p>
       {!alone && (
         <div className={styles.together}>
@@ -52,6 +56,7 @@ export function Person({ rank, players }: { rank: number; players: readonly stri
       <p className={`${styles.points} num`} aria-label={t.points(score?.total ?? 0)}>
         {points}
       </p>
+      {tie && <p className={styles.tie}>{explain(tie)}</p>}
       {alone && praise(first).map((p) => <p key={p.kind}>{say(p)}</p>)}
       {wide && alone && score && <PersonDetails score={score} />}
       {!wide && exact.length > 0 && (

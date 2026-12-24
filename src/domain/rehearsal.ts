@@ -1,15 +1,31 @@
 import type { GroupGames, Member } from '../../shared/groups';
 import { PIECES } from '../../shared/pieces';
-import type { YearView } from '../../shared/years';
+import {
+  isCompleteEntry,
+  qualifierCount,
+  STAGES,
+  type Entry,
+  type SemiEntry,
+  type Stage,
+  type StageView,
+  type YearView,
+} from '../../shared/years';
 import { seeded } from '../stage/random';
 import type { Route } from './routes';
 import { scorePrediction, standings } from './scoring';
 
 /**
- * A dress rehearsal of the evening (DESIGN.md, section 4): a made-up group with made-up
- * predictions and a made-up result, in the shape the server sends, so that every screen runs
- * as it will. Nothing of it is kept or sent.
+ * A dress rehearsal of the whole year (DESIGN.md, section 4): a made-up group with made-up
+ * predictions and made-up results, from the open semis to the ceremony, in the shape the server
+ * sends, so that every screen runs as it will. Nothing of it is kept or sent.
  */
+
+/** The moments of the year, one after the other; without the semis it starts at the final. */
+export const STEPS = ['semis', 'semisClosed', 'final', 'finalClosed', 'over'] as const;
+export type Step = (typeof STEPS)[number];
+
+/** The made-up group's id, in the shape of a real one. */
+export const REHEARSAL_ID = 'rehearsal'.padEnd(22, '0');
 
 /** How the made-up final ends: a clear champion, a point or two between them, or two champions. */
 export const ENDINGS = ['clear', 'close', 'tie'] as const;
@@ -18,6 +34,7 @@ export type Ending = (typeof ENDINGS)[number];
 export interface Plan {
   players: number;
   ending: Ending;
+  semis: boolean;
   /** Another number, another evening. */
   seed: number;
 }
@@ -69,32 +86,50 @@ const NAMES: readonly (readonly [string, string])[] = [
   ['יעל', 'Yael'],
 ];
 
-/** The screens of the evening. Any other page ends the rehearsal: some write to the real group. */
+/** The screens of the year. Any other page ends the rehearsal: some write to the real group. */
 export function isRehearsed(route: Route): boolean {
   switch (route.name) {
     case 'home':
+    case 'mine':
     case 'history':
     case 'player':
-      return true;
     case 'final':
-      return ['table', 'reveal', 'stats', 'season'].includes(route.view);
+      return true;
+    case 'groupYear':
+      return route.id === REHEARSAL_ID;
     default:
       return false;
   }
 }
 
-/** The evening of a plan, in a year the group does not have, among a real final's countries. */
+/** The countries of a year: who is in each semi, and who goes straight to the final. */
+export interface Field {
+  semis: readonly (readonly string[])[];
+  straight: readonly string[];
+}
+
+interface Act {
+  stage: Stage;
+  countries: string[];
+  result: string[];
+  entries: ReadonlyMap<string, Entry>;
+}
+
+/** A whole made-up year, its end included; `groupAt` tells it a step at a time. */
+export interface Evening {
+  year: number;
+  group: GroupGames['group'];
+  acts: Act[];
+}
+
+/** The year of a plan, one the group does not have, among a real year's countries. */
 export function rehearse(
-  { players, ending, seed }: Plan,
+  { players, ending, semis, seed }: Plan,
   year: number,
-  countries: readonly string[],
+  field: Field,
   name: string,
-): GroupGames {
+): Evening {
   const random = seeded(seed);
-  const result = [...countries]
-    .map((id) => ({ id, at: random() }))
-    .sort((a, b) => a.at - b.at)
-    .map((c) => c.id);
   const count = Math.min(MAX_REHEARSAL, Math.max(MIN_REHEARSAL, Math.round(players)));
   const members = NAMES.slice(0, count).map(([he, en], i): Member => ({
     id: `sample${String(i).padStart(16, '0')}`,
@@ -103,8 +138,17 @@ export function rehearse(
     role: 'member',
     piece: PIECES[i % PIECES.length] ?? PIECES[0],
   }));
-  // Predictions closed long ago: any moment the server would accept will do.
-  const closed = Date.UTC(year - 1, 0, 1);
+  const first = (['semi-1', 'semi-2'] as const).flatMap((stage, i): Act[] => {
+    const countries = field.semis[i];
+    if (!countries) return [];
+    const n = qualifierCount(countries);
+    const result = shuffled(countries, random).slice(0, n);
+    const entries = members.map((m) => [m.id, semiGuess(countries, result, random)] as const);
+    return [{ stage, countries: [...countries], result, entries: new Map(entries) }];
+  });
+  // Whoever qualified is in the final, with those who go straight to it.
+  const countries = [...field.straight, ...first.flatMap((s) => s.result)];
+  const result = shuffled(countries, random);
   // Everyone knows the result more or less: from someone who follows it to someone who guesses.
   const predictions = members.map((m) => {
     const far = 5 + random() * 14;
@@ -117,27 +161,87 @@ export function rehearse(
   const middle = table[Math.floor(table.length / 2)]?.player;
   const me = members.find((m) => m.id === middle) ?? members[0];
   if (!me) throw new Error('a rehearsal without players');
+  const final: Act = {
+    stage: 'final',
+    countries,
+    result,
+    entries: new Map(predictions.map((p) => [p.player, { order: p.order, joker: null }])),
+  };
+  return {
+    year,
+    group: { id: REHEARSAL_ID, name, me, members },
+    acts: [final, ...(semis ? first : [])],
+  };
+}
+
+const DAY = 24 * 60 * 60 * 1000;
+
+/**
+ * The group as the server would send it at a step: an open stage shows only one's own
+ * prediction, a closed one everyone's. `mine` is what the one watching predicted; a stage they
+ * left out closes with a sample of theirs, so that they are in every table.
+ */
+export function groupAt(
+  { year, group, acts }: Evening,
+  step: Step,
+  mine: ReadonlyMap<Stage, Entry>,
+  now: number,
+): GroupGames {
+  const at = STEPS.indexOf(step);
+  const stages = acts.flatMap(({ stage, countries, result, entries }): StageView[] => {
+    // The step at which the stage opens; it closes at the next, and its result comes after that.
+    const opens = stage === 'final' ? 2 : 0;
+    if (at < opens) return [];
+    const locked = at > opens;
+    const own = mine.get(stage) ?? (locked ? entries.get(group.me.id) : undefined);
+    const all = new Map(entries);
+    if (own) all.set(group.me.id, own);
+    const finished = (id: string) => {
+      const entry = id === group.me.id ? own : all.get(id);
+      return !!entry && isCompleteEntry(entry, countries);
+    };
+    return [
+      {
+        stage,
+        countries,
+        lockAt: locked ? now - DAY : now + DAY,
+        joker: false,
+        locked,
+        done: group.members.map((m) => m.id).filter(finished),
+        entries: [...all].flatMap(([member, entry]) =>
+          locked || (own && member === group.me.id) ? [{ member, entry }] : [],
+        ),
+        result: at > opens + 1 ? result : null,
+      },
+    ];
+  });
   const view: YearView = {
     year,
-    now: closed,
-    info: { hostCountry: null, date: null, runningOrder: [], season: false },
-    stages: [
-      {
-        stage: 'final',
-        countries: [...countries],
-        lockAt: closed,
-        joker: false,
-        locked: true,
-        done: members.map((m) => m.id),
-        entries: predictions.map((p) => ({
-          member: p.player,
-          entry: { order: p.order, joker: null },
-        })),
-        result,
-      },
-    ],
+    now,
+    info: { hostCountry: null, date: null, runningOrder: [], season: acts.length > 1 },
+    stages: stages.sort((a, b) => STAGES.indexOf(a.stage) - STAGES.indexOf(b.stage)),
   };
-  return { group: { id: 'rehearsal'.padEnd(22, '0'), name, me, members }, years: [view] };
+  return { group, years: [view] };
+}
+
+function shuffled(countries: readonly string[], random: () => number): string[] {
+  return countries
+    .map((id) => ({ id, at: random() }))
+    .sort((a, b) => a.at - b.at)
+    .map((c) => c.id);
+}
+
+/** Someone's ten and their eleventh: more of those who qualify than of the others. */
+function semiGuess(
+  countries: readonly string[],
+  result: readonly string[],
+  random: () => number,
+): SemiEntry {
+  const believed = countries
+    .map((id) => ({ id, at: random() + (result.includes(id) ? 0 : 0.35) }))
+    .sort((a, b) => a.at - b.at)
+    .map((c) => c.id);
+  return { picks: believed.slice(0, result.length), reserve: believed[result.length] ?? null };
 }
 
 /** The result as someone might have guessed it: every country up to `far` places off. */
@@ -182,7 +286,7 @@ function stageEnding(
 }
 
 /** Far more than it takes, so that it always ends. */
-const STEPS = 400;
+const TRIES = 400;
 
 type Score = ReturnType<typeof scorePrediction>;
 
@@ -195,7 +299,7 @@ function swapTowards(
 ): string[] {
   let order = [...start];
   let left = miss(scorePrediction('', order, result));
-  for (let step = 0; step < STEPS && left > 0; step++) {
+  for (let step = 0; step < TRIES && left > 0; step++) {
     let best = { order, left: Infinity };
     for (let i = 0; i < order.length; i++)
       for (let j = i + 1; j < order.length; j++) {

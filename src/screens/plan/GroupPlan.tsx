@@ -5,7 +5,7 @@ import { followsPlan, planKey, planRanking, type Plan } from '../../domain/plan'
 import { routeHash } from '../../domain/routes';
 import { navigate } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
-import { api } from '../../net/api';
+import { useKept, useRehearsal } from '../../state/rehearsal';
 import { useShown } from '../../state/shown';
 import { useToast } from '../../ui/toastContext';
 import styles from './Plan.module.css';
@@ -19,6 +19,8 @@ import { PlanBoard } from './PlanBoard';
 export function GroupPlan({ source, year }: { source: GroupGames; year: number }) {
   const { t } = useI18n();
   const toast = useToast();
+  const { server } = useRehearsal();
+  const kept = useKept();
   const { games, reload } = useShown();
   const { me, id } = source.group;
   const game = games.get(year);
@@ -37,7 +39,10 @@ export function GroupPlan({ source, year }: { source: GroupGames; year: number }
     newest.current = order;
     const run = queue.current.then(async () => {
       if (newest.current !== order) return true;
-      const answer = await api.saveEntry(id, year, 'final', { order, joker: mine?.joker ?? null });
+      const answer = await server.saveEntry(id, year, 'final', {
+        order,
+        joker: mine?.joker ?? null,
+      });
       if (answer.ok) return true;
       toast(t.errors[answer.error]);
       if (answer.error === 'locked') reload();
@@ -68,7 +73,7 @@ export function GroupPlan({ source, year }: { source: GroupGames; year: number }
   return (
     <PlanBoard
       game={game}
-      storageKey={planKey(year, me.id)}
+      storageKey={kept(planKey(year, me.id))}
       note={(plan) => (followsPlan(saved, plan) ? t.plan.savedAlong : t.plan.savedApart)}
       onChange={change}
       onSave={async (order) => {

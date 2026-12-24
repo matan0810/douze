@@ -130,6 +130,24 @@ export function standings(
   });
 }
 
+/** Two people level on points whom the rule still told apart: by what, and how many each had. */
+export interface TieBreak {
+  first: string;
+  second: string;
+  by: 'exact' | 'close';
+  counts: [number, number];
+}
+
+/** Everywhere in a table where equal points did not mean an equal place, best first. */
+export function tieBreaks(table: readonly Standing[]): TieBreak[] {
+  return table.flatMap((a, i): TieBreak[] => {
+    const b = table[i + 1];
+    if (!b || a.total !== b.total || a.rank === b.rank) return [];
+    const by = a.exact !== b.exact ? 'exact' : 'close';
+    return [{ first: a.player, second: b.player, by, counts: [a[by], b[by]] }];
+  });
+}
+
 function level(a: Score, b: Score) {
   return a.total === b.total && a.exact === b.exact && a.close === b.close;
 }

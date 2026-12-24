@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { GroupView } from '../../../shared/groups';
-import { api, type Failure } from '../../net/api';
+import { type Failure } from '../../net/api';
+import { useRehearsal } from '../../state/rehearsal';
 import { useSession } from '../../state/session';
 
 export type GroupState =
@@ -13,19 +14,20 @@ export type GroupState =
 /** A group as the signed-in person sees it, loaded from the server. */
 export function useGroupView(id: string) {
   const session = useSession();
+  const { server } = useRehearsal();
   const [state, setState] = useState<GroupState>({ kind: 'loading' });
 
   const load = useCallback(async () => {
     // Signed out, the opening page stands in place of every group's (App.tsx).
     if (!session) return;
     setState({ kind: 'loading' });
-    const answer = await api.readGroup(id);
+    const answer = await server.readGroup(id);
     if (!answer.ok)
       return setState(
         answer.error === 'unauthorized' ? { kind: 'out' } : { kind: 'failed', error: answer.error },
       );
     setState({ kind: 'ready', view: answer.value });
-  }, [id, session]);
+  }, [id, session, server]);
 
   useEffect(() => {
     // The first load starts here and sets its state when the server answers.

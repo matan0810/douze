@@ -1,7 +1,7 @@
 import type { Entry, Stage } from '../../../shared/years';
 import { routeHash } from '../../domain/routes';
 import { useI18n } from '../../i18n/context';
-import { api } from '../../net/api';
+import { useRehearsal } from '../../state/rehearsal';
 import { PageTitle } from '../../ui/PageTitle';
 import { useToast } from '../../ui/toastContext';
 import { useGroupView } from '../groups/useGroupView';
@@ -27,9 +27,11 @@ interface Props {
 export function GroupYearScreen({ id, year, stage: wanted }: Props) {
   const { t } = useI18n();
   const toast = useToast();
+  const { on: rehearsing, server } = useRehearsal();
   const group = useGroupView(id);
   const { state, show } = useYearView(id, group.state.kind === 'ready', year);
-  const back = (
+  // A made-up group has no page of its own to go back to.
+  const back = !rehearsing && (
     <a className="btn btn-quiet" href={routeHash({ name: 'group', id })}>
       {t.groupYear.back}
     </a>
@@ -68,7 +70,7 @@ export function GroupYearScreen({ id, year, stage: wanted }: Props) {
     );
 
   const save = async (entry: Entry) => {
-    const answer = await api.saveEntry(id, year, stage.stage, entry);
+    const answer = await server.saveEntry(id, year, stage.stage, entry);
     if (!answer.ok) {
       toast(t.errors[answer.error]);
       return false;

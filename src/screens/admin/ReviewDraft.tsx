@@ -38,6 +38,15 @@ export function ReviewDraft({ found, groups, busy, unsaved, onPublish, onDiscard
           : t.admin.change.noHost;
       case 'order':
         return t.admin.change.order;
+      case 'countries':
+        if (change.first) return t.admin.change.countries(change.added.length);
+        return [
+          `${t.settings.countries}:`,
+          change.added.length ? t.admin.change.added(names(change.added)) : '',
+          change.removed.length ? t.admin.change.removed(names(change.removed)) : '',
+        ]
+          .filter(Boolean)
+          .join(' ');
       case 'opens':
         return t.admin.change.opens(stageName(change.stage), change.countries.length);
       case 'removes':

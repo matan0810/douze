@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { routeHash, semiIndex, type FinalView, type Route } from './domain/routes';
 import { useRoute } from './hooks/useRoute';
 import { useI18n } from './i18n/context';
+import { RehearsalBar } from './layout/RehearsalBar';
 import { NavBar } from './layout/NavBar';
 import { AdminScreen } from './screens/admin/AdminScreen';
 import { RehearsalScreen } from './screens/admin/RehearsalScreen';
@@ -63,8 +64,9 @@ function Site({ route }: { route: Route }) {
       window.history.replaceState(null, '', routeHash({ name: 'home' }));
   }, [settled, known, route]);
 
-  // Opening one of the groups, from a link too, makes it the group on show.
-  const opened = OWN_GROUP.includes(route.name) && 'id' in route ? route.id : undefined;
+  // Opening one of the groups, from a link too, makes it the group on show; a made-up one never.
+  const opened =
+    !rehearsing && OWN_GROUP.includes(route.name) && 'id' in route ? route.id : undefined;
   useEffect(() => {
     if (opened) choose(opened);
   }, [opened, choose]);
@@ -109,6 +111,7 @@ function Site({ route }: { route: Route }) {
     <div className={styles.app}>
       <NavBar route={route} year={shown.games.has(year) ? year : latest} />
       <main className={styles.main}>
+        {rehearsing && <RehearsalBar />}
         {(rehearsing ? undefined : gate(route, account, shown)) ??
           screen(route, known, shown, admin)}
       </main>

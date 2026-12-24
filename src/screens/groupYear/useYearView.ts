@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { YearView } from '../../../shared/years';
-import { api, type Failure } from '../../net/api';
+import { type Failure } from '../../net/api';
+import { useRehearsal } from '../../state/rehearsal';
 
 export type YearState =
   | { kind: 'loading' }
@@ -12,17 +13,18 @@ export type YearState =
  * countdown runs on the server's time: server now plus what has passed here since.
  */
 export function useYearView(group: string, enabled: boolean, year: number) {
+  const { server } = useRehearsal();
   const [state, setState] = useState<YearState>({ kind: 'loading' });
 
   const load = useCallback(async () => {
     if (!enabled) return;
-    const answer = await api.readYear(group, year);
+    const answer = await server.readYear(group, year);
     setState(
       answer.ok
         ? { kind: 'ready', view: answer.value, at: Date.now() }
         : { kind: 'failed', error: answer.error },
     );
-  }, [group, enabled, year]);
+  }, [group, enabled, year, server]);
 
   useEffect(() => {
     // The first load starts here and sets its state when the server answers.

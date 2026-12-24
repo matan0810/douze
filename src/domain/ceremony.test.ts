@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { favourite, leaders, race, scenes, told } from './ceremony';
+import { dwell, favourite, leaders, race, scenes, sealedFrom, told } from './ceremony';
 import { gameStandings } from './stats';
 import { game2026 } from './testGame';
 
@@ -9,21 +9,30 @@ const kinds = (list: ReturnType<typeof scenes>) =>
 describe('the reveal ceremony', () => {
   it('tells 2026 from the last country to the champion', () => {
     const game = game2026();
-    const list = scenes(gameStandings(game), game.finalists.length);
+    const order = game.players.map((p) => p.id);
+    const list = scenes(gameStandings(game), game.finalists.length, order);
     expect(kinds(list).slice(0, 3)).toEqual(['intro', 25, 24]);
-    expect(kinds(list).slice(-7)).toEqual([2, 'winner', 'p3', 'p2', 'drum', 'p1', 'all']);
+    expect(kinds(list).slice(-6)).toEqual([2, 'winner', 'p3', 'drum', 'p1', 'all']);
     expect(list.filter((s) => s.kind === 'person').map((s) => s.players)).toEqual([
       ['ori'],
-      ['adi'],
       ['matan'],
     ]);
+    // The two still in stand in the group's order, not the table's.
+    const duel = list.find((s) => s.kind === 'drum')?.players;
+    expect(duel).toEqual(order.filter((id) => id !== 'ori'));
   });
 
-  it('gives everyone after the third a scene together, and people level on a place one too', () => {
+  it('never shows who came after the third, and lets people level on a place share a scene', () => {
     const table = [1, 1, 3, 4, 5].map((rank, i) => ({ player: `p${i}`, rank }));
-    const list = scenes(table, 3);
-    expect(kinds(list)).toEqual(['intro', 3, 2, 'winner', 'rest', 'p3', 'drum', 'p1', 'all']);
+    const list = scenes(table, 3, ['p4', 'p1', 'p0']);
+    expect(kinds(list)).toEqual(['intro', 3, 2, 'winner', 'p3', 'drum', 'p1', 'all']);
     expect(list.at(-2)).toMatchObject({ players: ['p0', 'p1'] });
+    // Two champions look, until the light, like a first and a second.
+    expect(list.at(-3)).toEqual({ kind: 'drum', players: ['p1', 'p0'] });
+    const level = [1, 2, 2, 4].map((rank, i) => ({ player: `p${i}`, rank }));
+    expect(scenes(level, 3).find((s) => s.kind === 'drum')).toMatchObject({
+      players: ['p0', 'p1', 'p2'],
+    });
   });
 
   it('has nothing to tell without a scored prediction', () => {
@@ -33,8 +42,26 @@ describe('the reveal ceremony', () => {
   it('keeps the places secret until the people come', () => {
     expect(told({ kind: 'country', place: 2 })).toBe(false);
     expect(told({ kind: 'winner' })).toBe(false);
-    expect(told({ kind: 'drum' })).toBe(false);
+    expect(told({ kind: 'drum', players: [] })).toBe(false);
     expect(told({ kind: 'person', rank: 3, players: [] })).toBe(true);
+  });
+
+  it('goes on by itself, longer the higher the place, until the dark', () => {
+    const at = (place: number) => dwell({ kind: 'country', place }) ?? 0;
+    for (let place = 25; place > 2; place--)
+      expect(at(place - 1), `place ${place - 1}`).toBeGreaterThanOrEqual(at(place));
+    expect(at(10)).toBeGreaterThan(2 * at(11));
+    expect(dwell({ kind: 'person', rank: 3, players: [] })).toBeGreaterThan(at(2));
+    expect(dwell({ kind: 'intro' })).toBeUndefined();
+    expect(dwell({ kind: 'drum', players: [] })).toBeUndefined();
+    expect(dwell({ kind: 'person', rank: 1, players: [] })).toBeUndefined();
+  });
+
+  it('seals the points before the last countries, but not all of a small final', () => {
+    expect(sealedFrom(25)).toBe(5);
+    expect(sealedFrom(26)).toBe(5);
+    expect(sealedFrom(10)).toBe(2);
+    expect(sealedFrom(4)).toBe(0);
   });
 
   it('adds the points up to the final table, in the order of the group', () => {

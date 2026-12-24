@@ -83,7 +83,11 @@ export function GroupPodium({ source }: { source: GroupGames }) {
             <span className="visually-hidden">{t.home.place(row.rank)}</span>
             <strong className={styles.name}>{row.name[language]}</strong>
             <span className={styles.what}>
-              {found.by === 'titles' ? t.home.titles(row.titles) : t.points(row.points)}
+              {found.by === 'points'
+                ? t.points(row.points)
+                : row.titles
+                  ? t.home.titles(row.titles)
+                  : t.home.highest(row.highest)}
             </span>
             <span className={styles.won}>
               {row.won.slice(-3).map((id, k) => (

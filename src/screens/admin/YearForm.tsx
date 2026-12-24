@@ -1,35 +1,45 @@
 import { useState } from 'react';
 import type { OfficialYear } from '../../../shared/official';
 import type { Stage } from '../../../shared/years';
-import { setFinalists, setSemiCount, setSemiCountries, type Game } from '../../domain/game';
+import { setFinalists, setSemiCount, setSemiCountries } from '../../domain/game';
+import { countryById } from '../../domain/archive';
 import { MAX_SEMIS } from '../../domain/semis';
-import { fewestSemis, missing } from '../../domain/yearSetup';
+import {
+  finalWaits,
+  keepsSemis,
+  missing,
+  setCountries,
+  straight,
+  type YearForm as Form,
+} from '../../domain/yearSetup';
 import { useI18n } from '../../i18n/context';
 import { Dialog } from '../../ui/Dialog';
 import { FinalistsChooser } from '../../ui/FinalistsChooser';
+import { Switch } from '../../ui/Switch';
 import { useToast } from '../../ui/toastContext';
 import { DetailsSection } from './DetailsSection';
 import { FieldSection } from './FieldSection';
 import styles from './Admin.module.css';
 
-/** What is being chosen in the dialog: the final's field, or a semi's. */
-type Choosing = { stage: 'final' } | { stage: 'semi'; index: number };
+/** What is being chosen in the dialog: the year's countries, the final's field, or a semi's. */
+type Choosing = { stage: 'year' } | { stage: 'final' } | { stage: 'semi'; index: number };
 
 interface Props {
-  form: Game;
+  form: Form;
   published: OfficialYear['published'];
   canSave: boolean;
-  onChange: (change: (form: Game) => Game) => void;
+  onChange: (change: (form: Form) => Form) => void;
   onSave: () => void;
 }
 
 /**
- * The year as the admin edits it, all on one page: its details, and the countries of the final
- * and of each semi, set apart since the host and the big five reach the final without a semi.
+ * The year as the admin edits it, all on one page, in the order it becomes known: its details,
+ * every country in it, whether the semis are played and who is in each, and then the final,
+ * whose countries come from the semis once they are over.
  * Saving keeps a draft; no group sees it until it is published.
  */
 export function YearForm({ form, published, canSave, onChange, onSave }: Props) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const toast = useToast();
   const [choosing, setChoosing] = useState<Choosing | null>(null);
   const [chosen, setChosen] = useState<string[]>([]);
@@ -52,39 +62,55 @@ export function YearForm({ form, published, canSave, onChange, onSave }: Props) 
       if (i !== choosing.index)
         semi.countries.forEach((id) => taken.set(id, t.settings.inOther(i + 1)));
     });
-  const title =
-    choosing?.stage === 'semi' ? t.settings.semiCountries(choosing.index + 1) : t.settings.final;
+  const title = !choosing
+    ? ''
+    : choosing.stage === 'semi'
+      ? t.settings.semiCountries(choosing.index + 1)
+      : choosing.stage === 'year'
+        ? t.settings.countries
+        : t.settings.final;
+  const direct = straight(form);
+  const first = form.countries.length ? undefined : t.admin.countriesFirst;
+  const waits = finalWaits(form, published);
+  const choose = () => {
+    if (!choosing) return;
+    onChange((f) =>
+      choosing.stage === 'year'
+        ? setCountries(f, chosen)
+        : {
+            ...f,
+            ...(choosing.stage === 'final'
+              ? setFinalists(f, chosen)
+              : setSemiCountries(f, choosing.index, chosen)),
+          },
+    );
+    setChoosing(null);
+  };
 
   return (
     <>
       <div className={styles.stack}>
-        <DetailsSection game={form} onChange={onChange} />
+        <DetailsSection
+          game={form}
+          onChange={(change) => onChange((f) => ({ ...f, ...change(f) }))}
+        />
 
         <FieldSection
-          title={t.settings.final}
-          countries={form.finalists}
-          onEdit={closed('final') ? undefined : () => open({ stage: 'final' }, form.finalists)}
+          title={t.settings.countries}
+          hint={t.settings.countriesHint}
+          countries={form.countries}
+          onEdit={() => open({ stage: 'year' }, form.countries)}
         />
 
         <section className={styles.section}>
           <h2 className="section-label">{t.settings.semis}</h2>
-          <div className={styles.count} role="group" aria-label={t.settings.semiCount}>
-            <span className={styles.countLabel}>{t.settings.semiCount}</span>
-            {Array.from({ length: MAX_SEMIS + 1 }, (_, n) => (
-              <button
-                key={n}
-                type="button"
-                className={
-                  n === form.semis.length ? `${styles.option} ${styles.on}` : styles.option
-                }
-                aria-pressed={n === form.semis.length}
-                disabled={n < fewestSemis(published)}
-                onClick={() => onChange((g) => setSemiCount(g, n))}
-              >
-                {n === 0 ? t.settings.none : n}
-              </button>
-            ))}
-          </div>
+          <Switch
+            label={t.settings.withSemis}
+            hint={t.settings.withSemisHint}
+            on={form.semis.length > 0}
+            disabled={keepsSemis(published)}
+            onChange={(on) => onChange((f) => ({ ...f, ...setSemiCount(f, on ? MAX_SEMIS : 0) }))}
+          />
         </section>
 
         {form.semis.map((semi, i) => (
@@ -92,6 +118,7 @@ export function YearForm({ form, published, canSave, onChange, onSave }: Props) 
             key={i}
             title={t.settings.semiCountries(i + 1)}
             countries={semi.countries}
+            waits={first}
             onEdit={
               closed(i === 0 ? 'semi-1' : 'semi-2')
                 ? undefined
@@ -99,6 +126,20 @@ export function YearForm({ form, published, canSave, onChange, onSave }: Props) 
             }
           />
         ))}
+
+        <FieldSection
+          title={t.settings.final}
+          countries={form.finalists}
+          waits={first ?? (waits ? t.admin.finalWaits : undefined)}
+          hint={
+            form.semis.length > 0 && direct.length > 0 && !closed('final')
+              ? t.admin.straight(
+                  direct.map((id) => countryById.get(id)?.name[language] ?? id).join(', '),
+                )
+              : undefined
+          }
+          onEdit={closed('final') ? undefined : () => open({ stage: 'final' }, form.finalists)}
+        />
 
         <div className={canSave ? `${styles.save} ${styles.waiting}` : styles.save}>
           <button type="button" className="btn btn-primary" disabled={!canSave} onClick={save}>
@@ -123,14 +164,7 @@ export function YearForm({ form, published, canSave, onChange, onSave }: Props) 
                 type="button"
                 className="btn btn-primary"
                 disabled={chosen.length < 2}
-                onClick={() => {
-                  onChange((g) =>
-                    choosing.stage === 'final'
-                      ? setFinalists(g, chosen)
-                      : setSemiCountries(g, choosing.index, chosen),
-                  );
-                  setChoosing(null);
-                }}
+                onClick={choose}
               >
                 {t.save}
               </button>
@@ -138,10 +172,17 @@ export function YearForm({ form, published, canSave, onChange, onSave }: Props) 
           }
         >
           <FinalistsChooser
+            from={choosing.stage === 'year' ? undefined : form.countries}
             chosen={chosen}
             onChange={setChosen}
             taken={taken}
-            hint={choosing.stage === 'semi' ? t.settings.semiHint : undefined}
+            hint={
+              choosing.stage === 'semi'
+                ? t.settings.semiHint
+                : choosing.stage === 'year'
+                  ? t.settings.countriesHint
+                  : undefined
+            }
           />
         </Dialog>
       )}

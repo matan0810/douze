@@ -25,7 +25,12 @@ export function HistoryScreen() {
   const mark = (id: string) => marks.get(id) ?? UNKNOWN;
   const rows = podium(told)?.rows ?? [];
   const names = new Map(rows.map((r) => [r.id, r.name[language]]));
-  const table = rows.map((r) => ({ player: r.id, rank: r.rank, total: r.titles }));
+  const table = rows.map((r) => ({
+    player: r.id,
+    rank: r.rank,
+    total: r.titles,
+    highest: r.highest,
+  }));
   const [first, another] = table.filter((r) => r.rank === 1);
   // The same person across the years, however they were known in each.
   const mine = finals.flatMap((g) => g.players).find((p) => p.id === source?.group.me.id);
@@ -40,7 +45,7 @@ export function HistoryScreen() {
             table={table}
             names={names}
             mark={mark}
-            small={(r) => t.home.titles(r.total)}
+            small={(r) => (r.total ? t.home.titles(r.total) : t.home.highest(r.highest))}
           />
         ) : (
           <StageMessage title={t.nav.history} text={t.history.empty} />

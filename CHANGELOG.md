@@ -19,9 +19,19 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 - An account settings page: who is signed in, the account code, signing out and deleting it.
 - A group's managers can rename it.
+- The dress rehearsal is a whole year: predictions for the semi-finals and the final (planning mode too),
+  closing, results, the ceremony, the season and the statistics, moved on by one button.
+- A tie is explained: the table and the champion's scene say what settled it, and the rule is with the scoring.
+- The admin's year has one list of the countries taking part, and the semis and the final choose from it.
 
 ### Changed
 
+- The reveal goes on by itself, slower towards the top, with a pause and a skip. Its end stays open: the
+  points are hidden from the fifth country on, the last two stand together, and everyone else is
+  shown only after the champion.
+- The semis are both played or neither, with one switch, and the final's countries fill in by themselves
+  once both semis have results.
+- On the home page, whoever has not won yet is shown with their highest place.
 - Deleting an account or a group, and correcting a result already entered, sit in one marked,
   closed "dangerous actions" area; a correction asks first.
 - The privacy page is laid out like the owner's other sites: a summary, numbered sections and a

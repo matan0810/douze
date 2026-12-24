@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
-import { scenes, told } from '../../domain/ceremony';
+import { scenes, told, TOP } from '../../domain/ceremony';
 import { UNKNOWN } from '../../domain/marks';
 import { praises } from '../../domain/praise';
 import { gameStandings } from '../../domain/stats';
@@ -50,7 +50,14 @@ export function RevealScreen({ year }: { year: number }) {
     };
   }, [game, me, marks, language]);
   const list = useMemo(
-    () => (cast ? scenes(cast.table, cast.game.result?.length ?? 0) : []),
+    () =>
+      cast
+        ? scenes(
+            cast.table,
+            cast.game.result?.length ?? 0,
+            cast.game.players.map((p) => p.id),
+          )
+        : [],
     [cast],
   );
   const scene = list[at];
@@ -79,6 +86,8 @@ export function RevealScreen({ year }: { year: number }) {
 
   // The countries have a studio around them on a wide screen; a person has all of it.
   const place = scene.kind === 'country' ? scene.place : scene.kind === 'winner' ? 1 : 0;
+  // The last ones left are the stage themselves: no other ball hangs over them.
+  const duel = scene.kind === 'drum' && scene.players.length > 1;
   const studio = wide && place > 0;
   const shape = wide ? `${studio ? layout.studio : layout.hall} ${layout[scene.kind] ?? ''}` : '';
   return (
@@ -87,21 +96,29 @@ export function RevealScreen({ year }: { year: number }) {
         <div ref={stage} className={shape}>
           {studio && <CountryBoard place={place} />}
           <div className={styles.screen}>
-            <div key={scene.kind} className={styles.face}>
-              <StageBall show={showOf(scene, cast)} className={styles[`${scene.kind}Ball`]} />
-              {scene.kind === 'country' && (
-                <span className={`${styles.place} num`} aria-hidden="true">
-                  {scene.place}
-                </span>
-              )}
-            </div>
+            {!duel && (
+              <div key={scene.kind} className={styles.face}>
+                <StageBall show={showOf(scene, cast)} className={styles[`${scene.kind}Ball`]} />
+                {scene.kind === 'country' && (
+                  <span className={`${styles.place} num`} aria-hidden="true">
+                    {scene.place}
+                  </span>
+                )}
+              </div>
+            )}
             <SceneView scene={scene} />
             <Actions
               scene={scene}
               next={list[at + 1]}
               paused={card !== undefined}
               onNext={() => setAt(at + 1)}
-              onSkip={(to) => setAt(list.findIndex((s) => s.kind === 'country' && s.place === to))}
+              onSkip={() =>
+                setAt(
+                  list.findIndex((s) =>
+                    place > TOP ? s.kind === 'country' && s.place === TOP : s.kind === 'winner',
+                  ),
+                )
+              }
               onAgain={() => setAt(0)}
             />
           </div>

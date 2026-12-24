@@ -1,7 +1,9 @@
 import { record } from './json';
 import {
+  countryList,
   isStage,
   isYear,
+  MAX_ENTRANTS,
   MAX_YEARS,
   parseResult,
   parseStageSetup,
@@ -21,8 +23,14 @@ import {
 /** A stage as the admin sets it; whether the final has jokers is each group's choice. */
 export type OfficialSetup = Omit<StageSetup, 'joker'>;
 
+/** What only the admin has of a year's details: every country that takes part in it. */
+export interface OfficialDetails extends YearDetails {
+  /** Empty for a year entered before there was such a list. */
+  countries: string[];
+}
+
 export interface OfficialDraft {
-  details: YearDetails;
+  details: OfficialDetails;
   /** In the order of `STAGES`, each at most once. */
   stages: (OfficialSetup & { stage: Stage })[];
 }
@@ -37,7 +45,7 @@ export interface OfficialStage extends OfficialSetup {
 export interface OfficialYear {
   year: number;
   /** What every group plays; null for a year not published yet. */
-  published: { details: YearDetails; stages: OfficialStage[] } | null;
+  published: { details: OfficialDetails; stages: OfficialStage[] } | null;
   /** What was saved and not published yet. */
   draft: OfficialDraft | null;
 }
@@ -65,21 +73,37 @@ function parseStages<T extends { stage: Stage }>(
   return stages.sort((a, b) => STAGES.indexOf(a.stage) - STAGES.indexOf(b.stage));
 }
 
+export function parseOfficialDetails(value: unknown): OfficialDetails | undefined {
+  const json = record(value, ['hostCountry', 'date', 'runningOrder', 'countries']);
+  if (!json) return undefined;
+  const { countries: list = [], ...rest } = json;
+  const details = parseYearDetails(rest);
+  const countries = countryList(list, MAX_ENTRANTS);
+  return details && countries && { ...details, countries };
+}
+
+/** Whether every stage takes its countries from the year's own, where those are listed. */
+function within({ countries }: OfficialDetails, stages: readonly OfficialSetup[]): boolean {
+  return (
+    !countries.length || stages.every((s) => s.countries.every((id) => countries.includes(id)))
+  );
+}
+
 export function parseDraft(value: unknown): OfficialDraft | undefined {
   const json = record(value, ['details', 'stages']);
-  const details = parseYearDetails(json?.details);
+  const details = parseOfficialDetails(json?.details);
   const stages = parseStages(json?.stages, (raw) => {
     const item = record(raw, ['stage', 'countries', 'lockAt']);
     if (!item || !isStage(item.stage)) return undefined;
     const setup = parseSetup(item.stage, item.countries, item.lockAt);
     return setup && { stage: item.stage, ...setup };
   });
-  return details && stages ? { details, stages } : undefined;
+  return details && stages && within(details, stages) ? { details, stages } : undefined;
 }
 
 function parsePublished(value: unknown): OfficialYear['published'] | undefined {
   const json = record(value, ['details', 'stages']);
-  const details = parseYearDetails(json?.details);
+  const details = parseOfficialDetails(json?.details);
   const stages = parseStages(json?.stages, (raw): OfficialStage | undefined => {
     const item = record(raw, ['stage', 'countries', 'lockAt', 'locked', 'result']);
     if (!item || !isStage(item.stage) || typeof item.locked !== 'boolean') return undefined;

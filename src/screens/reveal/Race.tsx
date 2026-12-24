@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { countryById } from '../../domain/archive';
 import { averageGuess } from '../../domain/studio';
-import { leaders, race, TAPPED, type Runner } from '../../domain/ceremony';
+import { leaders, race, sealedFrom, TOP, type Runner } from '../../domain/ceremony';
 import { useMedia } from '../../hooks/useMedia';
 import { useI18n } from '../../i18n/context';
 import { useStage } from '../../stage/context';
@@ -25,7 +25,11 @@ export function Race({ place }: { place: number }) {
   const wide = useMedia(WIDE);
   const list = useRef<HTMLOListElement>(null);
   const all = race(game, place);
-  const shown = leaders(all, me);
+  // Before the last countries the points are sealed: whoever led then stays on the stage.
+  const seal = sealedFrom(game.result?.length ?? 0);
+  const sealed = place <= seal;
+  const now = new Map(all.map((r) => [r.player, r]));
+  const shown = leaders(sealed ? race(game, seal + 1) : all, me).map((r) => now.get(r.player) ?? r);
   const many = all.length > shown.length;
   const country = countryById.get(game.result?.[place - 1] ?? '');
   const name = country?.name[language] ?? '';
@@ -35,7 +39,7 @@ export function Race({ place }: { place: number }) {
 
   // An exact hit among the first ten throws light from whoever made it.
   useEffect(() => {
-    if (place > TAPPED) return;
+    if (place > TOP) return;
     for (const el of list.current?.querySelectorAll('[data-hit]') ?? []) {
       const box = el.getBoundingClientRect();
       stage.burst(box.left + box.width / 2, box.top + box.height / 2, 16);
@@ -67,14 +71,16 @@ export function Race({ place }: { place: number }) {
           {hits.length > HITS && <bdi>+{hits.length - HITS}</bdi>}
         </p>
       )}
+      {sealed && !short && <p className={`stage-chip ${styles.sealed}`}>{t.reveal.sealed}</p>}
       <ol ref={list} className={styles.columns}>
         {shown.map((r) => (
           <Column
             key={r.player}
             runner={r}
             ranked={many}
-            size={(r.total === high ? 80 : 66) * (short ? 0.76 : wide ? 1.3 : 1)}
-            share={high > low ? (r.total - low) / (high - low) : 0.4}
+            sealed={sealed}
+            size={(sealed || r.total === high ? 80 : 66) * (short ? 0.76 : wide ? 1.3 : 1)}
+            share={!sealed && high > low ? (r.total - low) / (high - low) : 0.4}
           />
         ))}
       </ol>
@@ -86,12 +92,14 @@ interface ColumnProps {
   runner: Runner;
   /** In a large group the place is said, since the others are not on the stage. */
   ranked: boolean;
+  /** Their points are kept for the end. */
+  sealed: boolean;
   size: number;
   /** How high among those on the stage, 0 to 1. */
   share: number;
 }
 
-function Column({ runner: r, ranked, size, share }: ColumnProps) {
+function Column({ runner: r, ranked, sealed, size, share }: ColumnProps) {
   const { t } = useI18n();
   const { name, mark, open } = useCast();
   return (
@@ -120,9 +128,9 @@ function Column({ runner: r, ranked, size, share }: ColumnProps) {
         </>
       }
     >
-      <strong className={`${styles.total} num`}>{r.total}</strong>
+      <strong className={`${styles.total} num`}>{sealed ? '?' : r.total}</strong>
       <span className={styles.who}>
-        {ranked && `${r.rank}. `}
+        {ranked && !sealed && `${r.rank}. `}
         {name(r.player)}
       </span>
     </PodiumColumn>

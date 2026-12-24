@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { isYearOver } from '../../../shared/years';
 import { Corrections } from './Corrections';
-import { draftFrom, formOf, unsavedIn } from '../../domain/yearSetup';
+import { draftFrom, formOf, unsavedIn, type YearForm as Form } from '../../domain/yearSetup';
 import { baselineGame } from '../../state/games';
 import { routeHash } from '../../domain/routes';
 import { navigate } from '../../hooks/useRoute';
@@ -10,7 +10,6 @@ import { officialApi } from '../../net/api';
 import { Failed } from '../../ui/Failed';
 import { Loading } from '../../ui/Loading';
 import { PageTitle } from '../../ui/PageTitle';
-import type { Game } from '../../domain/game';
 import { LiveStages } from './LiveStages';
 import { ReviewDraft } from './ReviewDraft';
 import { YearForm } from './YearForm';
@@ -25,7 +24,7 @@ export function AdminYearScreen({ year }: { year: number }) {
   const { t } = useI18n();
   const { state, busy, reload, run } = useOfficial();
   // What was changed in the form; null while it shows what the server has.
-  const [edited, setEdited] = useState<Game | null>(null);
+  const [edited, setEdited] = useState<Form | null>(null);
   if (state.kind === 'loading') return <Loading />;
   if (state.kind === 'failed') return <Failed error={state.error} onRetry={() => void reload()} />;
 

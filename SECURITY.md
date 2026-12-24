@@ -38,7 +38,7 @@ else. A new host needs a reason, a change to the policy and a line here.
 The Worker `douze-api` (`worker/`, on Cloudflare; the standard is the template's `SERVER.md`)
 keeps the groups in a D1 database (`worker/migrations/`): each group's name, its members'
 names and roles, the hash of the invitation, the log, its two choices for a year and its
-members' predictions; the official years, the same for every group (their stages, countries,
+members' predictions; the official years, the same for every group (their countries, stages,
 when they close and results, a draft of the admin's, and a log of what was changed and when);
 and the accounts, as set out below. No name from Google, no email and no internet address.
 

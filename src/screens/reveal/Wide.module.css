@@ -44,35 +44,28 @@
   padding: 0;
 }
 
-.hall.rest {
-  --stage-width: min(94vw, 1500px);
+.hall.drum {
+  --stage-width: min(80vw, 1000px);
+}
+
+.hall.all {
+  --stage-width: min(92vw, 1180px);
 }
 
 /* Under the bar it would be a ball behind the links. */
-.rest > * > :first-child > *,
 .all > * > :first-child > * {
-  width: clamp(44px, 100dvh - var(--header) - var(--tabs) - 514px, 19dvh);
+  width: clamp(44px, 100dvh - var(--header) - var(--tabs) - 650px, 16dvh);
   margin-block-start: 4px;
 }
 
-.rest > * > :last-child {
+.drum > * > :last-child,
+.all > * > :last-child {
   max-width: 480px;
-}
-
-.rest button {
-  padding-block: 5px;
 }
 
 /* Read from the sofa, over any country's colours. */
 .studio p {
   text-shadow: 0 1px 6px #000;
-}
-
-.rest ol {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
-  align-content: start;
-  gap: 0 32px;
 }
 
 /* A person takes the whole stage: the ball on one side, their name and all of it on the other. */

@@ -2,7 +2,9 @@ import { LIMITS } from '../../shared/config';
 import {
   OFFICIAL_LOG_SHOWN,
   parseDraft,
+  parseOfficialDetails,
   type OfficialAction,
+  type OfficialDetails,
   type OfficialDraft,
   type OfficialSetup,
   type OfficialYear,
@@ -88,6 +90,13 @@ export function detailsOf(row: Row): YearDetails {
   );
 }
 
+/** The same with the countries of the year, which the admin alone is sent. */
+function officialDetailsOf(row: Row): OfficialDetails {
+  return parseStored(text(row, 'countries'), (countries) =>
+    parseOfficialDetails({ ...detailsOf(row), countries }),
+  );
+}
+
 // --- Who may ---
 
 /** Whether an account is the site's admin: the one whose code the Worker's secret names. */
@@ -134,7 +143,11 @@ function log(sql: Sql, action: OfficialAction, year: number, stage?: Stage): Sta
 async function everything(sql: Sql): Promise<Response> {
   const now = Date.now();
   const [years, stages, drafts, groups] = await Promise.all([
-    all(sql.prepare('SELECT year, host_country, final_date, running_order FROM official_years')),
+    all(
+      sql.prepare(
+        'SELECT year, host_country, final_date, running_order, countries FROM official_years',
+      ),
+    ),
     all(sql.prepare('SELECT year, stage, countries, lock_at, result FROM official_stages')),
     all(sql.prepare('SELECT year, body FROM official_drafts')),
     first(sql.prepare('SELECT COUNT(*) AS n FROM groups')),
@@ -152,7 +165,7 @@ async function everything(sql: Sql): Promise<Response> {
           year,
           published: row
             ? {
-                details: detailsOf(row),
+                details: officialDetailsOf(row),
                 stages: stagesOf(stages.filter(here)).map((stage) => ({
                   ...stage,
                   locked: now >= stage.lockAt,
@@ -281,17 +294,25 @@ export async function publish(request: Request, env: Env, year: number): Promise
   const draft = parseStored(text(row, 'body'), parseDraft);
   if (!draft.stages.length) throw new HttpError(400, 'A year needs a stage', 'bad-request');
   const stages = publishable(draft, (await changeable(sql, year)) ?? [], Date.now());
-  const { hostCountry, date, runningOrder } = draft.details;
+  const { hostCountry, date, runningOrder, countries } = draft.details;
   await sql.batch([
     sql
       .prepare(
-        `INSERT INTO official_years (year, host_country, final_date, running_order, published_at)
-         VALUES (?1, ?2, ?3, ?4, ?5)
+        `INSERT INTO official_years (year, host_country, final_date, running_order, published_at,
+           countries)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6)
          ON CONFLICT (year) DO UPDATE SET
            host_country = excluded.host_country, final_date = excluded.final_date,
-           running_order = excluded.running_order`,
+           running_order = excluded.running_order, countries = excluded.countries`,
       )
-      .bind(year, hostCountry, date, JSON.stringify(runningOrder), Date.now()),
+      .bind(
+        year,
+        hostCountry,
+        date,
+        JSON.stringify(runningOrder),
+        Date.now(),
+        JSON.stringify(countries),
+      ),
     sql.prepare('DELETE FROM official_stages WHERE year = ?1').bind(year),
     ...stages.map((s) =>
       sql

@@ -42,3 +42,8 @@
 .hit {
   font-size: 1.5rem;
 }
+
+.tie {
+  max-width: 34em;
+  font-weight: 700;
+}

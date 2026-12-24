@@ -1,0 +1,7 @@
+.tie {
+  max-width: 40em;
+  margin-block-start: 10px;
+  color: var(--soft);
+  font-size: 0.95rem;
+  font-weight: 600;
+}

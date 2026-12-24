@@ -15,6 +15,8 @@ export const MIN_YEAR = 1956;
 export const MAX_YEAR = 2100;
 /** The most countries a stage can have. */
 export const MAX_FIELD = 40;
+/** The most countries a year can have, in the semis and straight to the final together. */
+export const MAX_ENTRANTS = 60;
 /** How many countries a semi sends to the final, unless its field is smaller. */
 export const QUALIFIERS = 10;
 /** The most years the site keeps, and so the most a group plays. */
@@ -43,7 +45,7 @@ export function qualifierCount(countries: readonly string[]): number {
 }
 
 /** Distinct catalogue countries, at most `max`, or undefined. */
-function countryList(value: unknown, max: number): string[] | undefined {
+export function countryList(value: unknown, max: number): string[] | undefined {
   if (!Array.isArray(value) || value.length > max) return undefined;
   const list = value.filter(isCountry);
   return list.length === value.length && new Set(list).size === list.length ? list : undefined;

@@ -1,0 +1,27 @@
+.bar {
+  position: relative;
+  z-index: 11;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(100% - 2 * var(--gutter), 720px);
+  margin: 0 auto 12px;
+  padding: 8px 14px;
+  border: 1px solid var(--brand-gold);
+  border-radius: 16px;
+  background: rgb(7 4 15 / 75%);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.go {
+  flex: none;
+  min-height: var(--tap);
+  padding: 6px 14px;
+  border: 0;
+  border-radius: var(--pill);
+  background: var(--brand-gold);
+  color: var(--on-piece);
+  font-weight: 800;
+}

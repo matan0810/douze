@@ -7,6 +7,8 @@ export interface PodiumRow {
   name: Bilingual;
   rank: number;
   titles: number;
+  /** The highest place they ever took. */
+  highest: number;
   points: number;
   /** The countries that won the finals this player won, the oldest first. */
   won: string[];
@@ -43,6 +45,7 @@ export function podium(games: Iterable<Game>): Podium | undefined {
       // Players level in everything share the place.
       rank: all.findIndex((other) => level(other, c)) + 1,
       titles: c.titles,
+      highest: c.highest,
       points: c.points,
       won: won.get(c.key) ?? [],
     })),

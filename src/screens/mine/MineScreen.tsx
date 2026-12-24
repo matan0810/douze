@@ -5,6 +5,7 @@ import { myTurn } from '../../domain/myTurn';
 import { emptyPlan, followsPlan, parsePlan, planKey } from '../../domain/plan';
 import { comingYear } from '../../domain/yearSetup';
 import { loadStored } from '../../hooks/storage';
+import { useKept } from '../../state/rehearsal';
 import { useI18n } from '../../i18n/context';
 import { PageTitle } from '../../ui/PageTitle';
 import { GroupYearScreen } from '../groupYear/GroupYearScreen';
@@ -19,6 +20,7 @@ import { GroupPlan } from '../plan/GroupPlan';
 export function MineScreen({ source }: { source: GroupGames }) {
   const { group, years } = source;
   const { t } = useI18n();
+  const kept = useKept();
   const turn = myTurn(source, comingYear(new Date()));
   // Once on the stage it stays: finishing the prediction does not pull it from under them. A
   // year that opens while they are here (the group is read again) opens it too.
@@ -29,7 +31,7 @@ export function MineScreen({ source }: { source: GroupGames }) {
     const final = years.find((y) => y.year === turn.year)?.stages.find((s) => s.stage === 'final');
     const mine = final?.entries.find((e) => e.member === group.me.id)?.entry;
     if (!final || !mine || !isFinalEntry(mine) || turn.placed >= turn.of) return false;
-    const plan = loadStored(planKey(turn.year, group.me.id), emptyPlan(), (value) =>
+    const plan = loadStored(kept(planKey(turn.year, group.me.id)), emptyPlan(), (value) =>
       parsePlan(value, final.countries),
     );
     return plan.placed.length > 0 && followsPlan(mine.order, plan);

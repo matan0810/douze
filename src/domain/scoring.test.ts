@@ -7,6 +7,7 @@ import {
   maxScore,
   scorePrediction,
   standings,
+  tieBreaks,
 } from './scoring';
 
 describe('the rule', () => {
@@ -69,6 +70,33 @@ describe('standings', () => {
       ['best', 1],
       ['worst', 2],
       ['twin', 2],
+    ]);
+  });
+});
+
+describe('a tie on points', () => {
+  const row = (player: string, rank: number, total: number, exact: number, close: number) => ({
+    player,
+    rank,
+    total,
+    exact,
+    close,
+    max: 0,
+    share: 0,
+    rows: [],
+  });
+  it('is explained wherever the rule told the two apart', () => {
+    const table = [
+      row('a', 1, 90, 5, 9),
+      row('b', 2, 90, 3, 9),
+      row('c', 3, 80, 2, 7),
+      row('d', 4, 80, 2, 6),
+      row('e', 5, 70, 1, 4),
+      row('f', 5, 70, 1, 4),
+    ];
+    expect(tieBreaks(table)).toEqual([
+      { first: 'a', second: 'b', by: 'exact', counts: [5, 3] },
+      { first: 'c', second: 'd', by: 'close', counts: [7, 6] },
     ]);
   });
 });

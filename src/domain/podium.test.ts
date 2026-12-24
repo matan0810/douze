@@ -14,6 +14,8 @@ describe('the podium of a group', () => {
       ['matan', 2, 1, ['bulgaria']],
       ['adi', 3, 0, []],
     ]);
+    // Without a title yet, it is the highest place that is said.
+    expect(found?.rows.at(-1)?.highest).toBe(2);
   });
 
   it('stands by points after a single final', () => {

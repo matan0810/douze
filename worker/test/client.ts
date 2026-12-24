@@ -123,8 +123,12 @@ export async function publishYear(
   year: number,
   stages: OfficialDraft['stages'],
   details: YearDetails = { hostCountry: null, date: null, runningOrder: [] },
+  countries: string[] = [],
 ) {
-  const saved = await call('PUT', `/official/${year}`, { token, body: { details, stages } });
+  const saved = await call('PUT', `/official/${year}`, {
+    token,
+    body: { details: { ...details, countries }, stages },
+  });
   expect(saved.status).toBe(200);
   const published = await call('POST', `/official/${year}/publish`, { token });
   expect(published.status).toBe(200);

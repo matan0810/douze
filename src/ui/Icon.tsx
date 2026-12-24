@@ -20,6 +20,8 @@ const PATHS = {
   close: 'M5 5l14 14M19 5L5 19',
   full: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
   small: 'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',
+  pause: 'M8 5v14M16 5v14',
+  play: 'M7 4l12 8-12 8z',
   check: 'M4 12.5l5 5L20 6.5',
   plus: 'M12 4v16M4 12h16',
   person: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 20c1-4 4-6 8-6s7 2 8 6',

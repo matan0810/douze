@@ -8,6 +8,7 @@ import {
   setHostCountry,
   setSemiCount,
   setSemiCountries,
+  type Game,
 } from './game';
 import { autoClose } from './groupYear';
 import {
@@ -15,15 +16,20 @@ import {
   closesNow,
   comingYear,
   draftFrom,
-  fewestSemis,
+  finalWaits,
   formOf,
+  keepsSemis,
   missing,
   nextYear,
+  setCountries,
+  straight,
+  unsavedIn,
+  type YearForm,
 } from './yearSetup';
 import { baselineGame } from '../state/games';
 
 const day = '2027-05-15';
-const form = setSemiCountries(
+const game = setSemiCountries(
   setSemiCountries(
     setSemiCount(setDate(setFinalists(emptyGame(2027), ['israel', 'italy', 'france']), day), 2),
     0,
@@ -32,6 +38,14 @@ const form = setSemiCountries(
   1,
   ['norway', 'malta', 'cyprus'],
 );
+const listed = [...game.finalists, 'greece', 'sweden', 'norway', 'malta', 'cyprus'];
+const form: YearForm = { ...game, countries: listed };
+/** A change of the game, in the form. */
+const but = (next: Game, over: Partial<YearForm> = {}): YearForm => ({
+  ...next,
+  countries: listed,
+  ...over,
+});
 const live = (over: Partial<Record<Stage, Partial<OfficialStage>>> = {}): OfficialYear => {
   const { details, stages } = draftFrom(form, null);
   return {
@@ -59,14 +73,19 @@ describe('preparing a year', () => {
     const draft = draftFrom(form, null);
     expect(stagesOf(draft.stages)).toEqual(['final', 'semi-1', 'semi-2']);
     expect(draft.stages[0]?.lockAt).toBe(autoClose('final', day));
-    expect(draft.details).toEqual({ hostCountry: null, date: day, runningOrder: [] });
+    expect(draft.details).toEqual({
+      hostCountry: null,
+      date: day,
+      runningOrder: [],
+      countries: listed,
+    });
   });
 
   it('comes back from its draft as it was, and a draft wins over what is published', () => {
     expect(formOf(2027, { year: 2027, published: null, draft: draftFrom(form, null) })).toEqual(
       form,
     );
-    const moved = setDate(form, '2027-05-22');
+    const moved = but(setDate(form, '2027-05-22'));
     const both = { ...live(), draft: draftFrom(moved, live().published) };
     expect(formOf(2027, both).date).toBe('2027-05-22');
     expect(formOf(2027, live())).toEqual(form);
@@ -92,6 +111,60 @@ describe('preparing a year', () => {
   });
 });
 
+describe('the countries of a year', () => {
+  const semisOnly: YearForm = { ...form, finalists: [], countries: [...listed, 'spain'] };
+  const year = (over: Partial<Record<Stage, Partial<OfficialStage>>>): OfficialYear => {
+    const { details, stages } = draftFrom(semisOnly, null);
+    return {
+      year: 2027,
+      draft: null,
+      published: {
+        details,
+        stages: stages.map((s) => ({ ...s, locked: false, result: null, ...over[s.stage] })),
+      },
+    };
+  };
+  const first = { locked: true, result: ['israel', 'greece'] };
+  const second = { locked: true, result: ['malta', 'cyprus'] };
+
+  it('go straight to the final when they are in no semi', () => {
+    expect(straight(semisOnly)).toEqual(['italy', 'france', 'spain']);
+  });
+
+  it('are in the final only once both semis have a result, and then by themselves', () => {
+    const half = year({ 'semi-1': first });
+    expect(formOf(2027, half).finalists).toEqual([]);
+    expect(finalWaits(formOf(2027, half), half.published)).toBe(true);
+    const both = year({ 'semi-1': first, 'semi-2': second });
+    const next = formOf(2027, both);
+    expect(next.finalists).toEqual([
+      ...['israel', 'greece', 'malta', 'cyprus'],
+      ...['italy', 'france', 'spain'],
+    ]);
+    expect(finalWaits(next, both.published)).toBe(false);
+    expect(unsavedIn(next, both)).toBe(true);
+    expect(finalWaits({ ...semisOnly, semis: [] }, null)).toBe(false);
+  });
+
+  it('leave the semis and the final when they leave the year', () => {
+    const without = setCountries(
+      form,
+      listed.filter((id) => id !== 'israel'),
+    );
+    expect(without.finalists).toEqual(['italy', 'france']);
+    expect(without.semis[0]?.countries).toEqual(['greece', 'sweden']);
+  });
+
+  it('are those of its stages, for a year entered before there was a list', () => {
+    const old = live();
+    if (!old.published) throw new Error('not published');
+    old.published.details.countries = [];
+    const known = formOf(2027, old);
+    expect(new Set(known.countries)).toEqual(new Set(listed));
+    expect(unsavedIn(known, old)).toBe(false);
+  });
+});
+
 describe('changing a published year', () => {
   it('has nothing to say while nothing changed', () => {
     const year = live();
@@ -103,21 +176,22 @@ describe('changing a published year', () => {
   it('keeps a closing time that was moved, unless the final moves to another day', () => {
     const { published } = live({ final: { lockAt: 1234 } });
     expect(draftFrom(form, published).stages[0]?.lockAt).toBe(1234);
-    const later = draftFrom(setDate(form, '2027-05-22'), published).stages;
+    const later = draftFrom(but(setDate(form, '2027-05-22')), published).stages;
     expect(later[0]?.lockAt).toBe(autoClose('final', '2027-05-22'));
   });
 
   it('never touches a closed stage: not to reopen it, nor to remove it', () => {
     const { published } = live({ 'semi-1': { locked: true, lockAt: 1 } });
-    const draft = draftFrom(setSemiCount(setDate(form, '2028-05-20'), 0), published);
+    const draft = draftFrom(but(setSemiCount(setDate(form, '2028-05-20'), 0)), published);
     expect(stagesOf(draft.stages)).toEqual(['final', 'semi-1']);
     expect(draft.stages[1]).toEqual({
       stage: 'semi-1',
       countries: ['israel', 'greece', 'sweden'],
       lockAt: 1,
     });
-    expect(fewestSemis(published)).toBe(1);
-    expect(fewestSemis(null)).toBe(0);
+    expect(keepsSemis(published)).toBe(true);
+    expect(keepsSemis(live().published)).toBe(false);
+    expect(keepsSemis(null)).toBe(false);
   });
 
   it('needs no date once every stage has closed, unless one is added', () => {
@@ -140,17 +214,21 @@ describe('changing a published year', () => {
       ),
       1,
     );
-    const changes = changesOf(year.published, draftFrom(next, year.published));
+    const changes = changesOf(
+      year.published,
+      draftFrom(but(next, { countries: [...listed, 'spain'] }), year.published),
+    );
     expect(changes).toEqual(
       expect.arrayContaining([
         { kind: 'date', date: '2027-05-22' },
         { kind: 'host', country: 'spain' },
+        { kind: 'countries', added: ['spain'], removed: [], first: false },
         { kind: 'fields', stage: 'final', added: ['spain'], removed: ['france'] },
         { kind: 'removes', stage: 'semi-2' },
       ]),
     );
     const first = changesOf(null, draftFrom(form, null));
-    expect(first.map((c) => c.kind)).toEqual(['date', 'opens', 'opens', 'opens']);
+    expect(first.map((c) => c.kind)).toEqual(['date', 'countries', 'opens', 'opens', 'opens']);
   });
 
   it('warns when a stage would close at once, but not for one already closed', () => {

@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { withMe } from '../../domain/ceremony';
+import { race, sealedFrom, withMe } from '../../domain/ceremony';
 import { liveTable, type LiveRow } from '../../domain/studio';
 import { useMedia } from '../../hooks/useMedia';
 import { useI18n } from '../../i18n/context';
@@ -14,13 +14,21 @@ export function LiveTable({ place }: { place: number }) {
   const { t } = useI18n();
   const max = useMedia(SHORT) ? ROWS.low : ROWS.tall;
   const { game, me } = useCast();
-  const rows = withMe(liveTable(game, place), me, max);
+  // Sealed, the table stays as it was before the last countries; only the guesses go on.
+  const seal = sealedFrom(game.result?.length ?? 0);
+  const sealed = place <= seal;
+  const now = new Map(race(game, place).map((r) => [r.player, r]));
+  const rows = withMe(liveTable(game, sealed ? seal + 1 : place), me, max).map((row) => {
+    const { predicted, gained, exact } = now.get(row.player) ?? row;
+    return { ...row, predicted, gained, exact, ...(sealed && { moved: 0 }) };
+  });
+  const title = sealed ? t.studio.tableBefore(seal) : t.studio.table;
   const top = rows[0]?.total ?? 0;
   const few = rows.length <= FEW;
   const others = game.players.length - rows.length;
   return (
-    <section className={`${styles.panel} ${few ? styles.few : ''}`} aria-label={t.studio.table}>
-      <h2>{t.studio.table}</h2>
+    <section className={`${styles.panel} ${few ? styles.few : ''}`} aria-label={title}>
+      <h2>{title}</h2>
       <div className={styles.head} aria-hidden="true">
         <span />
         <span />

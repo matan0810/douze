@@ -15,6 +15,7 @@ import { compared } from './compared';
 import { PlayerCard } from './PlayerCard';
 import { ResultsActions } from './ResultsActions';
 import { Standings } from './Standings';
+import { TieNotes } from './TieNotes';
 
 interface Props {
   year: number;
@@ -56,6 +57,7 @@ export function ResultsScreen({ year, open }: Props) {
         note={mine && mine.rank > 3 && t.results.myPlace(mine.rank, table.length, mine.total)}
         href={(id) => routeHash({ name: 'player', year, id })}
       />
+      <TieNotes table={table} name={(id) => names.get(id) ?? id} me={me} />
       <ResultsActions year={year} table={table} names={names} mark={mark} />
     </>
   ) : (

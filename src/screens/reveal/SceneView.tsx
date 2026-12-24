@@ -3,9 +3,9 @@ import type { Scene } from '../../domain/ceremony';
 import { useI18n } from '../../i18n/context';
 import { fit } from '../../stage/fit';
 import { useCast } from './cast';
+import { Duel } from './Duel';
 import { Finale } from './Finale';
 import { Intro } from './Intro';
-import { Moments } from './Moments';
 import { Person } from './Person';
 import { Race } from './Race';
 import styles from './Reveal.module.css';
@@ -31,10 +31,10 @@ export function SceneView({ scene }: { scene: Scene }) {
         </div>
       );
     }
-    case 'rest':
-      return <Moments />;
     case 'drum':
-      return (
+      return scene.players.length > 1 ? (
+        <Duel players={scene.players} />
+      ) : (
         <h1 className={`stage-title ${styles.words} ${styles.drum}`}>
           {t.reveal.drum[0]}
           <br />

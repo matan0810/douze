@@ -116,7 +116,8 @@ and third 5**. A final of 25 countries is worth at most 25 × 10 + 30 = **280**.
 
 - Only a **complete** prediction is scored: every finalist, each exactly once.
 - The table is ordered by points; a tie goes to more exact places, then to more places
-  within one. Players still level share the rank.
+  within one. Players still level share the rank. The rule is told where scoring is, and
+  wherever a tie happened the table and the champion's scene say what settled it (`tieBreaks`).
 - **Joker**, in a year whose settings switch it on: each player stars one country in their
   prediction, and its place points count twice (`JOKER_FACTOR`); its podium bonus does
   not. The most a prediction can earn rises by 10 (290 for 25 countries). 2026 has none.
@@ -166,7 +167,8 @@ the whole site is their group.
   countries, to be set once the semis are over; or the next year, not open yet (for the admin, with the way to open it). The final
   leads once its countries are known, and until then the semis, one after the other. Over it, the group's podium
   (`podium.ts`): after one final by its points, from the second on by titles, then by the average share
-  of the maximum, each with the flags of the winners they won with; everyone after the third in a
+  of the maximum, each with the flags of the winners they won with, or without a title the
+  highest place they reached; everyone after the third in a
   row; each leads to their breakdown. Before the first result, everyone stands together. The
   countdown is with the card, and how scoring works is at the end.
 - **Predicting on the stage, in the group** (`#/<year>/plan`): one's own, until the final
@@ -187,12 +189,16 @@ the whole site is their group.
 - **The official year** (`#/admin`, `yearSetup.ts`, `shared/official.ts`; issue #10, the owner,
   2026-12-23): a year is entered once, by the site's _admin_, and is the same in every group: a
   group cannot differ from it. The admin is one account, the owner's.
-  - **A form, on one page** (`#/admin/<year>`): the date of the final, the host, the running
-    order, the final's countries, and none, one or two semis with theirs; a country is in one
-    semi only. It starts empty, or from the archive.
+  - **A form, on one page** (`#/admin/<year>`): the date of the final, the host and the running order;
+    then **the year's countries**, one list that the semis and the final choose from (the owner,
+    2026-12-24); then one switch, whether the semis are played: both or neither, a country in one of
+    them only. It starts empty, or from the archive.
+  - **The final waits for the semis.** While they are played, its countries cannot be chosen: whoever is
+    in neither semi goes straight to it, and once both results are in the form fills it with
+    them and with those who qualified, to be looked over and published.
   - **Draft, then published.** Saving keeps a draft no group sees; it may still lack its
     countries. The page then lists what publishing changes, and in how many groups. Published,
-    it opens in every group by itself. The final may wait: with the semis' countries alone the
+    it opens in every group by itself. With the semis' countries alone the
     year can open.
   - **Changes later** go the same way. A closed stage stays as it is; an open one keeps its
     closing time unless the date moves, and a date that would close it at once asks first. A
@@ -247,17 +253,28 @@ the whole site is their group.
 - **The reveal** (per final, once there is a table; `src/domain/ceremony.ts`), reached from the
   results: a ceremony for the players, with the countries leading up to them.
   1. Everyone who plays, before anything is told, in the order of the group.
-  2. The countries from the last to the second. Those after the tenth tell themselves, one a second,
-     and can be skipped; the first ten each wait for a tap. Columns rise with the points so
-     far: all three people in a group of three, the first three and me in a larger one
-     (just the first four when I am among them), and everyone who hit the country is named.
-  3. The winning country. It closes the points, and nobody's total is shown.
-  4. In a group of more than three, everyone after the third place, each with their praise.
-  5. Third, then second, each with a scene of their own (people level on a place share it).
-  6. The dark: a button held until the light comes on, and the champion. From a keyboard too.
-  7. Everyone on the stage, people level on a place as high as each other. Every ball leads to its card.
+  2. The countries from the last to the second. Columns rise with the points so far: all three
+     people in a group of three, the first three and me in a larger one (just the first four when
+     I am among them), and everyone who hit the country is named.
+  3. The winning country.
+  4. The third, with a scene of their own (people level on a place share it), in a group of three
+     or more.
+  5. The two still in it, side by side and with nothing between them, and a button held until the
+     light comes on. From a keyboard too.
+  6. The champion.
+  7. Everyone on the stage, and only now everyone after the third, each with their place, praise and
+     points. Every ball leads to its card.
 
-  A card opened before step 4 shows only what was predicted, so nothing is given away.
+  **It goes on by itself** (`dwell`; the owner, 2026-12-24): a country after the tenth stays 1.2
+  seconds, tenth to sixth 3.5, fifth and fourth 4.5, third 5.5, second 6.5, the winning country 8 and
+  the third person 9. The main button fills with the time, goes on at once when tapped, and stands beside
+  a pause; a skip leads to the first ten, and from there to the winning country. The opening, the
+  two and the champion wait for a person. Whoever asked their device for less motion moves it all by hand.
+
+  **The end stays open** (the owner, 2026-12-24): from the fifth country on (in a small final, its
+  last fifth; `sealedFrom`) no total is shown and the live table stays as it was before it.
+
+  A card opened before the champion shows only what was predicted, so nothing is given away.
   Applause is counted on the device and is not kept.
 
   **On a wide screen** (from 1200 × 600, `WIDE` in `sizes.ts`; the owner's choice, 2026-12-23; what it
@@ -276,14 +293,21 @@ the whole site is their group.
   group's year leave that final out. Only the newest year waits, per group: once the next year opens, it is history.
   A new device asks once more.
 
-- **The dress rehearsal** (`src/domain/rehearsal.ts`, the admin's alone; the owner, 2026-12-23): a
-  made-up group of 3 to 40 with a made-up result, among the countries of the newest final in the archive and
-  in a year the group does not have, in the shape the server sends, so the screens of the evening
-  run as they will. It ends in a clear win (at least 5 points), a close one (1 or 2) or a tie, and
-  the one watching stands in the middle of the table. It lives in memory: the address ends it, since any page but
-  home, the results, the reveal, the statistics, a card and all the years is the real group's
-  (some write to it), and so does a reload. A gold pill in place of the group's name says it is on
-  and leads out; on the full screen there is no bar, as on the evening.
+- **The dress rehearsal** (`src/domain/rehearsal.ts`, the admin's alone; the owner, 2026-12-23, a whole
+  year since 2026-12-24): a made-up group of 3 to 40 plays a year the group does not have, among the
+  countries of the newest year in the archive, in the shape the server sends, so every screen runs as it will.
+  - **The year goes step by step** (`STEPS`): the semis open, closed, their results in and the final
+    open among whoever qualified, closed, and its result. A gold bar says where the year is, and its
+    button does what the clock and the admin do in a real one. It can be of the final alone, or start
+    right before the ceremony.
+  - **One predicts for real**, by tapping, dragging or in planning mode; the others already did, and
+    are seen once the stage closes. A stage left out gets a sample prediction.
+  - It ends in a clear win (at least 5 points), a close one (1 or 2) or a tie, unless a prediction of
+    one's own changes that; whoever predicts nothing stands in the middle of the table.
+  - **Nothing is kept or sent.** It lives in memory, a plan in progress included, and answers the
+    prediction screens in the server's place (`RehearsalProvider`). The address ends it: any page that is
+    not one of the year's is the real group's (`isRehearsed`), and so does a reload. A gold
+    pill in place of the group's name leads out; on the full screen there is no bar, as on the evening.
 
 - **Stages**: a year with semis shows chips above the champion, _Final · Semi-final 1 ·
   Semi-final 2 · Season_.
