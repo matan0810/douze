@@ -301,8 +301,10 @@ the whole site is their group.
   seconds. It is kept for each final, so whoever watches later finds it there; only the totals, never who
   clapped, up to 9,999. Taps go out together, once a second at most, and the others' are asked for during
   three minutes of a scene (`useClaps.ts`). In a rehearsal it stays on the device. It is
-  heard too (`applause.ts`, made in the browser, no sound file), softer hands for one's own and a crowd for the
-  others'; a button beside it silences it, and the device remembers. Without the server
+  heard too (`applause.ts`; the owner's choice of sound, 2026-12-24): a real recording of a small crowd, a moment of it
+  for one's own tap and three seconds for the others'. The recording is _Small Crowd Clapping 2_ by snakebarney
+  (freesound.org, 138114), in the public domain (CC0), cut to five seconds. A button beside it silences it, and the
+  device remembers. Without the server
   the ceremony goes on, and the claps count here alone.
 
   **On a wide screen** (from 1200 × 600, `WIDE` in `sizes.ts`; the owner's choice, 2026-12-23; what it

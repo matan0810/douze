@@ -1,41 +1,53 @@
-/**
- * The sound of applause, made here and not played from a file: a clap is a short burst of
- * noise through a narrow band, and people clapping are many of them, no two alike.
- */
-let context: AudioContext | undefined;
-let noise: AudioBuffer | undefined;
+import recording from './applause.mp3';
 
-/** One pair of hands, `at` seconds from now. */
-function hands(audio: AudioContext, burst: AudioBuffer, at: number, loud: number) {
-  const start = audio.currentTime + at;
-  const source = new AudioBufferSourceNode(audio, { buffer: burst });
-  const palm = new BiquadFilterNode(audio, {
-    type: 'bandpass',
-    frequency: 900 + Math.random() * 1300,
-    Q: 0.9 + Math.random() * 0.8,
-  });
-  const volume = new GainNode(audio, { gain: 0 });
-  volume.gain.setValueAtTime(loud * (0.6 + Math.random() * 0.4), start);
-  volume.gain.exponentialRampToValueAtTime(0.001, start + 0.07 + Math.random() * 0.05);
-  source.connect(palm).connect(volume).connect(audio.destination);
-  source.start(start, Math.random() * 0.5, 0.15);
+/**
+ * The sound of applause: one recording of a small crowd clapping (DESIGN.md, section 4). A tap
+ * plays a moment of it, another moment each time, so quick taps grow into applause; the
+ * others' claps play it for longer.
+ */
+interface Player {
+  out: AudioNode;
+  crowd: AudioBuffer;
+}
+let audio: AudioContext | undefined;
+let player: Promise<Player> | undefined;
+
+async function open(): Promise<Player> {
+  audio ??= new AudioContext();
+  const answer = await fetch(recording);
+  const crowd = await audio.decodeAudioData(await answer.arrayBuffer());
+  // Many taps at once are held down together, so that they never crack the speaker.
+  const out = new DynamicsCompressorNode(audio, { threshold: -12, ratio: 12 });
+  out.connect(audio.destination);
+  return { out, crowd };
 }
 
-/** So many people clapping over so many seconds. Without sound on the device, silence. */
-export function applaud(people: number, seconds: number) {
-  try {
-    context ??= new AudioContext();
-    const audio = context;
-    if (!noise) {
-      noise = new AudioBuffer({ length: audio.sampleRate, sampleRate: audio.sampleRate });
-      const wave = noise.getChannelData(0);
-      for (let i = 0; i < wave.length; i++) wave[i] = Math.random() * 2 - 1;
-    }
-    void audio.resume().catch(() => undefined);
-    // More hands are each softer, so that a crowd never cracks the speaker.
-    const loud = 4 / Math.sqrt(people);
-    for (let i = 0; i < people; i++) hands(audio, noise, i ? Math.random() * seconds : 0, loud);
-  } catch {
-    // A browser that plays nothing still counts the claps.
-  }
+/** Gets the recording ready, so that the first clap is heard at once. */
+export function prepareApplause(): Promise<Player | undefined> {
+  player ??= open();
+  return player.catch(() => {
+    // A browser that plays nothing, or a lost connection: the claps still count. Tried again.
+    player = undefined;
+    return undefined;
+  });
+}
+
+const RISE = 0.04;
+
+/** Plays so many seconds of applause, fading out over the second half. */
+export async function applaud(seconds: number) {
+  // At once, inside the tap: a phone starts sound for a touch, not for what comes after a wait.
+  void audio?.resume().catch(() => undefined);
+  const ready = await prepareApplause();
+  if (!ready || !audio) return;
+  const { out, crowd } = ready;
+  const now = audio.currentTime;
+  const source = new AudioBufferSourceNode(audio, { buffer: crowd });
+  const volume = new GainNode(audio, { gain: 0 });
+  volume.gain.setValueAtTime(0, now);
+  volume.gain.linearRampToValueAtTime(1, now + RISE);
+  volume.gain.setValueAtTime(1, now + seconds / 2);
+  volume.gain.linearRampToValueAtTime(0, now + seconds);
+  source.connect(volume).connect(out);
+  source.start(now, Math.random() * Math.max(0, crowd.duration - seconds), seconds);
 }

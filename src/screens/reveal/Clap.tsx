@@ -1,6 +1,7 @@
+import { useEffect } from 'react';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { useI18n } from '../../i18n/context';
-import { applaud } from '../../stage/applause';
+import { applaud, prepareApplause } from '../../stage/applause';
 import { useStage } from '../../stage/context';
 import { Icon } from '../../ui/Icon';
 import { useCast } from './cast';
@@ -20,8 +21,11 @@ export function Clap({ players }: { players: readonly string[] }) {
   const [sound, setSound] = useLocalStorage('eurorank:sound', true, isOn);
   const { count, clap } = useClaps(game.year, players, () => {
     stage.cheer();
-    if (sound) applaud(14, 1.4);
+    if (sound) void applaud(3);
   });
+  useEffect(() => {
+    if (sound) void prepareApplause();
+  }, [sound]);
   return (
     <>
       <button
@@ -38,7 +42,7 @@ export function Clap({ players }: { players: readonly string[] }) {
         onClick={() => {
           clap();
           stage.cheer();
-          if (sound) applaud(5, 0.35);
+          if (sound) void applaud(0.9);
         }}
       >
         {count ? t.reveal.claps(count) : t.reveal.clap}
