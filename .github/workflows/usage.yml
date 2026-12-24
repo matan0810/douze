@@ -1,0 +1,40 @@
+# Measures once a day how close the site is to what Cloudflare gives for free
+# (scripts/usage.ts), and opens an issue for each line crossed, so the owner hears of it on the
+# phone. The day's requests and rows also need "Account Analytics: Read" on the API token;
+# without it the run warns, and checks the groups and the database's size alone. GitHub runs a
+# schedule from the default branch only, and stops it after 60 days with no commit.
+name: Usage
+
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: usage
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Measure, and tell of what was crossed
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: node scripts/usage.ts douze
