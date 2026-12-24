@@ -3,9 +3,9 @@ import { dwell, TOP, type Scene } from '../../domain/ceremony';
 import { routeHash } from '../../domain/routes';
 import { useMedia } from '../../hooks/useMedia';
 import { useI18n } from '../../i18n/context';
-import { useStage } from '../../stage/context';
 import { Icon } from '../../ui/Icon';
 import { useCast } from './cast';
+import { Clap } from './Clap';
 import { HoldButton } from './HoldButton';
 import styles from './Reveal.module.css';
 
@@ -75,7 +75,7 @@ export function Actions({ scene, next, paused, onNext, onSkip, onAgain }: Props)
           <Icon name={held ? 'play' : 'pause'} size={20} />
         </button>
       )}
-      {scene.kind === 'person' && <Clap key={scene.rank} />}
+      {scene.kind === 'person' && <Clap key={scene.rank} players={scene.players} />}
       <button type="button" className={`stage-cta ${styles.next}`} onClick={onNext}>
         {runs && (
           <span
@@ -97,24 +97,5 @@ export function Actions({ scene, next, paused, onNext, onSkip, onAgain }: Props)
         </button>
       )}
     </div>
-  );
-}
-
-/** Applause for whoever is on the stage; it stays on this phone. */
-function Clap() {
-  const { t } = useI18n();
-  const stage = useStage();
-  const [claps, setClaps] = useState(0);
-  return (
-    <button
-      type="button"
-      className={styles.side}
-      onClick={() => {
-        setClaps(claps + 1);
-        stage.cheer();
-      }}
-    >
-      {claps ? t.reveal.claps(claps) : t.reveal.clap}
-    </button>
   );
 }

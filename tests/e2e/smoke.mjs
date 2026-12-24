@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium, devices } from 'playwright';
 import { build, preview } from 'vite';
-import { ARCHIVE_OWNER, startApi } from './api.mjs';
+import { API_PORT, ARCHIVE_OWNER, startApi } from './api.mjs';
 
 const read = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url)));
 const { version } = await read('../../package.json');
@@ -263,6 +263,25 @@ async function main() {
     await title('מתן');
     await page.mouse.up();
     await reveal.getByText('158', { exact: true }).waitFor();
+    // The applause is the whole group's: claps from another phone join the ones made here.
+    await on('מחיאות כפיים');
+    await on('כפיים · 1');
+    await reveal.getByRole('button', { name: 'כפיים · 2' }).waitFor();
+    const theirs = await page.evaluate(
+      async ([api, group]) => {
+        const { token } = JSON.parse(localStorage.getItem('eurorank:session'));
+        const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+        const read = async (path) => (await fetch(`${api}${path}`, { headers })).json();
+        const { group: view } = await read(`/groups/${group}/games`);
+        const to = [view.members.find((m) => m.name === 'מתן').id];
+        const body = JSON.stringify({ to, n: 3 });
+        const path = `${api}/groups/${group}/years/2026/claps`;
+        return (await fetch(path, { method: 'POST', headers, body })).status;
+      },
+      [`http://localhost:${API_PORT}`, archiveGroup],
+    );
+    assert.equal(theirs, 200);
+    await reveal.getByRole('button', { name: 'כפיים · 5' }).waitFor();
     await on('כולם לבמה');
     await title('כל הכבוד!');
     assert.equal(await reveal.getByRole('listitem').count(), 3);
@@ -271,6 +290,7 @@ async function main() {
     await page.goto(`${base}/2026`);
     await page.getByRole('heading', { level: 1, name: 'מתן' }).waitFor();
     step('reveal on a computer: the live table, the hidden places, full screen and keys');
+    step('reveal: applause from the whole group, on every phone');
     step('reveal: country by country to the winner, then the players, up to the champion');
 
     await page.goto(`${base}/2026/semi-1`);

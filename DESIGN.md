@@ -296,7 +296,12 @@ the whole site is their group.
   last fifth; `sealedFrom`) no total is shown and the live table stays as it was before it.
 
   A card opened before the champion shows only what was predicted, so nothing is given away.
-  Applause is counted on the device and is not kept.
+  **Applause** is the whole group's (issue #1): the button counts everyone's claps for whoever is on the
+  stage, the third and the champion, and the ball lights up as the others' come in, within five
+  seconds. It is kept for each final, so whoever watches later finds it there; only the totals, never who
+  clapped, up to 9,999. Taps go out together, once a second at most, and the others' are asked for during
+  three minutes of a scene (`useClaps.ts`). In a rehearsal it stays on the device. Without the server
+  the ceremony goes on, and the claps count here alone.
 
   **On a wide screen** (from 1200 × 600, `WIDE` in `sizes.ts`; the owner's choice, 2026-12-23; what it
   says is in `src/domain/studio.ts`) the countries are a studio: beside the stage, the final's order with

@@ -15,6 +15,11 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ## [Unreleased]
 
+### Added
+
+- Applause at the end of the ceremony is the whole group's: everyone sees the same count, and the
+  ball lights up when others clap. Only totals are kept, never who clapped.
+
 ## [0.13.0] - 2026-12-24
 
 ### Added

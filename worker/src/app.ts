@@ -18,6 +18,7 @@ import {
   setRole,
 } from './groups';
 import { clearMessage, handOver, readOverview, setMessage, setPause, setSong } from './admin';
+import { clap, readClaps } from './claps';
 import { recordError } from './errors';
 import { corsHeaders, guard, HttpError, json } from './http';
 import {
@@ -91,6 +92,16 @@ const ROUTES: [method: string, path: string, run: Handler][] = [
     'PUT',
     '/groups/:id/years/:year/:stage/entry',
     (r, e, [g = '', y, s]) => saveEntry(r, e, g, ...yearStage(y, s)),
+  ],
+  [
+    'GET',
+    '/groups/:id/years/:year/claps',
+    (r, e, [g = '', y]) => readClaps(r, e, g, yearStage(y, 'final')[0]),
+  ],
+  [
+    'POST',
+    '/groups/:id/years/:year/claps',
+    (r, e, [g = '', y]) => clap(r, e, g, yearStage(y, 'final')[0]),
   ],
   // The site's admin only: every one of these asks `official.ts` who is calling, first.
   ['GET', '/admin', (r, e) => readOverview(r, e)],

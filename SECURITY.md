@@ -37,8 +37,8 @@ else. A new host needs a reason, a change to the policy and a line here.
 
 The Worker `douze-api` (`worker/`, on Cloudflare; the standard is the template's `SERVER.md`)
 keeps the groups in a D1 database (`worker/migrations/`): each group's name, its members'
-names and roles, the hash of the invitation, the log, its two choices for a year and its
-members' predictions; the official years, the same for every group (their countries, stages,
+names and roles, the hash of the invitation, the log, its two choices for a year, its
+members' predictions and how much applause each got (a total, never who clapped); the official years, the same for every group (their countries, stages,
 when they close and results, a draft of the admin's, and a log of what was changed and when);
 and the accounts, as set out below. No name from Google, no email and no internet address.
 
@@ -136,6 +136,7 @@ and the accounts, as set out below. No name from Google, no email and no interne
 | A manager rewriting predictions    | Moving in from a device only fills what is missing, never a name its person holds; it is logged       | unit (`worker/src/years.test.ts`)                          |
 | Someone else changing the year     | Every official and admin endpoint refuses all but the admin's account, groups' own managers too       | unit (`worker/src/official.test.ts`, `admin.test.ts`), e2e |
 | A change losing predictions        | Official changes never write to predictions; each is fitted to the year when read                     | unit (`worker/src/official.test.ts`, `years.test.ts`)      |
+| Applause run up or forged          | Members only, for members of the same group; a few at a time, within the limit on writes, and capped  | unit (`worker/src/claps.test.ts`)                          |
 | The admin learning who is where    | Numbers only; a group is handed over by a code its member gives                                       | unit (`worker/src/admin.test.ts`)                          |
 | A flood of new people              | New groups and sign-in can be paused; the admin still gets in                                         | unit (`worker/src/admin.test.ts`, `google.test.ts`)        |
 | A stranger in a group              | An invitation secret; a new link ends the old; joins and wrong secrets capped                         | unit (`worker/src/groups.test.ts`), e2e                    |
