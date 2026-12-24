@@ -59,9 +59,28 @@ async function main() {
     page.on('console', (m) => {
       if (m.type() !== 'error') return;
       if (refusals && /status of 4\d\d/.test(m.text())) return;
-      problems.push(`${tag}: console ${m.text()}`);
+      problems.push(`${tag}: console ${m.text()} ${m.location().url}`);
     });
+    const talk = { waiting: new Set(), last: 0 };
+    const heard = (change) => (request) => {
+      talk.waiting[change](request);
+      talk.last = Date.now();
+    };
+    page.on('request', heard('add'));
+    page.on('requestfinished', heard('delete'));
+    page.on('requestfailed', heard('delete'));
+    talks.set(page, talk);
     return { context, page };
+  };
+  // Every request answered, and none sent for longer than the site waits before it reads a
+  // change back. A read still on its way when what it asks for is deleted is rightly refused.
+  const talks = new Map();
+  const settled = async (page, until = Date.now() + 15_000) => {
+    const { waiting, last } = talks.get(page);
+    if (!waiting.size && Date.now() - last > 250) return;
+    assert.ok(Date.now() < until, 'the page never stops asking the server');
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    return settled(page, until);
   };
   const noOverflow = async (page, where) => {
     // Against the device's own width: a phone widens its window to whatever sticks out.
@@ -1151,6 +1170,7 @@ async function main() {
   assert.equal(await page.getByRole('button', { name: 'מחיקת הקבוצה' }).count(), 0);
   step('groups: a manager renames the group');
   await page.getByText('פעולות מסוכנות').click();
+  await settled(page);
   // However late the list of groups comes, nothing asks for the deleted one: that is refused.
   api.slowDown('/me', 500);
   await page.getByRole('button', { name: 'מחיקת הקבוצה' }).click();
@@ -1160,6 +1180,7 @@ async function main() {
   await menu.getByRole('link', { name: 'הגדרות חשבון' }).click();
   await page.getByText('פעולות מסוכנות').click();
   await page.getByRole('button', { name: 'מחיקת החשבון שלי' }).click();
+  await settled(page);
   await page.getByRole('button', { name: 'כן, למחוק' }).click();
   await page.getByRole('button', { name: 'התחברות עם Google' }).waitFor();
   assert.equal(
