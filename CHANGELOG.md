@@ -15,7 +15,16 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ## [Unreleased]
 
+### Added
+
+- _How to play_: the evening in four steps, how scoring works, and answers about the joker, the
+  semi-finals, inviting friends and ties. Scoring moved there from the foot of the home page.
+- _About_: the version, what is new, privacy, how to write to us, and thanks.
+
 ### Changed
+
+- The menus are in order: a tap on the group's name holds all that is about groups, and your own circle holds
+  how to play, the settings, the language, about and signing out.
 
 - The home page has a real podium: three solid steps with their places on them, a spotlight in each
   player's colour, and what waits for you right above its button, with no empty space between.
@@ -23,8 +32,7 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 - _Delete my account_ opens a window that says what is deleted and what stays, and deletes only after
   the word "delete" is typed. The button is red, and when deleting does not work the window says so
   and that nothing was deleted.
-- _Privacy_ opens in a window over the site instead of leaving it, and appears once on a page, in the
-  footer.
+- _Privacy_ opens in a window over the site instead of leaving it, and appears once on a page.
 - The ball on the opening page turns from its own colours to the flag of the country you are in, then
   goes through all the countries, in a new order every visit.
 - Before an act that matters the site asks in a window of its own, not in the browser's alert: the button

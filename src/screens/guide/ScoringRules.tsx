@@ -24,7 +24,6 @@ export function ScoringRules({ size }: { size: number }) {
         ))}
       </dl>
       <p className={styles.note}>{t.home.scoringNote}</p>
-      <p className={styles.note}>{t.home.tieNote}</p>
     </section>
   );
 }

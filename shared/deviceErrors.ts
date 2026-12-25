@@ -28,6 +28,8 @@ export const SCREENS = [
   'join',
   'signedIn',
   'settings',
+  'guide',
+  'about',
 ] as const;
 export type Screen = (typeof SCREENS)[number];
 

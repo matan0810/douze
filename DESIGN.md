@@ -146,16 +146,17 @@ order is published.
 **One world** (the owner, 2026-12-23): a person signs in, and
 the whole site is their group.
 
-- **Signed out** there is one opening page at every address, with the sign-in button; nothing of
+- **Signed out** there is one opening page at every address but those of _How to play_ and _About_, with the sign-in button; nothing of
   the game shows. The ball opens as itself, turns to the country the device
   is in, by its time zone (asked of nobody and sent nowhere; `homeCountry.ts`), if it is one of the
   contest's, and then to every other country of the catalogue, in a new order each visit. Only an invitation and the way back from Google open without
   signing in. After signing in, the person is where they were headed.
 - **Signed in, in no group**: opening a group, or asking for an invitation, at every address.
-- **The bar**: the name; the group on show (with several, a tap offers the others, and the
-  choice is remembered on the device); four screens, _Home_, _My prediction_, _Results_ and
-  _Statistics_; and the person's own circle, with the account's menu: the group's page,
-  another group, the account settings, the language and signing out. _All the years_ is in the
+- **The bar**: the name; the group on show, whose menu holds all that is about groups: the others
+  to move to (the choice is remembered on the device), its page and another group; four screens, _Home_, _My prediction_, _Results_ and
+  _Statistics_; and the person's own circle, with what is theirs and the site's: how to play,
+  the settings, the language, about, the site's management for its admin, and signing out (the
+  owner, 2026-12-25). _All the years_ is in the
   year picker of each screen.
 - **My prediction** (`#/mine`): the newest year the group on show plays.
 - **Every viewing screen shows the group on show** (`src/state/shown.ts`): home, results,
@@ -175,7 +176,12 @@ the whole site is their group.
   podium (the owner's choice, 2026-12-25) is three solid, joined steps with the places on them, each in a
   light of its player's colour (`PodiumStep.tsx`). It takes all the height the stage has left, so nothing is
   empty between it and the card; a low window keeps the names and gives up the numbers. The
-  countdown is with the card, and how scoring works is at the end.
+  countdown is with the card.
+- **How to play** (`src/screens/guide/`; the owner, 2026-12-25): the evening in four steps, how
+  scoring works, and answers that open on a tap to what only some need (the joker, a semi, inviting,
+  a tie). **About** (`src/screens/about/`): what the site is, its version, what is new (the releases on
+  GitHub), privacy, the address the privacy page gives for writing to the owner, and thanks. Both
+  open to anyone, signed in or not, so a link to them can be sent.
 - **Predicting on the stage, in the group** (`#/<year>/plan`): one's own, until the final
   closes. _My prediction_ opens on it while the final is still to be predicted, or was begun here;
   a prediction made another way, or a finished one, opens the year's page, with everyone's. While the group has no prediction of theirs, or just what the plan made (`followsPlan`),
@@ -215,7 +221,7 @@ the whole site is their group.
     no group's manager changes its choices, and its details, countries and dates take no draft and no
     publishing (`isYearOver`, checked by the server). Only a result can still be entered or corrected.
   - **What cannot be undone has one marked place** (the owner, 2026-12-24): a closed "dangerous
-    actions" area on its page: deleting the account (account settings), deleting a group (the
+    actions" area on its page: deleting the account (the settings), deleting a group (the
     group's page), and correcting an entered result or taking a year back (the admin's year).
   - **Every question before an act** is the site's own window (`useAsk`; the owner, 2026-12-25), never the
     browser's alert: the button says the act, red for what cannot be undone or shows to others at once,
@@ -404,7 +410,7 @@ the whole site is their group.
   each signed in with their own Google account, from any device (the template's `SERVER.md`,
   "Sign-in"; the site keeps no password, and the Worker keeps no name and no email, only a
   keyed hash of Google's id). The footer's _Privacy_, the one place it is, opens the privacy page the owner's sites share in a window (`PrivacyLink.tsx`); _Delete my account_ in
-  the account settings removes it (an owner of a group others are in deletes that first).
+  the settings removes it (an owner of a group others are in deletes that first).
   _Sign in with Google_ is the first step of everything here: the site only sends the person
   to Google and back. _My groups_ lists the groups the account is in, on any device, and opens
   a new one with a name for it and one's own. Someone on their own is a group of one (issue #5): _On my
@@ -465,7 +471,7 @@ the whole site is their group.
 `#/` home, `#/<year>` results (`#/<year>/results`, once an edit address, opens the same),
 `#/<year>/stats`, `#/<year>/semi-1`, `#/<year>/semi-2`,
 `#/<year>/season`, `#/<year>/reveal`, `#/<year>/plan`, `#/<year>/player/<id>` a player's card over the results,
-`#/history`, `#/groups`, `#/mine` one's own prediction, `#/group/<id>`, `#/group/<id>/<year>` and `#/group/<id>/<year>/semi-1` a group's year, `#/admin` and `#/admin/<year>` the official years and `#/admin/rehearsal` the dress rehearsal (home for anyone but the admin), `#/join/<id>/<secret>` an invitation (the
+`#/history`, `#/how-to-play`, `#/about`, `#/groups`, `#/mine` one's own prediction, `#/group/<id>`, `#/group/<id>/<year>` and `#/group/<id>/<year>/semi-1` a group's year, `#/admin` and `#/admin/<year>` the official years and `#/admin/rehearsal` the dress rehearsal (home for anyone but the admin), `#/join/<id>/<secret>` an invitation (the
 address is replaced by the group's page once joined, so the secret leaves the history). Unknown
 addresses show home and are rewritten, and so does an unknown path under the site: Pages'
 404 page is a copy of the site.

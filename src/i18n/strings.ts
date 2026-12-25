@@ -192,8 +192,47 @@ const he = {
     total: 'סה״כ',
     none: 'אין עדיין ניקוד בעונה הזו.',
   },
+  guide: {
+    title: 'איך משחקים',
+    lead: 'ארבעה שלבים, ערב אחד.',
+    predict: 'מנחשים',
+    predictText:
+      'מסדרים את כל המדינות של הגמר, מהמקום הראשון עד האחרון. אפשר לשנות עד שמתחילים להקריא את התוצאות, גם במהלך השידור.',
+    toMine: 'לניחוש שלי',
+    together: 'רואים ביחד',
+    togetherText: 'כשהתוצאות מתחילות הניחושים נסגרים לכולם באותו רגע, ומגלים מה כל אחד ניחש.',
+    ceremony: 'טקס החשיפה',
+    ceremonyText:
+      'מהמקום האחרון עד הזוכה, מדינה אחרי מדינה, עד שנשאר אלוף אחד בקבוצה. עד הטקס האתר לא מגלה כלום.',
+    podium: 'הפודיום',
+    podiumText: 'כל גמר נשמר. מי שלוקח הכי הרבה אליפויות עומד במקום הראשון בדף הבית.',
+    toStats: 'לסטטיסטיקה',
+    questions: 'שאלות',
+    joker: 'מה זה ג׳וקר?',
+    jokerText:
+      'מדינה אחת בניחוש לגמר, שהנקודות על המקום שלה נספרות פעמיים. משחקים עם ג׳וקר רק אם מנהל הקבוצה הפעיל אותו לשנה הזאת.',
+    semi: 'איך מנחשים חצי גמר?',
+    semiText:
+      'בשנה שמשחקים בה גם את חצאי הגמר, בוחרים 10 מדינות שיעלו לגמר ועוד אחת למקום 11. הסדר לא משנה: כל מדינה שעלתה שווה 2 נקודות, ואם גם מקום 11 עלה מקבלים עוד נקודה.',
+    invite: 'איך מזמינים חברים?',
+    inviteText:
+      'בדף הקבוצה מנהל הקבוצה יוצר קישור הזמנה ושולח אותו. מי שפותח את הקישור מתחבר עם Google ומצטרף.',
+    tie: 'מה קורה בתיקו?',
+    tieText:
+      'קודם מי שיש לו יותר בולים, ואז מי שיש לו יותר ניחושים במרחק של עד מקום אחד. עדיין תיקו? חולקים את המקום.',
+  },
+  about: {
+    title: 'אודות',
+    lead: 'Douze הוא משחק הניחושים של ערב האירוויזיון, לקבוצות של חברים.',
+    version: 'גרסה',
+    news: 'מה חדש',
+    contact: 'יצירת קשר',
+    thanks: 'תודות',
+    credits: 'מחיאות הכפיים: snakebarney, freesound.org. הגופנים: Heebo, Karantina, Syne.',
+    fans: 'האתר נעשה בידי מעריצים, ואין לו קשר לאיגוד השידור האירופי או לתחרות הרשמית.',
+  },
   accountPage: {
-    title: 'הגדרות חשבון',
+    title: 'הגדרות',
     account: 'החשבון',
     signedInAs: (name: string) => `מחוברים בשם ${name}`,
     danger: 'פעולות מסוכנות',
@@ -581,7 +620,7 @@ const he = {
   },
   account: {
     open: (name: string) => `החשבון של ${name}`,
-    switchGroup: (group: string) => `החלפת קבוצה: ${group}`,
+    groupMenu: (group: string) => `הקבוצה: ${group}`,
     manage: 'ניהול הקבוצה',
     theGroup: 'הקבוצה',
     another: 'קבוצה נוספת',
@@ -648,8 +687,6 @@ const he = {
     offByOnePts: '+9 נק׳',
     winnerBonusPts: '+15 בונוס',
     scoringNote: 'כל מקום של סטייה מוריד נקודה. מקום שני ושלישי מדויקים: 10 ו־5 נקודות בונוס.',
-    tieNote:
-      'תיקו בנקודות? קודם מי שיש לו יותר בולים, ואז מי שיש לו יותר ניחושים במרחק של עד מקום אחד. עדיין תיקו? חולקים את המקום.',
     countdown: (days: number, year: number) => `עוד ${days} ימים לגמר ${year}`,
     countdownOne: (year: number) => `הגמר ${year} מחר!`,
     countdownTonight: (year: number) => `הגמר ${year} הערב!`,
@@ -976,8 +1013,49 @@ const en: Strings = {
     total: 'Total',
     none: 'No season points yet.',
   },
+  guide: {
+    title: 'How to play',
+    lead: 'Four steps, one evening.',
+    predict: 'Predict',
+    predictText:
+      'Put every country in the final in order, from first place to last. You can change it until the results begin, during the show too.',
+    toMine: 'My prediction',
+    together: 'Watch together',
+    togetherText:
+      'When the results begin, predictions close for everyone at the same moment, and you see what each of you predicted.',
+    ceremony: 'The reveal ceremony',
+    ceremonyText:
+      'From last place to the winner, country by country, until one champion is left in the group. Until the ceremony the site gives nothing away.',
+    podium: 'The podium',
+    podiumText:
+      'Every final is kept. Whoever takes the most titles stands in first place on the home page.',
+    toStats: 'Statistics',
+    questions: 'Questions',
+    joker: 'What is a joker?',
+    jokerText:
+      "One country in your prediction for the final, whose place points count twice. There are jokers only if the group's manager switched them on for the year.",
+    semi: 'How do I predict a semi-final?',
+    semiText:
+      'In a year with the semi-finals too, pick 10 countries that will qualify and one more for 11th place. The order does not matter: every country that qualified is worth 2 points, and if your 11th did too you get one more.',
+    invite: 'How do I invite friends?',
+    inviteText:
+      "On the group's page, its manager makes an invitation link and sends it. Whoever opens the link signs in with Google and joins.",
+    tie: 'What happens in a tie?',
+    tieText:
+      'First whoever has more exact places, then whoever has more places within one. Still level? They share the place.',
+  },
+  about: {
+    title: 'About',
+    lead: 'Douze is the prediction game of Eurovision night, for groups of friends.',
+    version: 'Version',
+    news: "What's new",
+    contact: 'Contact',
+    thanks: 'Thanks',
+    credits: 'The applause: snakebarney, freesound.org. The typefaces: Heebo, Karantina, Syne.',
+    fans: 'Made by fans. Not connected to the European Broadcasting Union or to the official contest.',
+  },
   accountPage: {
-    title: 'Account settings',
+    title: 'Settings',
     account: 'Account',
     signedInAs: (name: string) => `Signed in as ${name}`,
     danger: 'Dangerous actions',
@@ -1377,7 +1455,7 @@ const en: Strings = {
   },
   account: {
     open: (name) => `${name}'s account`,
-    switchGroup: (group) => `Switch group: ${group}`,
+    groupMenu: (group) => `Group: ${group}`,
     manage: 'Manage the group',
     theGroup: 'The group',
     another: 'Another group',
@@ -1446,8 +1524,6 @@ const en: Strings = {
     winnerBonusPts: '+15 bonus',
     scoringNote:
       'Each place off costs a point. An exact second and third earn a 10 and 5 point bonus.',
-    tieNote:
-      'Level on points? More hits come first, then more guesses within one place. Still level? The place is shared.',
     countdown: (days, year) => `${days} days to the ${year} final`,
     countdownOne: (year) => `The ${year} final is tomorrow!`,
     countdownTonight: (year) => `The ${year} final is tonight!`,

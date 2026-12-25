@@ -1,0 +1,31 @@
+/* A box of rows, one under the other: what a page offers, each a tap away. */
+.box {
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  background: rgb(7 4 15 / 45%);
+}
+
+.box > * + * {
+  border-block-start: 1px solid var(--line);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 58px;
+  padding: 12px 18px;
+  font-weight: 700;
+}
+
+/* The page cuts at the box's edge, so the focus ring is drawn inside it. */
+.row:focus-visible {
+  outline-offset: -3px;
+}
+
+a.row:hover,
+summary.row:hover {
+  background: rgb(255 255 255 / 6%);
+}

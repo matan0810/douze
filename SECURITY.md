@@ -78,7 +78,7 @@ and the accounts, as set out below. No name from Google, no email and no interne
 - **Who may do what.** One table of roles and actions, deny by default, checked before
   anything else in every handler (`shared/capabilities.ts`, `worker/src/auth.ts`).
 - **The site's admin** (`worker/src/official.ts`) is one account: the one whose code
-  (`GET /me`, shown in the account settings) is in the Worker secret `ADMIN_ACCOUNT`. Without the
+  (`GET /me`, shown in the settings) is in the Worker secret `ADMIN_ACCOUNT`. Without the
   secret, or with one that is not a code, there is no admin. The code is no key: knowing it opens
   nothing without that person's own Google sign-in. Every official endpoint checks it first, on
   every call; no one can be made admin from the site. The tables `stages`, `years` and `entries`

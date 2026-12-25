@@ -1,0 +1,35 @@
+.page {
+  display: grid;
+  gap: 30px;
+  max-width: 620px;
+  margin-inline: auto;
+  padding: 28px var(--gutter) 40px;
+}
+
+.version {
+  font-weight: 400;
+}
+
+/* Points to where the row leads: the end of the line, in either direction. */
+.arrow {
+  width: 8px;
+  height: 8px;
+  border: solid currentcolor;
+  border-width: 0 0 2px 2px;
+  transform: rotate(45deg);
+}
+
+.arrow:dir(ltr) {
+  transform: rotate(-135deg);
+}
+
+.thanks {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.thanks p {
+  margin: 0;
+}

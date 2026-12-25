@@ -1,0 +1,24 @@
+.question summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.question summary::-webkit-details-marker {
+  display: none;
+}
+
+.question svg {
+  flex: none;
+  transition: transform 0.2s;
+}
+
+/* The plus turns into a cross: a tap closes it. */
+.question[open] svg {
+  transform: rotate(45deg);
+}
+
+.question p {
+  margin: 0;
+  padding: 0 18px 18px;
+  color: var(--soft);
+}

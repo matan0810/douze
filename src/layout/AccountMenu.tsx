@@ -1,8 +1,6 @@
-import { can } from '../../shared/capabilities';
 import { archive } from '../domain/archive';
 import { memberName } from '../domain/groupYear';
 import { groupPieces, memberPieces } from '../domain/pieces';
-import { routeHash } from '../domain/routes';
 import { useI18n } from '../i18n/context';
 import { api } from '../net/api';
 import { useAccount, useIsAdmin } from '../state/account';
@@ -12,9 +10,10 @@ import { Icon } from '../ui/Icon';
 import { Popover } from '../ui/Popover';
 import { Token } from '../ui/Token';
 import styles from './Menu.module.css';
+import { MenuLink } from './MenuLink';
 import bar from './NavBar.module.css';
 
-/** The person's own circle in the bar, and everything about their account behind it. */
+/** The person's own circle in the bar, and what is theirs and the site's behind it. */
 export function AccountMenu() {
   const { t, language, setLanguage } = useI18n();
   const session = useSession();
@@ -49,34 +48,8 @@ export function AccountMenu() {
         </div>
       </div>
       <ul className={`${styles.list} ${styles.line}`}>
-        {group && (
-          <li>
-            <a className={styles.item} href={routeHash({ name: 'group', id: group.id })}>
-              <Icon name="group" />
-              {can(group.me.role, 'settings.write') ? t.account.manage : t.account.theGroup}
-            </a>
-          </li>
-        )}
-        <li>
-          <a className={styles.item} href={routeHash({ name: 'groups' })}>
-            <Icon name="plus" />
-            {t.account.another}
-          </a>
-        </li>
-        {admin && (
-          <li>
-            <a className={styles.item} href={routeHash({ name: 'admin' })}>
-              <Icon name="crown" />
-              {t.admin.open}
-            </a>
-          </li>
-        )}
-        <li>
-          <a className={styles.item} href={routeHash({ name: 'settings' })}>
-            <Icon name="person" />
-            {t.accountPage.title}
-          </a>
-        </li>
+        <MenuLink to={{ name: 'guide' }} icon="help" label={t.guide.title} />
+        <MenuLink to={{ name: 'settings' }} icon="settings" label={t.accountPage.title} />
         <li>
           <button
             type="button"
@@ -88,11 +61,17 @@ export function AccountMenu() {
             {t.otherLanguage}
           </button>
         </li>
+        <MenuLink to={{ name: 'about' }} icon="info" label={t.about.title} />
       </ul>
+      {admin && (
+        <ul className={`${styles.list} ${styles.line}`}>
+          <MenuLink to={{ name: 'admin' }} icon="crown" label={t.admin.open} />
+        </ul>
+      )}
       <ul className={`${styles.list} ${styles.line}`}>
         <li>
           <button type="button" className={styles.item} onClick={() => void signOut()}>
-            <Icon name="close" />
+            <Icon name="out" />
             {t.signIn.out}
           </button>
         </li>

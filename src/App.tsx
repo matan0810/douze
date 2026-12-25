@@ -5,6 +5,7 @@ import { useI18n } from './i18n/context';
 import { RehearsalBar } from './layout/RehearsalBar';
 import { NavBar } from './layout/NavBar';
 import { SiteMessage } from './layout/SiteMessage';
+import { AboutScreen } from './screens/about/AboutScreen';
 import { AdminScreen } from './screens/admin/AdminScreen';
 import { RehearsalScreen } from './screens/admin/RehearsalScreen';
 import { AdminYearScreen } from './screens/admin/AdminYearScreen';
@@ -14,6 +15,7 @@ import { GroupsScreen } from './screens/groups/GroupsScreen';
 import { PrivacyLink } from './ui/PrivacyLink';
 import { SignedScreen } from './screens/groups/SignedScreen';
 import { JoinScreen } from './screens/groups/JoinScreen';
+import { GuideScreen } from './screens/guide/GuideScreen';
 import { HistoryScreen } from './screens/history/HistoryScreen';
 import { GroupHome } from './screens/home/GroupHome';
 import { MineScreen } from './screens/mine/MineScreen';
@@ -89,6 +91,8 @@ function Site({ route }: { route: Route }) {
       join: t.join.title,
       signedIn: t.signIn.title,
       settings: t.accountPage.title,
+      guide: t.guide.title,
+      about: t.about.title,
       admin: t.admin.open,
       rehearsal: t.rehearsal.name,
     };
@@ -124,7 +128,8 @@ function Site({ route }: { route: Route }) {
       </main>
       <footer className={styles.footer}>
         <span>{t.brand}</span>
-        <PrivacyLink />
+        {/* Once on a page: About has its own row for it. */}
+        {route.name !== 'about' && <PrivacyLink />}
         <span className="num" title={t.version(__APP_VERSION__)}>
           v{__APP_VERSION__}
         </span>
@@ -137,8 +142,8 @@ function Site({ route }: { route: Route }) {
 const OWN_GROUP: readonly Route['name'][] = ['group', 'groupYear'];
 /** The official years and the rehearsal, for the site's admin alone; anyone else sees home at their address. */
 const ADMIN: readonly Route['name'][] = ['admin', 'adminYear', 'rehearsal'];
-/** The screens that need no group: the way in. */
-const OPEN: readonly Route['name'][] = ['signedIn', 'join'];
+/** The screens that need no group: the way in, and what the site is. */
+const OPEN: readonly Route['name'][] = ['signedIn', 'join', 'guide', 'about'];
 
 /** What stands in place of the screen asked for, for someone who is not in a group yet. */
 function gate(route: Route, { state, reload: retry }: Account, shown: Shown) {
@@ -193,6 +198,10 @@ function screen(route: Route, known: boolean, { source, waiting }: Shown, admin:
       return <SignedScreen code={route.code} />;
     case 'settings':
       return <SettingsScreen />;
+    case 'guide':
+      return <GuideScreen />;
+    case 'about':
+      return <AboutScreen />;
     case 'join':
       return <JoinScreen key={`${route.id}-${route.secret}`} id={route.id} secret={route.secret} />;
     case 'final':

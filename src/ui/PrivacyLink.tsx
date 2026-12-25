@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { PRIVACY_PAGE } from '../../shared/privacyPage';
 import { useI18n } from '../i18n/context';
 import { Dialog } from './Dialog';
@@ -8,7 +8,7 @@ import styles from './PrivacyLink.module.css';
  * The privacy page the owner's sites share, in a window over the site: the page itself, so its
  * words have one source. Still a real link, for a new tab and for whoever checks the site.
  */
-export function PrivacyLink() {
+export function PrivacyLink({ className, children }: { className?: string; children?: ReactNode }) {
   const { t, language } = useI18n();
   const [open, setOpen] = useState(false);
   // The page is in Hebrew, then in English.
@@ -16,6 +16,7 @@ export function PrivacyLink() {
   return (
     <>
       <a
+        className={className}
         href={address}
         onClick={(e) => {
           if (e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -23,7 +24,7 @@ export function PrivacyLink() {
           setOpen(true);
         }}
       >
-        {t.privacy}
+        {children ?? t.privacy}
       </a>
       <Dialog
         open={open}

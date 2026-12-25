@@ -1,3 +1,4 @@
+import { can } from '../../shared/capabilities';
 import { routeHash } from '../domain/routes';
 import { navigate } from '../hooks/useRoute';
 import { useI18n } from '../i18n/context';
@@ -6,9 +7,10 @@ import { useRehearsal } from '../state/rehearsal';
 import { Icon } from '../ui/Icon';
 import { Popover } from '../ui/Popover';
 import styles from './Menu.module.css';
+import { MenuLink } from './MenuLink';
 import bar from './NavBar.module.css';
 
-/** The group on show, by name: leads to its page, or, with several, to a choice of them. */
+/** The group on show, by name: a choice of the groups, and what there is to do with them. */
 export function GroupPill() {
   const { t } = useI18n();
   const { state, group, choose } = useAccount();
@@ -26,15 +28,9 @@ export function GroupPill() {
       </a>
     );
   if (state.kind !== 'ready' || !group) return null;
-  if (state.groups.length === 1)
-    return (
-      <a className={bar.group} href={routeHash({ name: 'group', id: group.id })}>
-        <span className={bar.groupName}>{group.name}</span>
-      </a>
-    );
   return (
     <Popover
-      label={t.account.switchGroup(group.name)}
+      label={t.account.groupMenu(group.name)}
       className={bar.group}
       side="start"
       button={
@@ -60,6 +56,14 @@ export function GroupPill() {
             </button>
           </li>
         ))}
+      </ul>
+      <ul className={`${styles.list} ${styles.line}`}>
+        <MenuLink
+          to={{ name: 'group', id: group.id }}
+          icon="group"
+          label={can(group.me.role, 'settings.write') ? t.account.manage : t.account.theGroup}
+        />
+        <MenuLink to={{ name: 'groups' }} icon="plus" label={t.account.another} />
       </ul>
     </Popover>
   );

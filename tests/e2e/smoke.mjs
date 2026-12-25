@@ -115,6 +115,11 @@ async function main() {
     await button.click();
     await button.waitFor({ state: 'detached' });
   };
+  /** The group's name in the bar: it opens the menu of the groups. */
+  const pill = (page, name) =>
+    page.getByRole('banner').getByRole('button', { name: `הקבוצה: ${name}` });
+  const inMenu = (page, name) =>
+    page.locator('[popover]:popover-open').getByRole('link', { name, exact: true });
   const account = (page) => page.getByRole('banner').getByRole('button', { name: /החשבון של/ });
 
   const base = `${url}#`;
@@ -405,7 +410,8 @@ async function main() {
     step('results: read only, no live mode and no editing');
 
     // A year that is over: its manager has nothing left to choose in it.
-    await page.getByRole('banner').getByRole('link', { name: 'החברים' }).click();
+    await pill(page, 'החברים').click();
+    await inMenu(page, /הקבוצה$/).click();
     await page.getByText('השנה הסתיימה, ואי אפשר לשנות בה יותר כלום.').waitFor();
     assert.equal(await page.getByRole('switch').count(), 0);
     step('manage: a year that is over offers nothing to change');
@@ -567,7 +573,8 @@ async function main() {
     await page.reload();
     await page.getByText('בעבודה: 3 מתוך 4').waitFor();
     assert.equal(await page.getByRole('link', { name: 'פרטי השנה' }).count(), 0);
-    await bar.getByRole('link', { name: 'החברים' }).click();
+    await pill(page, 'החברים').click();
+    await inMenu(page, /הקבוצה$/).click();
     const people = page.getByRole('region', { name: 'בקבוצה' });
     await people
       .getByRole('listitem')
@@ -651,12 +658,11 @@ async function main() {
   );
   await archivePage.goto(url);
   await signIn(archivePage, ARCHIVE_OWNER, 'מתן');
-  await archivePage.getByRole('banner').getByRole('link', { name: 'החברים' }).waitFor();
+  await pill(archivePage, 'החברים').waitFor();
   const archiveState = await past.storageState();
-  const archiveHref = await archivePage
-    .getByRole('banner')
-    .getByRole('link', { name: 'החברים' })
-    .getAttribute('href');
+  await pill(archivePage, 'החברים').click();
+  const archiveHref = await inMenu(archivePage, /הקבוצה$/).getAttribute('href');
+  await archivePage.keyboard.press('Escape');
   const archiveGroup = archiveHref?.split('/').at(-1);
   // Two people on two pages: they never meet, so they run side by side.
   const beside = viewing(archivePage);
@@ -672,7 +678,7 @@ async function main() {
   await page.getByRole('button', { name: 'פתיחה' }).click();
   await page.getByRole('heading', { level: 1, name: 'החברים' }).waitFor();
   const bar = page.getByRole('banner');
-  await bar.getByRole('link', { name: 'החברים' }).waitFor();
+  await pill(page, 'החברים').waitFor();
   await bar.getByRole('link', { name: 'הניחוש שלי' }).click();
   await atHash(page, '#/mine');
   await page.getByText(/עוד אין שנה פתוחה/).waitFor();
@@ -686,26 +692,52 @@ async function main() {
   await page.keyboard.press('Escape');
   await menu.waitFor({ state: 'detached' }).catch(() => undefined);
   assert.equal(await menu.count(), 0, 'Escape closes the menu');
-  await account(page).click();
+  await pill(page, 'החברים').click();
   await menu.getByRole('link', { name: 'קבוצה נוספת' }).click();
   await atHash(page, '#/groups');
   assert.equal(await menu.count(), 0, 'a choice closes the menu');
   await page.getByLabel('שם הקבוצה').fill('המשרד');
   await page.getByLabel('השם שלך בקבוצה').fill('מתן');
   await page.getByRole('button', { name: 'פתיחה' }).click();
-  await bar.getByRole('button', { name: 'החלפת קבוצה: המשרד' }).click();
+  await pill(page, 'המשרד').click();
   await menu.getByRole('button', { name: 'החברים' }).click();
-  await bar.getByRole('button', { name: 'החלפת קבוצה: החברים' }).waitFor();
+  await pill(page, 'החברים').waitFor();
   await page.reload();
-  await bar.getByRole('button', { name: 'החלפת קבוצה: החברים' }).waitFor();
+  await pill(page, 'החברים').waitFor();
   step('account: the menu, a second group, and moving between them, kept after a reload');
+
+  {
+    await account(page).click();
+    await menu.getByRole('link', { name: 'איך משחקים' }).click();
+    await atHash(page, '#/how-to-play');
+    await page.getByRole('heading', { level: 1, name: 'איך משחקים' }).waitFor();
+    await page.getByRole('heading', { name: 'שיטת הניקוד' }).waitFor();
+    const tie = page.getByText('חולקים את המקום');
+    assert.equal(await tie.isVisible(), false, 'an answer waits for a tap');
+    await page.getByText('מה קורה בתיקו?').click();
+    await tie.waitFor();
+    await page.getByRole('link', { name: 'לניחוש שלי' }).click();
+    await atHash(page, '#/mine');
+    await account(page).click();
+    await menu.getByRole('link', { name: 'אודות' }).click();
+    await atHash(page, '#/about');
+    await page.getByRole('main').getByText(version, { exact: true }).waitFor();
+    const write = page.getByRole('link', { name: 'יצירת קשר' });
+    assert.match((await write.getAttribute('href')) ?? '', /^mailto:/);
+    assert.equal(await page.getByRole('link', { name: 'פרטיות' }).count(), 1, 'once on a page');
+    await page.getByRole('link', { name: 'פרטיות' }).click();
+    const paper = page.getByRole('dialog', { name: 'פרטיות' });
+    await paper.getByRole('button', { name: 'סגירה' }).click();
+    await paper.waitFor({ state: 'detached' });
+    step('how to play and about: from the menu, each at its own address');
+  }
 
   // The site's admin is one account, named by the code its own menu shows.
   await page.goto(`${base}/admin`);
   await page.getByRole('heading', { level: 2, name: 'השנה עוד לא נפתחה' }).waitFor();
   await account(page).click();
   assert.equal(await menu.getByRole('link', { name: 'ניהול האתר' }).count(), 0);
-  await menu.getByRole('link', { name: 'הגדרות חשבון' }).click();
+  await menu.getByRole('link', { name: 'הגדרות' }).click();
   const code = (await page.getByText('קוד החשבון').locator('bdi').innerText()).trim();
   assert.match(code, /^[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}$/);
   api.nameAdmin(code);
@@ -844,7 +876,7 @@ async function main() {
   step('admin: a rehearsal of a whole year, from the semis to a tie, with nothing kept or sent');
 
   // ---------- Groups, through the real Worker (tests/e2e/api.mjs) ----------
-  await account(page).click();
+  await pill(page, 'החברים').click();
   await menu.getByRole('link', { name: 'ניהול הקבוצה' }).click();
   await page.getByRole('heading', { level: 1, name: 'החברים' }).waitFor();
   const owner = page.getByRole('listitem').filter({ hasText: 'מתן' });
@@ -884,7 +916,7 @@ async function main() {
   );
   await adi2.goto(url);
   await signIn(adi2, 'adi@example.test', 'עדי כהן');
-  await adi2.getByRole('banner').getByRole('link', { name: 'החברים' }).waitFor();
+  await pill(adi2, 'החברים').waitFor();
   await adi2.getByRole('button', { name: 'החשבון של עדי' }).waitFor();
   // The invitation again, on that phone: already in, straight to the group.
   await adi2.goto(invite);
@@ -960,7 +992,7 @@ async function main() {
   // The group's own choices: its manager's, for this group alone.
   await bar.getByRole('link', { name: 'הבית' }).click();
   await page.getByText(/ימים לגמר 2027/).waitFor();
-  await account(page).click();
+  await pill(page, 'החברים').click();
   await menu.getByRole('link', { name: 'ניהול הקבוצה' }).click();
   for (const name of [/ג'וקר/, /טבלת עונה/]) {
     const option = page.getByRole('switch', { name });
@@ -1218,7 +1250,7 @@ async function main() {
   );
   step('admin: every screen fits a phone, in both languages');
 
-  await account(page).click();
+  await pill(page, 'החברים').click();
   await menu.getByRole('link', { name: 'ניהול הקבוצה' }).click();
   const adiRow = page.getByRole('listitem').filter({ hasText: 'עדי' });
   await adiRow.getByRole('button', { name: 'פעולות: עדי' }).click();
@@ -1254,7 +1286,8 @@ async function main() {
   step('groups: a renewed link replaces the old one, which stops working');
 
   // The prediction left behind waits with its name for whoever's it is.
-  await adi.getByRole('banner').getByRole('link', { name: 'החברים' }).click();
+  await pill(adi, 'החברים').click();
+  await inMenu(adi, /הקבוצה$/).click();
   await adi.getByRole('button', { name: 'יציאה מהקבוצה' }).click();
   await adi.getByText('אתם עוד לא בקבוצה').waitFor();
   await phoneA.close();
@@ -1291,10 +1324,10 @@ async function main() {
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/ask.png` });
   // With the word in it, it is agreed to as every question here is (`open`).
   await sure.getByLabel('כדי לאשר').fill('החברים');
-  await bar.getByRole('link', { name: 'המשרד' }).waitFor();
+  await pill(page, 'המשרד').waitFor();
   api.slowDown();
   await account(page).click();
-  await menu.getByRole('link', { name: 'הגדרות חשבון' }).click();
+  await menu.getByRole('link', { name: 'הגדרות' }).click();
   await page.getByText('פעולות מסוכנות').click();
   await page.getByRole('button', { name: 'מחיקת החשבון שלי' }).click();
   const asking = page.getByRole('dialog', { name: 'מחיקת החשבון שלי' });
@@ -1341,6 +1374,14 @@ async function main() {
   assert.equal(await linked('Privacy'), `${PRIVACY}#en`);
   step('privacy: the footer opens the shared page in a window');
 
+  // Open to everyone: a link to it explains the game to whoever has not signed in.
+  await page.goto(`${base}/how-to-play`);
+  await page.getByRole('heading', { level: 1, name: 'How to play' }).waitFor();
+  assert.equal(await page.getByRole('link', { name: 'My prediction' }).count(), 0);
+  await page.goto(`${base}/about`);
+  await page.getByRole('link', { name: 'Contact' }).waitFor();
+  step('how to play and about: open to whoever is signed out, in English');
+
   assert.equal(await page.evaluate(() => document.documentElement.dir), 'ltr');
   await page.reload();
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
@@ -1360,6 +1401,9 @@ async function main() {
     '/mine',
     '/groups',
     '/history',
+    '/how-to-play',
+    '/about',
+    '/settings',
     `/group/${archiveGroup}`,
     `/group/${archiveGroup}/2026`,
     `/group/${archiveGroup}/2027`,
@@ -1392,7 +1436,7 @@ async function main() {
   await noOverflow(gal, 'opening a game alone on a phone');
   await gal.getByRole('button', { name: 'מתחילים לנחש' }).click();
   await atHash(gal, '#/mine');
-  await gal.getByRole('banner').getByText('הניחושים של גל').waitFor();
+  await pill(gal, 'הניחושים של גל').waitFor();
   await solo.close();
   step('groups: someone on their own is a group of one, and predicts at once');
   // They only look, so they run side by side.

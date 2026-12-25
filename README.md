@@ -65,7 +65,7 @@ People sign in with Google, by the owner's one method for every site (the templa
    project alone (issue #9).
 
 The site's admin, who enters each official year for every group (`#/admin`): the owner signs in on
-the site, copies the _account code_ from their account settings page into the repository secret
+the site, copies the _account code_ from their settings page into the repository secret
 `ADMIN_ACCOUNT`, and runs **Actions → Deploy Worker → Run workflow**. The menu then has _Manage
 the site_.
 
