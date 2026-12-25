@@ -15,6 +15,10 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ## [Unreleased]
 
+### Fixed
+
+- A dress rehearsal asked to end level sometimes ended with one champion, about once in 150.
+
 ## [0.13.2] - 2026-12-25
 
 ### Added

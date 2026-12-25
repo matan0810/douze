@@ -150,11 +150,15 @@ export function rehearse(
   const countries = [...field.straight, ...first.flatMap((s) => s.result)];
   const result = shuffled(countries, random);
   // Everyone knows the result more or less: from someone who follows it to someone who guesses.
-  const predictions = members.map((m) => {
-    const far = 5 + random() * 14;
-    return { player: m.id, order: blur(result, far, random) };
-  });
-  stageEnding(predictions, ending, result, random);
+  const guesses = () =>
+    members.map((m) => {
+      const far = 5 + random() * 14;
+      return { player: m.id, order: blur(result, far, random) };
+    });
+  // A few draws cannot be brought to a tie: then everyone guesses again.
+  let predictions = guesses();
+  for (let i = 1; !stageEnding(predictions, ending, result, random) && i < DRAWS; i++)
+    predictions = guesses();
 
   const table = standings(predictions, result, countries);
   // The one watching stands in the middle, so that both ways to look at the table are seen.
@@ -173,6 +177,9 @@ export function rehearse(
     acts: [final, ...(semis ? first : [])],
   };
 }
+
+/** Far more than it takes, so that it always ends. */
+const DRAWS = 10;
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -257,36 +264,37 @@ interface Prediction {
   order: string[];
 }
 
-/** Moves the first two of the table to where the ending wants them. */
+/** Moves the first two of the table to where the ending wants them; whether they got there. */
 function stageEnding(
   predictions: Prediction[],
   ending: Ending,
   result: readonly string[],
   random: () => number,
-) {
+): boolean {
   const ranked = predictions
     .map((p) => ({ p, score: scorePrediction(p.player, p.order, result) }))
     .sort((a, b) => b.score.total - a.score.total);
   const [first, second] = ranked;
-  if (!first || !second) return;
+  if (!first || !second) return true;
   // A champion worth the name: well above whoever is next.
   first.p.order = swapTowards(first.p.order, result, random, (s) =>
     Math.max(0, second.score.total + 12 - s.total),
   );
-  if (ending === 'clear') return;
+  if (ending === 'clear') return true;
   const top = scorePrediction('', first.p.order, result);
-  second.p.order = swapTowards(second.p.order, result, random, (s) =>
+  const miss = (s: Score) =>
     ending === 'close'
       ? Math.abs(top.total - 1 - s.total)
       : // Level on all that the table breaks ties by (`standings`).
         Math.abs(top.total - s.total) +
         2 * Math.abs(top.exact - s.exact) +
-        2 * Math.abs(top.close - s.close),
-  );
+        2 * Math.abs(top.close - s.close);
+  second.p.order = swapTowards(second.p.order, result, random, miss);
+  return miss(scorePrediction('', second.p.order, result)) === 0;
 }
 
-/** Far more than it takes, so that it always ends. */
-const TRIES = 400;
+/** More than it nearly always takes; past it, another draw gets there sooner. */
+const TRIES = 40;
 
 type Score = ReturnType<typeof scorePrediction>;
 

@@ -73,6 +73,15 @@ describe('a rehearsal', () => {
       }
   });
 
+  it('ends level also on the evenings that are hard to level', () => {
+    for (const seed of [1979, 2061, 2164, 21372, 41553]) {
+      const [a, b, c] = tableOf({ players: 5, ending: 'tie', seed });
+      expect([a?.rank, b?.rank], `evening ${seed}`).toEqual([1, 1]);
+      expect(b?.rows, `evening ${seed}`).not.toEqual(a?.rows);
+      expect(c?.rank, `evening ${seed}`).toBeGreaterThan(1);
+    }
+  });
+
   it('goes through the year: both semis, then the final among whoever came out of them', () => {
     const plan: Asked = { players: 6, ending: 'close', seed: 3 };
     const stages = (step: Step) =>
