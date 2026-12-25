@@ -251,7 +251,8 @@ describe('everything of a group at once', () => {
     const games = parseGroupGames(await answer.json());
     expect(games?.years.map((y) => y.year)).toEqual([2030, 2027]);
     expect(games?.years[1]?.stages.map((s) => s.stage)).toEqual(['final', 'semi-1']);
-    expect(games?.group.members.map((m) => m.piece)).toEqual(['pink', 'cyan']);
+    // Two who joined within the same millisecond may be listed either way.
+    expect(new Set(games?.group.members.map((m) => m.piece))).toEqual(new Set(['pink', 'cyan']));
   });
 
   it('is for members only, and hides what others predicted until the stage closes', async () => {
