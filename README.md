@@ -42,9 +42,9 @@ Live at https://matan0810.github.io/douze.
 ## The server
 
 The groups need the Worker (`worker/`, issue #1). `deploy-worker.yml` deploys it from
-`master` once the repository has the secrets `CLOUDFLARE_API_TOKEN` (an API token with
-Workers Scripts: Edit and D1: Edit on the account, and Account Analytics: Read for the daily
-usage check) and `CLOUDFLARE_ACCOUNT_ID`; it creates
+`master` once the repository has the secrets `CLOUDFLARE_API_TOKEN` (an account
+API token named as the repository, with Workers: Editor, D1: Edit, and Account Analytics: Read
+for the daily usage check) and `CLOUDFLARE_ACCOUNT_ID`; it creates
 the database the first time and applies the migrations. The site learns the Worker's
 address from the repository variable `API_URL` (Settings → Secrets and variables → Actions
 → Variables), read by `deploy.yml`'s build. Without it the site is built with no groups.

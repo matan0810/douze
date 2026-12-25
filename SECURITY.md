@@ -115,7 +115,7 @@ and the accounts, as set out below. No name from Google, no email and no interne
   itself is in no file and no table), and it is deleted the first time that account signs in.
   Its invitation starts as a hash nobody knows, and the owner makes a link. A freed name can be
   claimed with the invitation, a freed admin is a player again.
-- **Deploying.** The deploy token (`CLOUDFLARE_API_TOKEN`, Workers Scripts and D1, edit), the
+- **Deploying.** The deploy token (`CLOUDFLARE_API_TOKEN`: an account token with Workers Editor, D1 Edit and Account Analytics Read), the
   account id, the Google client's id and secret and the admin's code are repository secrets, used only by `deploy-worker.yml`, which has
   read-only permissions and keeps no checkout token; it creates the database once and
   applies the migrations before the code that needs them.

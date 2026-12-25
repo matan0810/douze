@@ -2,7 +2,7 @@
 # Runs on demand, and on pushes to master that change the Worker or the shared code.
 #
 # Needs two repository secrets (Settings → Secrets and variables → Actions → Secrets):
-#   CLOUDFLARE_API_TOKEN   an API token limited to this account's Workers Scripts and D1 (Edit)
+#   CLOUDFLARE_API_TOKEN   an Account API token (not a user token) with Workers → Editor and D1 → Edit
 #   CLOUDFLARE_ACCOUNT_ID  the Cloudflare account id
 # Until they are set, the deploy job is skipped and the run still passes.
 name: Deploy Worker
