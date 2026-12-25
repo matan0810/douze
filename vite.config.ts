@@ -3,6 +3,7 @@ import { copyFileSync, readFileSync } from 'node:fs';
 import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { serverOrigin } from './shared/origin';
+import { PRIVACY_PAGE } from './shared/privacyPage';
 
 const { name, version, homepage } = JSON.parse(
   readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
@@ -34,6 +35,8 @@ const POLICY = [
   "font-src 'self' data:",
   "connect-src 'self'",
   "manifest-src 'self'",
+  // The shared privacy page, shown in a window; nothing else is framed.
+  `frame-src ${PRIVACY_PAGE}`,
   "base-uri 'none'",
   "form-action 'none'",
   "object-src 'none'",

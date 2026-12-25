@@ -23,11 +23,6 @@
   font-size: 0.85rem;
 }
 
-.link {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
 .form {
   display: grid;
   gap: 16px;

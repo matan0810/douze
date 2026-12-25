@@ -3,7 +3,6 @@ import { useI18n } from '../../i18n/context';
 import { useAccount } from '../../state/account';
 import { useSession } from '../../state/session';
 import { PageTitle } from '../../ui/PageTitle';
-import { PrivacyLink } from '../../ui/PrivacyLink';
 import { DeleteAccount } from './DeleteAccount';
 import { SignOutButton } from './SignOutButton';
 import styles from './Settings.module.css';
@@ -30,7 +29,6 @@ export function SettingsScreen() {
           </p>
         )}
         <SignOutButton />
-        <PrivacyLink className={styles.link} />
       </section>
       <DeleteAccount />
     </div>

@@ -32,7 +32,9 @@ flags (`public/flags/`, drawn by `scripts/flags.ts` from the MIT-licensed `flag-
 the Heebo, Karantina and Syne fonts are part of the site. The first site loaded both from outside
 hosts (Google Fonts, flagcdn.com); it no longer does. The Content Security Policy
 (`vite.config.ts`) enforces it, and the browser test fails if any request goes anywhere
-else. A new host needs a reason, a change to the policy and a line here.
+else. The one page it frames is the owner's privacy page, on the same origin
+(`shared/privacyPage.ts`, `frame-src` with its full address), so that its words have one source;
+it loads only when _Privacy_ is pressed. A new host needs a reason, a change to the policy and a line here.
 
 ## The server (issue #1)
 

@@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium, devices } from 'playwright';
 import { build, preview } from 'vite';
+import { PRIVACY_PAGE as PRIVACY } from '../../shared/privacyPage.ts';
 import { API_PORT, ARCHIVE_OWNER, startApi } from './api.mjs';
 
 const read = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url)));
@@ -43,9 +44,13 @@ async function main() {
     // Requests are watched, not intercepted: interception would answer the browser's CORS
     // preflight itself and hide a server that refuses it. The policy blocks other hosts.
     context.on('request', (request) => {
-      if (new URL(request.url()).hostname !== 'localhost')
+      if (new URL(request.url()).hostname !== 'localhost' && !request.url().startsWith(PRIVACY))
         problems.push(`${tag}: request to another host ${request.url()}`);
     });
+    // The one page of another address; a stand-in, so that no test needs the network.
+    await context.route(`${PRIVACY}*`, (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<h1>The shared page</h1>' }),
+    );
     await context.exposeFunction('__cspViolation', (what) =>
       problems.push(`${tag}: blocked by the CSP: ${what}`),
     );
@@ -547,6 +552,18 @@ async function main() {
     assert.equal(await page.getByText('158').count(), 0, `${hidden}: nothing of the game shows`);
   }
   await page.goto(`${base}/`);
+  // The O of the name is a picture: pulled at, it must not come off as one.
+  const o = page.getByRole('main').getByRole('img', { name: 'Douze' }).locator('img');
+  const at = await o.boundingBox();
+  await page.evaluate(() => {
+    window.dragged = 0;
+    document.addEventListener('dragstart', () => window.dragged++);
+  });
+  await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(at.x - 60, at.y + 40, { steps: 5 });
+  await page.mouse.up();
+  assert.equal(await page.evaluate(() => window.dragged), 0, 'the ball of the name stays put');
   step('opening: Hebrew, right to left, the version, the CSP, and one way in at every address');
 
   await page.getByRole('heading', { level: 1, name: 'Douze' }).waitFor();
@@ -1248,13 +1265,20 @@ async function main() {
   step('groups: the group is deleted, then the account by typing the word, and the site closes');
 
   // The privacy page the owner's sites share, each language to its half.
-  const privacy = 'https://matan0810.github.io/privacy.html';
   const footer = page.getByRole('contentinfo');
   const linked = (name) => footer.getByRole('link', { name }).getAttribute('href');
-  assert.equal(await linked('פרטיות'), privacy);
+  assert.equal(await linked('פרטיות'), PRIVACY);
+  assert.equal(await page.getByRole('link', { name: 'פרטיות' }).count(), 1, 'once on a page');
+  const here = page.url();
+  await footer.getByRole('link', { name: 'פרטיות' }).click();
+  const paper = page.getByRole('dialog', { name: 'פרטיות' });
+  await paper.frameLocator('iframe').getByRole('heading', { name: 'The shared page' }).waitFor();
+  assert.equal(page.url(), here, 'the site stays under the window');
+  await paper.getByRole('button', { name: 'סגירה' }).click();
+  await paper.waitFor({ state: 'detached' });
   await page.getByRole('button', { name: 'Switch to English' }).click();
-  assert.equal(await linked('Privacy'), `${privacy}#en`);
-  step('privacy: the footer leads to the shared page');
+  assert.equal(await linked('Privacy'), `${PRIVACY}#en`);
+  step('privacy: the footer opens the shared page in a window');
 
   assert.equal(await page.evaluate(() => document.documentElement.dir), 'ltr');
   await page.reload();

@@ -1,0 +1,8 @@
+.page {
+  display: block;
+  width: 100%;
+  height: 62dvh;
+  border: 0;
+  /* As the page is set to when it loads (`settle`): only then does the window show through. */
+  color-scheme: dark;
+}

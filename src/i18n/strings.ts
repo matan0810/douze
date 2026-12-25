@@ -529,6 +529,7 @@ const he = {
     done: 'החשבון נמחק',
   },
   privacy: 'פרטיות',
+  privacyTab: 'פתיחה בכרטיסייה חדשה',
   join: {
     title: 'הצטרפות לקבוצה',
     lead: (group: string) => `הוזמנתם לקבוצה "${group}".`,
@@ -1320,6 +1321,7 @@ const en: Strings = {
     done: 'The account was deleted',
   },
   privacy: 'Privacy',
+  privacyTab: 'Open in a new tab',
   join: {
     title: 'Join the group',
     lead: (group) => `You are invited to "${group}".`,

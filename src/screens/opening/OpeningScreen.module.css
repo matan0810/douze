@@ -40,8 +40,3 @@
   color: var(--muted);
   font-size: 0.85rem;
 }
-
-.privacy {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}

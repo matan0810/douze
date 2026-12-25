@@ -4,7 +4,6 @@ import { useMedia } from '../../hooks/useMedia';
 import { useI18n } from '../../i18n/context';
 import { prepare, type Show } from '../../stage/look';
 import { StageBall } from '../../stage/StageBall';
-import { PrivacyLink } from '../../ui/PrivacyLink';
 import { Wordmark } from '../../ui/Wordmark';
 import { SignInButton } from '../groups/SignInButton';
 import styles from './OpeningScreen.module.css';
@@ -43,7 +42,6 @@ export function OpeningScreen() {
         <SignInButton />
       </div>
       <p className={styles.small}>{t.opening.invited}</p>
-      <PrivacyLink className={`${styles.small} ${styles.privacy}`} />
     </div>
   );
 }
