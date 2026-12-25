@@ -15,6 +15,8 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ## [Unreleased]
 
+## [0.13.2] - 2026-12-25
+
 ### Added
 
 - When the site fails on someone's phone or computer, the admin sees it under _Health_: the screen, the kind
