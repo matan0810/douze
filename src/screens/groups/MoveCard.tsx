@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { GroupGames } from '../../../shared/groups';
 import type { Movable, Offer } from '../../domain/deviceMove';
 import { useI18n } from '../../i18n/context';
+import { useAsk } from '../../ui/askContext';
 import { useToast } from '../../ui/toastContext';
 import { moveOffer } from './moveOffer';
 import styles from './Groups.module.css';
@@ -20,6 +21,7 @@ interface Props {
 /** One year on this device: who is me in it, the move, and then what becomes of the copy. */
 export function MoveCard({ offer, source, manager, left, onMoved, onKeep, onDelete }: Props) {
   const { t, language } = useI18n();
+  const ask = useAsk();
   const toast = useToast();
   const { me } = source.group;
   const [who, setWho] = useState(offer.people.find((p) => p.member?.id === me.id)?.id ?? '');
@@ -52,13 +54,11 @@ export function MoveCard({ offer, source, manager, left, onMoved, onKeep, onDele
             <button
               type="button"
               className="btn btn-quiet"
-              onClick={() => {
-                if (
-                  window.confirm(
-                    left.length ? t.move.confirmLose(year, list(left)) : t.move.confirmDelete(year),
-                  )
-                )
-                  onDelete();
+              onClick={async () => {
+                const text = left.length
+                  ? t.move.confirmLose(year, list(left))
+                  : t.move.confirmDelete(year);
+                if (await ask({ text, yes: t.move.delete, danger: true })) onDelete();
               }}
             >
               {t.move.delete}

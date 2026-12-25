@@ -8,6 +8,7 @@ import { ShownProvider } from './state/ShownProvider';
 import { SiteProvider } from './state/SiteProvider';
 import { StageProvider } from './stage/StageProvider';
 import { watchFailures } from './net/failures';
+import { AskProvider } from './ui/AskProvider';
 import { ToastProvider } from './ui/ToastProvider';
 import './styles/global.css';
 
@@ -21,15 +22,17 @@ createRoot(root).render(
     <LanguageProvider>
       <GamesProvider>
         <ToastProvider>
-          <AccountProvider>
-            <ShownProvider>
-              <SiteProvider>
-                <StageProvider>
-                  <App />
-                </StageProvider>
-              </SiteProvider>
-            </ShownProvider>
-          </AccountProvider>
+          <AskProvider>
+            <AccountProvider>
+              <ShownProvider>
+                <SiteProvider>
+                  <StageProvider>
+                    <App />
+                  </StageProvider>
+                </SiteProvider>
+              </ShownProvider>
+            </AccountProvider>
+          </AskProvider>
         </ToastProvider>
       </GamesProvider>
     </LanguageProvider>

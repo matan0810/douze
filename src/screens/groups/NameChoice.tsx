@@ -3,6 +3,7 @@ import { parseName, type Preview } from '../../../shared/groups';
 import { archive } from '../../domain/archive';
 import { memberPieces } from '../../domain/pieces';
 import { useI18n } from '../../i18n/context';
+import { useAsk } from '../../ui/askContext';
 import { Icon } from '../../ui/Icon';
 import { pieceColour } from '../../ui/pieceColour';
 import { Token } from '../../ui/Token';
@@ -18,6 +19,7 @@ interface Props {
 /** "Who are you?": the group's names that wait for their person, or a new one. */
 export function NameChoice({ members, busy, onChoose }: Props) {
   const { t, language } = useI18n();
+  const ask = useAsk();
   const free = members.filter((m) => !m.held);
   const pieces = memberPieces(
     members.map((m) => m.name),
@@ -45,8 +47,9 @@ export function NameChoice({ members, busy, onChoose }: Props) {
             className={`${styles.card} ${styles.person}`}
             style={pieceColour(piece)}
             disabled={busy}
-            onClick={() => {
-              if (window.confirm(t.join.claimConfirm(m.name))) onChoose(m.name, true);
+            onClick={async () => {
+              if (await ask({ text: t.join.claimConfirm(m.name), yes: t.join.claimYes }))
+                onChoose(m.name, true);
             }}
           >
             <Token name={m.name} piece={piece} />

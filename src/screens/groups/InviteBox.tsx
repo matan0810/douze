@@ -2,6 +2,7 @@ import { can } from '../../../shared/capabilities';
 import type { GroupView } from '../../../shared/groups';
 import { routeHash } from '../../domain/routes';
 import { useI18n } from '../../i18n/context';
+import { useAsk } from '../../ui/askContext';
 import { api } from '../../net/api';
 import { inviteOf, rememberInvite } from '../../state/invites';
 import { Icon } from '../../ui/Icon';
@@ -11,6 +12,7 @@ import styles from './Groups.module.css';
 /** The invitation: the link to pass on, and for the owner, a new one in its place. */
 export function InviteBox({ view, onRenewed }: { view: GroupView; onRenewed: () => void }) {
   const { t } = useI18n();
+  const ask = useAsk();
   const toast = useToast();
   const invite = inviteOf(view.id);
   const link = invite
@@ -20,7 +22,7 @@ export function InviteBox({ view, onRenewed }: { view: GroupView; onRenewed: () 
   const canShare = 'share' in navigator;
 
   const renew = async () => {
-    if (!window.confirm(t.group.renewConfirm)) return;
+    if (!(await ask({ text: t.group.renewConfirm, yes: t.group.renew }))) return;
     const answer = await api.renewInvite(view.id);
     if (!answer.ok) return toast(t.errors[answer.error]);
     rememberInvite(view.id, answer.value);

@@ -59,6 +59,18 @@ async function main() {
         window.__cspViolation(`${e.violatedDirective} ${e.blockedURI}`),
       ),
     );
+    // What the site asks before an act is agreed to, unless a word has to be typed.
+    await context.addInitScript(() =>
+      new MutationObserver(() =>
+        document
+          .querySelector('dialog[role=alertdialog][open] button[type=submit]:enabled')
+          ?.click(),
+      ).observe(document, {
+        subtree: true,
+        childList: true,
+        attributeFilter: ['open', 'disabled'],
+      }),
+    );
     const page = await context.newPage();
     page.on('pageerror', (error) => problems.push(`${tag}: ${error.message}`));
     page.on('console', (m) => {
@@ -619,7 +631,6 @@ async function main() {
     { viewport: { width: 1280, height: 800 }, locale: 'he-IL', acceptDownloads: true },
     'archive',
   );
-  archivePage.on('dialog', (dialog) => dialog.accept());
   await archivePage.goto(url);
   await signIn(archivePage, ARCHIVE_OWNER, 'מתן');
   await archivePage.getByRole('banner').getByRole('link', { name: 'החברים' }).waitFor();
@@ -635,7 +646,6 @@ async function main() {
   beside.catch(() => undefined);
 
   // Signing in: an account in no group is asked to open one, whatever the address.
-  page.on('dialog', (dialog) => dialog.accept(dialog.type() === 'prompt' ? 'החברים' : undefined));
   await signIn(page, 'matan@example.test', 'מתן לביא');
   await page.getByText('אתם עוד לא בקבוצה').waitFor();
   assert.equal(await page.getByRole('navigation').count(), 0, 'in no group, there are no screens');
@@ -833,7 +843,6 @@ async function main() {
     { ...devices['iPhone 13'], locale: 'he-IL' },
     'adi',
   );
-  adi.on('dialog', (dialog) => dialog.accept());
   await adi.goto(invite);
   await adi.getByText('הוזמנתם לקבוצה "החברים"').waitFor();
   await signIn(adi, 'adi@example.test', 'עדי כהן');
@@ -868,7 +877,6 @@ async function main() {
     { ...devices['iPhone 13'], locale: 'he-IL' },
     'dana',
   );
-  dana.on('dialog', (dialog) => dialog.accept());
   await dana.goto(invite);
   await signIn(dana, 'dana@example.test', 'דנה');
   await dana.getByRole('heading', { level: 1, name: 'מי אתם?' }).waitFor();
@@ -1039,6 +1047,8 @@ async function main() {
   await night.getByText(/הניחושים נסגרו ביום/).waitFor();
   await adi.reload();
   await adi.getByRole('heading', { name: 'הניחושים של כולם' }).waitFor();
+  assert.equal(await adi.getByText('עוד לא הזנת ניחוש.').count(), 0, 'closed, it is too late');
+  assert.equal(await adi.getByRole('heading', { name: 'מי סיים' }).count(), 0);
   await adi.getByText('הטבלה תופיע כשהתוצאה הרשמית תוזן.').waitFor();
   assert.equal(await adi.getByRole('button', { name: 'הזנת ניחוש' }).count(), 0);
   await night.getByRole('button', { name: 'הזנת התוצאה הרשמית' }).click();
@@ -1255,6 +1265,14 @@ async function main() {
   // However late the list of groups comes, nothing asks for the deleted one: that is refused.
   api.slowDown('/me', 500);
   await page.getByRole('button', { name: 'מחיקת הקבוצה' }).click();
+  const sure = page.getByRole('alertdialog', { name: 'מחיקת הקבוצה' });
+  const go = sure.getByRole('button', { name: 'מחיקת הקבוצה' });
+  await go.waitFor();
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'ביטול');
+  assert.ok(await go.isDisabled(), 'the name is typed first');
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/ask.png` });
+  // With the word in it, it is agreed to as every question here is (`open`).
+  await sure.getByLabel('כדי לאשר').fill('החברים');
   await bar.getByRole('link', { name: 'המשרד' }).waitFor();
   api.slowDown();
   await account(page).click();

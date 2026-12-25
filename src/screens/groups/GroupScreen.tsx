@@ -3,6 +3,7 @@ import { routeHash } from '../../domain/routes';
 import { navigate } from '../../hooks/useRoute';
 import { memberName } from '../../domain/groupYear';
 import { useI18n } from '../../i18n/context';
+import { useAsk } from '../../ui/askContext';
 import { api } from '../../net/api';
 import { useAccount } from '../../state/account';
 import { useShown } from '../../state/shown';
@@ -23,6 +24,7 @@ import styles from './Groups.module.css';
 /** The group's one page: for a manager everything there is to manage, for a player who is in it. */
 export function GroupScreen({ id }: { id: string }) {
   const { t, language } = useI18n();
+  const ask = useAsk();
   const toast = useToast();
   const { state, reload, show } = useGroupView(id);
   const account = useAccount();
@@ -57,7 +59,7 @@ export function GroupScreen({ id }: { id: string }) {
 
   const { view } = state;
   const leave = async () => {
-    if (!window.confirm(t.group.leaveConfirm)) return;
+    if (!(await ask({ text: t.group.leaveConfirm, yes: t.group.leave }))) return;
     const answer = await api.leave(id);
     if (!answer.ok) return toast(t.errors[answer.error]);
     forgetInvite(id);
@@ -65,9 +67,14 @@ export function GroupScreen({ id }: { id: string }) {
     navigate({ name: 'groups' });
   };
   const remove = async () => {
-    const typed = window.prompt(t.group.removePrompt(view.name));
-    if (typed === null) return;
-    const answer = await api.deleteGroup(id, typed);
+    const sure = {
+      text: t.group.removeConfirm,
+      yes: t.group.remove,
+      danger: true,
+      word: view.name,
+    };
+    if (!(await ask(sure))) return;
+    const answer = await api.deleteGroup(id, view.name);
     if (!answer.ok) return toast(t.errors[answer.error]);
     forgetInvite(id);
     await account.reload();
@@ -105,7 +112,7 @@ export function GroupScreen({ id }: { id: string }) {
         )}
         {can(view.me.role, 'group.delete') && (
           <Danger warning={t.group.removeWarning}>
-            <button type="button" className="btn btn-quiet" onClick={remove}>
+            <button type="button" className="btn btn-danger" onClick={remove}>
               {t.group.remove}
             </button>
           </Danger>

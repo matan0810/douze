@@ -26,10 +26,14 @@ the deploy runs: the one state of `master` that reached the live site as a worki
   goes through all the countries, in a new order every visit.
 - Applause belongs to the moment: ten minutes after the last clap it is forgotten, and the next to watch
   the ceremony starts from none.
+- Before an act that matters the site asks in a window of its own, not in the browser's alert: the button
+  says what it does, _Cancel_ has the focus, and deleting a group waits for its name.
 - In the reveal ceremony the players' columns only go up, and their balls keep one size.
 
 ### Fixed
 
+- A stage that is over no longer says you have not entered a prediction _yet_, who has finished, or when
+  it closed.
 - In the ceremony on a tall, narrow computer window, the table beside the stage cut the points and hid
   the names.
 - The ball in the name, and the flags, can no longer be dragged off the page as pictures.

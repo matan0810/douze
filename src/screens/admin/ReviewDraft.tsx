@@ -2,6 +2,7 @@ import type { OfficialYear } from '../../../shared/official';
 import { countryById } from '../../domain/archive';
 import { changesOf, closesNow, formOf, missing, type Change } from '../../domain/yearSetup';
 import { useI18n } from '../../i18n/context';
+import { useAsk } from '../../ui/askContext';
 import { useToast } from '../../ui/toastContext';
 import { useStageName } from './useStageName';
 import styles from './Admin.module.css';
@@ -19,6 +20,7 @@ interface Props {
 /** A saved draft: what publishing it changes in every group, and the two ways on. */
 export function ReviewDraft({ found, groups, busy, unsaved, onPublish, onDiscard }: Props) {
   const { t, language } = useI18n();
+  const ask = useAsk();
   const toast = useToast();
   const stageName = useStageName();
   const names = (ids: readonly string[]) =>
@@ -63,11 +65,16 @@ export function ReviewDraft({ found, groups, busy, unsaved, onPublish, onDiscard
   };
   const changes = changesOf(found.published, found.draft);
 
-  const publish = () => {
+  const publish = async () => {
     const lacking = missing(formOf(found.year, found), found.published);
     if (lacking) return toast(t.admin.missing[lacking]);
-    if (closesNow(found, Date.now()) && !window.confirm(t.admin.confirmPast)) return;
-    if (window.confirm(t.admin.publishConfirm(found.year, groups))) onPublish();
+    const yes = t.admin.publish(groups);
+    if (
+      closesNow(found, Date.now()) &&
+      !(await ask({ text: t.admin.confirmPast, yes, danger: true }))
+    )
+      return;
+    if (await ask({ text: t.admin.publishConfirm(found.year, groups), yes })) onPublish();
   };
 
   return (
@@ -92,7 +99,7 @@ export function ReviewDraft({ found, groups, busy, unsaved, onPublish, onDiscard
           type="button"
           className="btn btn-primary"
           disabled={busy || unsaved}
-          onClick={publish}
+          onClick={() => void publish()}
         >
           {t.admin.publish(groups)}
         </button>
@@ -100,8 +107,9 @@ export function ReviewDraft({ found, groups, busy, unsaved, onPublish, onDiscard
           type="button"
           className="btn btn-quiet"
           disabled={busy}
-          onClick={() => {
-            if (window.confirm(t.admin.discardConfirm)) onDiscard();
+          onClick={async () => {
+            if (await ask({ text: t.admin.discardConfirm, yes: t.admin.discard, danger: true }))
+              onDiscard();
           }}
         >
           {t.admin.discard}

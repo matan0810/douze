@@ -1,0 +1,19 @@
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.form p {
+  margin: 0;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}

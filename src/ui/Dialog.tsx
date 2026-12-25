@@ -16,6 +16,8 @@ interface Props {
   piece?: Piece;
   /** What has the focus when it opens, where the first button is not the safe one. */
   focus?: RefObject<HTMLElement | null>;
+  /** It asks something and waits for the answer. */
+  asks?: boolean;
   children: ReactNode;
 }
 
@@ -32,6 +34,7 @@ export function Dialog({
   wide,
   piece,
   focus,
+  asks,
   children,
 }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -52,6 +55,7 @@ export function Dialog({
       ref={ref}
       className={`${styles.dialog} ${wide ? styles.wide : ''} ${piece ? styles.sheet : ''}`}
       style={piece && ({ '--pc': `var(--piece-${piece})` } as CSSProperties)}
+      role={asks ? 'alertdialog' : undefined}
       aria-label={label}
       onClose={onClose}
       onClick={(e) => {

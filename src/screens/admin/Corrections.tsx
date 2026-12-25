@@ -1,5 +1,6 @@
 import type { OfficialStage } from '../../../shared/official';
 import { useI18n } from '../../i18n/context';
+import { useAsk } from '../../ui/askContext';
 import { Danger } from '../../ui/Danger';
 import { ResultEntry } from './ResultEntry';
 import { useStageName } from './useStageName';
@@ -16,14 +17,18 @@ interface Props {
 /** Everything about a year that changes what groups already see, in one marked place. */
 export function Corrections({ groups, stages, onSave, onWithdraw }: Props) {
   const { t } = useI18n();
+  const ask = useAsk();
   const stageName = useStageName();
   const entered = stages.filter((s) => s.result);
   if (!entered.length && !onWithdraw) return null;
 
-  const correct = (stage: OfficialStage, result: string[] | null) =>
-    window.confirm(t.admin.correctConfirm(stageName(stage.stage), groups))
+  const correct = async (stage: OfficialStage, result: string[] | null) => {
+    const name = stageName(stage.stage);
+    const text = t.admin.correctConfirm(name, groups);
+    return (await ask({ text, yes: t.admin.correction(name), danger: true }))
       ? onSave(stage, result)
-      : Promise.resolve(false);
+      : false;
+  };
 
   return (
     <Danger warning={t.admin.dangerWarning}>

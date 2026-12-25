@@ -17,6 +17,7 @@ import {
 } from '../../domain/plan';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { useI18n } from '../../i18n/context';
+import { useAsk } from '../../ui/askContext';
 import { StageBall } from '../../stage/StageBall';
 import { Bands } from './Bands';
 import { OpenDrawer } from './OpenDrawer';
@@ -41,6 +42,7 @@ interface Props {
 /** The song on stage is the ball itself: pulled, or sent by a tap, into one of four drawers. */
 export function PlanBoard({ game, onStage, storageKey, note, onChange, onSave, children }: Props) {
   const { t, language } = useI18n();
+  const ask = useAsk();
   const [plan, setPlan] = useLocalStorage(storageKey, emptyPlan(), (value) =>
     parsePlan(value, game.finalists),
   );
@@ -184,8 +186,11 @@ export function PlanBoard({ game, onStage, storageKey, note, onChange, onSave, c
             <button
               type="button"
               className={styles.link}
-              onClick={() => {
-                if (!window.confirm(t.plan.confirmRestart)) return;
+              onClick={async () => {
+                if (
+                  !(await ask({ text: t.plan.confirmRestart, yes: t.plan.restart, danger: true }))
+                )
+                  return;
                 setPlan(emptyPlan());
                 letGo();
               }}

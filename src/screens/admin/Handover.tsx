@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { isAccountCode } from '../../../shared/site';
 import { groupInLink } from '../../domain/routes';
 import { useI18n } from '../../i18n/context';
+import { useAsk } from '../../ui/askContext';
 import { adminApi } from '../../net/api';
 import list from '../groups/Groups.module.css';
 import styles from './Overview.module.css';
@@ -10,6 +11,7 @@ import type { Whole } from './useOverview';
 /** Gives a group to one of its members, by the group's link and the member's account code. */
 export function Handover({ busy, run }: Whole) {
   const { t } = useI18n();
+  const ask = useAsk();
   const [link, setLink] = useState('');
   const [typed, setTyped] = useState('');
   const group = groupInLink(link);
@@ -18,7 +20,8 @@ export function Handover({ busy, run }: Whole) {
 
   const give = async (event: FormEvent) => {
     event.preventDefault();
-    if (!group || !window.confirm(t.site.handoverConfirm)) return;
+    if (!group) return;
+    if (!(await ask({ text: t.site.handoverConfirm, yes: t.site.handover, danger: true }))) return;
     if (!(await run(adminApi.handOver(group, code), t.site.handedOver))) return;
     setLink('');
     setTyped('');

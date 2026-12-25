@@ -6,6 +6,7 @@ import { baselineGame } from '../../state/games';
 import { routeHash } from '../../domain/routes';
 import { navigate } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
+import { useAsk } from '../../ui/askContext';
 import { officialApi } from '../../net/api';
 import { Failed } from '../../ui/Failed';
 import { Loading } from '../../ui/Loading';
@@ -22,6 +23,7 @@ import styles from './Admin.module.css';
  */
 export function AdminYearScreen({ year }: { year: number }) {
   const { t } = useI18n();
+  const ask = useAsk();
   const { state, busy, reload, run } = useOfficial();
   // What was changed in the form; null while it shows what the server has.
   const [edited, setEdited] = useState<Form | null>(null);
@@ -40,7 +42,8 @@ export function AdminYearScreen({ year }: { year: number }) {
       setEdited(null);
   };
   const withdraw = async () => {
-    if (!window.confirm(t.admin.withdrawConfirm(year, groups))) return;
+    const text = t.admin.withdrawConfirm(year, groups);
+    if (!(await ask({ text, yes: t.admin.withdraw, danger: true }))) return;
     if (await run(officialApi.withdraw(year), t.admin.withdrawn)) navigate({ name: 'admin' });
   };
 

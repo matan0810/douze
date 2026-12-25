@@ -214,6 +214,9 @@ the whole site is their group.
   - **What cannot be undone has one marked place** (the owner, 2026-12-24): a closed "dangerous
     actions" area on its page: deleting the account (account settings), deleting a group (the
     group's page), and correcting an entered result or taking a year back (the admin's year).
+  - **Every question before an act** is the site's own window (`useAsk`; the owner, 2026-12-25), never the
+    browser's alert: the button says the act, red for what cannot be undone or shows to others at once,
+    and _Cancel_ has the focus. Deleting a group asks for its name.
   - **Deleting the account** follows the procedure all the owner's sites share (issue #14): a red
     button opens a window with what is deleted and what stays; _Cancel_ has the focus, and the red
     button waits for the word (_מחיקה_, _delete_; spaces around it and capitals do not matter).

@@ -2,6 +2,7 @@ import type { Official, OfficialDetails, OfficialStage } from '../../../shared/o
 import { knownResult } from '../../domain/groupYear';
 import { planOrder } from '../../domain/plan';
 import { useI18n } from '../../i18n/context';
+import { useAsk } from '../../ui/askContext';
 import { officialApi, type Result } from '../../net/api';
 import { CountryChips } from '../../ui/CountryChips';
 import { useGame } from '../../state/context';
@@ -22,10 +23,12 @@ interface Props {
 /** The night itself, for every group at once: closing each stage, then entering its result, once. */
 export function LiveStages({ year, groups, details, stages, run }: Props) {
   const { t } = useI18n();
+  const ask = useAsk();
   const stageName = useStageName();
   const base = useGame(year);
-  const close = (stage: OfficialStage) => {
-    if (window.confirm(t.admin.closeConfirm(stageName(stage.stage), groups)))
+  const close = async (stage: OfficialStage) => {
+    const text = t.admin.closeConfirm(stageName(stage.stage), groups);
+    if (await ask({ text, yes: t.groupYear.close, danger: true }))
       void run(officialApi.close(year, stage.stage), t.admin.closed);
   };
   return (

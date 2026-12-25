@@ -2,6 +2,7 @@ import { can } from '../../../shared/capabilities';
 import type { GroupView, Member } from '../../../shared/groups';
 import { memberName } from '../../domain/groupYear';
 import { useI18n } from '../../i18n/context';
+import { useAsk } from '../../ui/askContext';
 import { api } from '../../net/api';
 import { Dialog } from '../../ui/Dialog';
 import { useToast } from '../../ui/toastContext';
@@ -18,6 +19,7 @@ interface Props {
 /** What a manager may do to one member, each with what it means. */
 export function MemberActions({ view, member, onChange, onClose }: Props) {
   const { t, language } = useI18n();
+  const ask = useAsk();
   const toast = useToast();
   const name = memberName(member, language);
   const act = async (run: () => ReturnType<typeof api.release>) => {
@@ -54,8 +56,8 @@ export function MemberActions({ view, member, onChange, onClose }: Props) {
             <button
               type="button"
               className="btn btn-line"
-              onClick={() => {
-                if (window.confirm(t.group.releaseConfirm(name)))
+              onClick={async () => {
+                if (await ask({ text: t.group.releaseConfirm(name), yes: t.group.release }))
                   void act(() => api.release(view.id, member.id));
               }}
             >
