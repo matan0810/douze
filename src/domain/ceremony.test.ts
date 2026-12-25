@@ -1,10 +1,35 @@
 import { describe, expect, it } from 'vitest';
-import { dwell, favourite, leaders, race, scenes, sealedFrom, told } from './ceremony';
+import { climb, dwell, favourite, leaders, race, scenes, sealedFrom, told } from './ceremony';
 import { gameStandings } from './stats';
+import { archive } from './archive';
+import { gameFromEdition } from './game';
 import { game2026 } from './testGame';
 
 const kinds = (list: ReturnType<typeof scenes>) =>
   list.map((s) => (s.kind === 'country' ? s.place : s.kind === 'person' ? `p${s.rank}` : s.kind));
+
+const finals = archive.editions.map((e) => gameFromEdition(e, archive.players));
+
+describe('how high the columns stand', () => {
+  it.each(finals)('only ever goes up, and the higher has more points: $year', (game) => {
+    const size = game.finalists.length;
+    const heights = climb(game);
+    expect([...heights.keys()][0]).toBe(size);
+    expect(heights.has(sealedFrom(size))).toBe(false);
+    for (const [place, high] of heights) {
+      const total = new Map(race(game, place).map((r) => [r.player, r.total]));
+      for (const [id, h] of high) {
+        expect(h, `${id} at ${place}`).toBeGreaterThanOrEqual(heights.get(place + 1)?.get(id) ?? 0);
+        expect(h).toBeLessThanOrEqual(1);
+        for (const [other, g] of high)
+          expect(Math.sign(h - g)).toBe(Math.sign((total.get(id) ?? 0) - (total.get(other) ?? 0)));
+      }
+    }
+    // The lead at the end can be seen, not only told.
+    const last = [...(heights.get(sealedFrom(size) + 1)?.values() ?? [])];
+    expect(Math.max(...last) - Math.min(...last)).toBeGreaterThan(0.15);
+  });
+});
 
 describe('the reveal ceremony', () => {
   it('tells 2026 from the last country to the champion', () => {

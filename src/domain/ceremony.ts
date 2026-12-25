@@ -127,6 +127,31 @@ export function leaders(runners: readonly Runner[], me?: string): Runner[] {
   );
 }
 
+/**
+ * How high everyone on the stage stands at each place until the points are sealed, 0 to 1. The
+ * lead shows as it is, in points, and yet nobody ever goes down: when someone comes closer to
+ * the others than before, the floor under everyone rises by as much.
+ */
+export function climb(game: Game, me?: string): ReadonlyMap<number, ReadonlyMap<string, number>> {
+  const size = game.result?.length ?? 0;
+  const steps: { place: number; high: Map<string, number> }[] = [];
+  let floor = 0;
+  let before = new Map<string, number>();
+  for (let place = size; place > sealedFrom(size); place--) {
+    const shown = leaders(race(game, place), me);
+    const low = Math.min(...shown.map((r) => r.total));
+    const lead = new Map(shown.map((r) => [r.player, r.total - low]));
+    floor += Math.max(0, ...[...lead].map(([id, now]) => (before.get(id) ?? now) - now));
+    const under = floor;
+    steps.push({ place, high: new Map([...lead].map(([id, now]) => [id, under + now])) });
+    before = lead;
+  }
+  const top = Math.max(1, ...steps.flatMap((s) => [...s.high.values()]));
+  return new Map(
+    steps.map((s) => [s.place, new Map([...s.high].map(([id, h]) => [id, h / top]))] as const),
+  );
+}
+
 /** The first `max` of a list ordered best first, the person watching always among them. */
 export function withMe<T extends { player: string }>(
   rows: readonly T[],

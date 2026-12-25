@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { countryById } from '../../domain/archive';
 import { averageGuess } from '../../domain/studio';
-import { leaders, race, sealedFrom, TOP, type Runner } from '../../domain/ceremony';
+import { climb, leaders, race, sealedFrom, TOP, type Runner } from '../../domain/ceremony';
 import { useMedia } from '../../hooks/useMedia';
 import { useI18n } from '../../i18n/context';
 import { useStage } from '../../stage/context';
@@ -33,8 +33,8 @@ export function Race({ place }: { place: number }) {
   const many = all.length > shown.length;
   const country = countryById.get(game.result?.[place - 1] ?? '');
   const name = country?.name[language] ?? '';
-  const totals = shown.map((r) => r.total);
-  const [low, high] = [Math.min(...totals), Math.max(...totals)];
+  // Once sealed, everyone stays as high as they last were seen.
+  const heights = useMemo(() => climb(game, me), [game, me]).get(Math.max(place, seal + 1));
   const hits = all.filter((r) => r.exact);
 
   // An exact hit among the first ten throws light from whoever made it.
@@ -79,8 +79,8 @@ export function Race({ place }: { place: number }) {
             runner={r}
             ranked={many}
             sealed={sealed}
-            size={(sealed || r.total === high ? 80 : 66) * (short ? 0.76 : wide ? 1.3 : 1)}
-            share={!sealed && high > low ? (r.total - low) / (high - low) : 0.4}
+            size={74 * (short ? 0.76 : wide ? 1.3 : 1)}
+            share={heights?.get(r.player) ?? 0}
           />
         ))}
       </ol>
@@ -95,7 +95,7 @@ interface ColumnProps {
   /** Their points are kept for the end. */
   sealed: boolean;
   size: number;
-  /** How high among those on the stage, 0 to 1. */
+  /** How high they stand, 0 to 1 (`climb`). */
   share: number;
 }
 

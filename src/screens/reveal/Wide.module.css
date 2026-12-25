@@ -111,6 +111,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  container-type: inline-size;
   min-height: 0;
   padding: 16px clamp(10px, 1.1vw, 18px);
   border: 1px solid var(--line-strong);
@@ -186,10 +187,16 @@
   border-radius: 50%;
 }
 
+/* The text follows the window's height, but never past what the panel's width has room for. */
+.head,
+.table {
+  font-size: min(1em, 4.8cqi);
+}
+
 .head,
 .table li {
   display: grid;
-  grid-template-columns: 3.6em 28px minmax(0, 1fr) 3em 3em 3.2em;
+  grid-template-columns: 3.4em 28px minmax(0, 1fr) 2.6em 2.6em 2.8em;
   align-items: center;
   gap: 6px;
   padding-inline: 8px;
@@ -198,12 +205,16 @@
 
 .head {
   color: var(--soft);
+}
+
+/* On the words, not on the row: its columns are measured as those under it are. */
+.head span {
   font-size: 0.8em;
 }
 
 .few .head,
 .few .table li {
-  grid-template-columns: 3.2em 40px minmax(0, 1fr) 3em 3em 3.2em;
+  grid-template-columns: 2.4em 40px minmax(0, 1fr) 2.6em 2.6em 2.8em;
 }
 
 .table {

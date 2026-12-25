@@ -147,9 +147,9 @@ order is published.
 the whole site is their group.
 
 - **Signed out** there is one opening page at every address, with the sign-in button; nothing of
-  the game shows. The ball opens on the country the device is in, by its time zone (asked of
-  nobody and sent nowhere; `homeCountry.ts`), or on itself outside the contest's countries; then
-  every other country of the catalogue takes a turn, in a new order each visit. Only an invitation and the way back from Google open without
+  the game shows. The ball opens as itself, turns to the country the device
+  is in, by its time zone (asked of nobody and sent nowhere; `homeCountry.ts`), if it is one of the
+  contest's, and then to every other country of the catalogue, in a new order each visit. Only an invitation and the way back from Google open without
   signing in. After signing in, the person is where they were headed.
 - **Signed in, in no group**: opening a group, or asking for an invitation, at every address.
 - **The bar**: the name; the group on show (with several, a tap offers the others, and the
@@ -284,7 +284,7 @@ the whole site is their group.
 - **The reveal** (per final, once there is a table; `src/domain/ceremony.ts`), reached from the
   results: a ceremony for the players, with the countries leading up to them.
   1. Everyone who plays, before anything is told, in the order of the group.
-  2. The countries from the last to the second. Columns rise with the points so far: all three
+  2. The countries from the last to the second. Columns rise with the points so far, and never go down (`climb`; the owner, 2026-12-25): all three
      people in a group of three, the first three and me in a larger one (just the first four when
      I am among them), and everyone who hit the country is named.
   3. The winning country.
@@ -308,8 +308,8 @@ the whole site is their group.
   A card opened before the champion shows only what was predicted, so nothing is given away.
   **Applause** is the whole group's (issue #1): the button counts everyone's claps for whoever is on the
   stage, the third and the champion, and the ball lights up as the others' come in, within five
-  seconds. It is kept for each final, so whoever watches later finds it there; only the totals, never who
-  clapped, up to 9,999. Taps go out together, once a second at most, and the others' are asked for during
+  seconds. It is of the moment and not kept (the owner, 2026-12-25): ten minutes after the last clap it is
+  gone (`CLAPS_MS`), and whoever watches later starts from none. Only totals, never who clapped, up to 9,999. Taps go out together, once a second at most, and the others' are asked for during
   three minutes of a scene (`useClaps.ts`). In a rehearsal it stays on the device. It is
   heard too (`applause.ts`; the owner's choice of sound, 2026-12-24): a real recording of a small crowd, a moment of it
   for one's own tap and three seconds for the others'. The recording is _Small Crowd Clapping 2_ by snakebarney

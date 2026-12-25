@@ -22,11 +22,16 @@ the deploy runs: the one state of `master` that reached the live site as a worki
   and that nothing was deleted.
 - _Privacy_ opens in a window over the site instead of leaving it, and appears once on a page, in the
   footer.
-- The ball on the opening page starts with the flag of the country you are in, then goes through all
-  the countries, in a new order every visit.
+- The ball on the opening page turns from its own colours to the flag of the country you are in, then
+  goes through all the countries, in a new order every visit.
+- Applause belongs to the moment: ten minutes after the last clap it is forgotten, and the next to watch
+  the ceremony starts from none.
+- In the reveal ceremony the players' columns only go up, and their balls keep one size.
 
 ### Fixed
 
+- In the ceremony on a tall, narrow computer window, the table beside the stage cut the points and hid
+  the names.
 - The ball in the name, and the flags, can no longer be dragged off the page as pictures.
 - A dress rehearsal asked to end level sometimes ended with one champion, about once in 150.
 

@@ -227,6 +227,31 @@ async function main() {
     await title(/מקום 9:/);
     await on('עצירה');
     await reveal.getByRole('button', { name: 'להמשיך לבד' }).waitFor();
+    // Whatever the window's shape, a row keeps its name and its points inside it.
+    for (const [width, height] of [
+      [1200, 1500],
+      [1280, 620],
+      [1920, 1080],
+      [1280, 800],
+    ]) {
+      await page.setViewportSize({ width, height });
+      const rows = await table.locator('ol > li:has(strong)').evaluateAll((all) =>
+        all.map((li) => {
+          const box = li.getBoundingClientRect();
+          const points = li.querySelector('strong').getBoundingClientRect();
+          const name = li.children[2];
+          return {
+            out: points.left < box.left || points.right > box.right,
+            cut: name.scrollWidth > name.clientWidth,
+          };
+        }),
+      );
+      assert.equal(rows.length, 3);
+      const what = `the live table at ${width}x${height}: ${JSON.stringify(rows)}`;
+      assert.ok(!rows.some((r) => r.out || r.cut), what);
+      if (process.env.SHOTS)
+        await page.screenshot({ path: `${process.env.SHOTS}/table-${width}x${height}.png` });
+    }
     const board = reveal.getByRole('region', { name: 'המדינות' });
     await board.getByText('יוון').waitFor();
     assert.equal(await board.getByText('עוד לא נחשפה').count(), 8);
