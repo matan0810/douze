@@ -20,6 +20,8 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 - _How to play_: the evening in four steps, how scoring works, and answers about the joker, the
   semi-finals, inviting friends and ties. Scoring moved there from the foot of the home page.
 - _About_: what the site is, its version, privacy, and thanks.
+- The admin's _The site in numbers_ also has the visits of the last 7 and 30 days, each device once a day,
+  with nothing of whose they are. A browser that asks not to be followed is not counted.
 - A screen that fails says so and offers the way home, instead of a blank page.
 - Once a week the site and its server are checked, and an issue is opened if one does not answer.
 

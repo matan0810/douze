@@ -93,6 +93,11 @@ and the accounts, as set out below. No name from Google, no email and no interne
   and the line and column in the published script. The error's words, the address, the device and the
   session are never sent. Anyone may report, since signing in can fail too: 20 an hour from one
   address, and at most 500 different failures kept.
+- **Counts of use** (`shared/usage.ts`, `POST /uses`): a device tells once a day that the site was opened, and
+  that its person is signed in, with no session and nothing that says which device it is. The
+  server keeps one sum a day for each, for 400 days, for the admin alone. The device remembers what it
+  told today (`eurorank:counted`). Not counted: the admin, and a browser that sends Global Privacy
+  Control or Do Not Track. 300 an hour from one address, 10,000 a day from everyone.
 - **Every value checked.** Bodies are parsed against closed shapes, unknown fields refused
   (`shared/groups.ts`); names cleaned of control and direction characters, 1 to 30
   characters (`shared/names.ts`); ids and secrets by their exact form.

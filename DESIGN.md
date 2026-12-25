@@ -243,6 +243,9 @@ the whole site is their group.
   steers the site as a whole, under the years:
   - **Numbers only**: groups, accounts, the groups predicting the newest published year, and its
     finished predictions by stage. Never a name, nor who is in which group.
+  - **Visits** of the last 7 and 30 days, and how many were signed in (`shared/usage.ts`; the owner's
+    standard, 2026-12-25): each device once a day, so a sum of days and not of people. The admin's own
+    are left out, and so is a browser that asks not to be followed.
   - **A message to everyone**: one line of up to 120 characters at the top of every page but the
     ceremony and planning mode, for a day, 3, 7 or 30; English is optional. It goes by itself.
   - **Health**: the versions of the site and the server and when each was published, the size of the

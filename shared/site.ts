@@ -3,6 +3,7 @@ import { parseDeviceError, type DeviceError } from './deviceErrors';
 import { isId } from './ids';
 import { record } from './json';
 import { cleanName } from './names';
+import { parseUseSums, type UseSums } from './usage';
 import { isStage, isYear, type Stage } from './years';
 
 /**
@@ -115,6 +116,8 @@ export interface Overview {
   accounts: number;
   /** The newest published year: the groups that predicted in it, and finished predictions. */
   year: { year: number; groups: number; finished: { stage: Stage; n: number }[] } | null;
+  /** Devices that opened the site; null from a server that does not count yet. */
+  uses: UseSums | null;
   /** The database's size; null where the server cannot tell. */
   bytes: number | null;
   /** What the server runs, and since when; null for one that was not deployed. */
@@ -172,6 +175,7 @@ export function parseOverview(value: unknown): Overview | undefined {
     'groups',
     'accounts',
     'year',
+    'uses',
     'bytes',
     'version',
     'deployedAt',
@@ -199,6 +203,7 @@ export function parseOverview(value: unknown): Overview | undefined {
     groups: json.groups,
     accounts: json.accounts,
     year,
+    uses: parseUseSums(json.uses) ?? null,
     bytes: isCount(json.bytes) ? json.bytes : null,
     version:
       typeof json.version === 'string' && /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(json.version)

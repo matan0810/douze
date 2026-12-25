@@ -17,6 +17,7 @@ import { HttpError, json } from './http';
 import { admin, adminWrites, log, publishedStage } from './official';
 import { clearState, setState, stateNow } from './site';
 import { all, asRow, first, int, text, type Sql } from './sql';
+import { readUses } from './uses';
 
 /**
  * The site as a whole, for its admin (issue #10): numbers with no names, what everyone is
@@ -67,7 +68,7 @@ async function newestYear(sql: Sql): Promise<Overview['year']> {
 /** Everything the admin sees of the site, and what every change here answers with. */
 async function overview(env: Env): Promise<Response> {
   const sql = env.DB;
-  const [state, totals, year, errors, deviceErrors] = await Promise.all([
+  const [state, totals, year, uses, errors, deviceErrors] = await Promise.all([
     stateNow(sql),
     sql
       .prepare(
@@ -75,6 +76,7 @@ async function overview(env: Env): Promise<Response> {
       )
       .all(),
     newestYear(sql),
+    readUses(sql),
     all(
       sql
         .prepare(
@@ -93,6 +95,7 @@ async function overview(env: Env): Promise<Response> {
     groups: int(counted, 'groups'),
     accounts: int(counted, 'accounts'),
     year,
+    uses,
     bytes: typeof bytes === 'number' ? bytes : null,
     version: env.VERSION ?? null,
     deployedAt: Number(env.DEPLOYED_AT) || null,

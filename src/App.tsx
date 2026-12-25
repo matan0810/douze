@@ -28,6 +28,7 @@ import { Invitation } from './screens/results/Invitation';
 import { ResultsScreen } from './screens/results/ResultsScreen';
 import { SettingsScreen } from './screens/settings/SettingsScreen';
 import { StatsScreen } from './screens/stats/StatsScreen';
+import { countUses } from './net/uses';
 import { useAccount, useIsAdmin, type Account } from './state/account';
 import { useRehearsal } from './state/rehearsal';
 import { RehearsalProvider } from './state/RehearsalProvider';
@@ -74,6 +75,13 @@ function Site({ route }: { route: Route }) {
     if (settled && !known && (route.name === 'final' || route.name === 'player'))
       window.history.replaceState(null, '', routeHash({ name: 'home' }));
   }, [settled, known, route]);
+
+  // Counted once it is known who is here: the admin's own visits are left out.
+  const here = account.state.kind;
+  useEffect(() => {
+    if (here === 'out') countUses(['visit']);
+    else if (here === 'ready' && !admin) countUses(['visit', 'account']);
+  }, [here, admin]);
 
   // Opening one of the groups, from a link too, makes it the group on show; a made-up one never.
   const opened =

@@ -33,6 +33,7 @@ import {
 } from './official';
 import { readSite } from './site';
 import { first } from './sql';
+import { countUses } from './uses';
 import { listYears, moveEntries, readGames, readYear, saveEntry, setOptions } from './years';
 
 /** The service's name, as the health address reports it. */
@@ -63,6 +64,8 @@ const ROUTES: [method: string, path: string, run: Handler][] = [
   ['GET', '/site', (_, e) => readSite(e)],
   // The site failed on someone's device: a count for the admin, open to anyone.
   ['POST', '/errors', (r, e) => reportDeviceError(r, e)],
+  // Devices that opened the site today: a sum for the admin, open to anyone.
+  ['POST', '/uses', (r, e) => countUses(r, e)],
   ['GET', '/auth/google', (r, e) => startSignIn(r, e)],
   ['GET', '/auth/google/callback', (r, e) => finishSignIn(r, e)],
   ['POST', '/auth/session', (r, e) => collectSession(r, e)],

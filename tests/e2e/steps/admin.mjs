@@ -24,6 +24,9 @@ export async function run(site) {
   await page.goto(`${base}/admin`);
   const numbers = page.getByRole('region', { name: 'האתר במספרים' });
   await numbers.getByText('קבוצות', { exact: true }).waitFor();
+  // Two devices opened the site today, the archive's owner's too, and both signed in.
+  const visits = numbers.getByRole('definition');
+  assert.deepEqual((await visits.allInnerTexts()).slice(-3), ['2', '2', '2']);
   if (process.env.SHOTS) {
     const { width, height } = page.viewportSize();
     for (const [w, h] of [
