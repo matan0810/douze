@@ -104,7 +104,12 @@ export function GroupPodium({ source }: { source: GroupGames }) {
         <ol className={styles.rest} start={4}>
           {rest.map((row) => (
             <li key={row.id}>
-              <a href={href(row.id)} className={styles.next} aria-label={row.name[language]}>
+              <a
+                href={href(row.id)}
+                className={styles.next}
+                aria-label={row.name[language]}
+                draggable={false}
+              >
                 <Token mark={marks.get(row.id) ?? UNKNOWN} />
                 <span className="num">{row.rank}</span>
               </a>

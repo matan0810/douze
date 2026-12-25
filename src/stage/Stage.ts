@@ -70,7 +70,7 @@ export interface Canvases {
 }
 
 /** A small ball somewhere on the page, drawn along with the stage. */
-export type Small = (time: number, turn: number) => void;
+export type Small = (time: number) => void;
 
 /**
  * The stage behind every page: one mirror ball in a room it lights. A screen gives the ball a
@@ -421,8 +421,7 @@ export class Stage {
     }
     // The small balls turn slowly: every other picture is enough for them.
     this.odd = !this.odd;
-    if (this.odd || this.still.matches)
-      for (const small of this.smalls) small(this.time, this.turn);
+    if (this.odd || this.still.matches) for (const small of this.smalls) small(this.time);
   }
 }
 
