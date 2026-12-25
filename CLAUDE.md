@@ -359,8 +359,8 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
   screen; `src/stage/` the mirror ball behind every page; `src/picker/`, `src/ui/`, `src/layout/` shared pieces; `src/export/` sharing;
   `src/i18n/` strings; `src/styles/` tokens and the font; `public/flags/` the flags;
   `scripts/` version bump, CHANGELOG, release plan, the scheduled checks (`usage.ts`, `failures.ts`, `uptime.ts`), `flags.ts`, and `ball.ts` with
-  `brand.ts` for the brand files; `tests/e2e/` browser
-  test; `.github/` workflows and Dependabot.
+  `brand.ts` for the brand files (`brand.stamp` says what they were drawn from); `size.ts` the download budget; `tests/e2e/` browser
+  test, one file per flow in `steps/`; `.github/` workflows and Dependabot.
 - **Data and how to update it:** a new year is a new file, `src/data/editions/<year>.json`:
   the host city, the date of the final, the finalists (catalogue ids), the result (or
   `null` until it is known) and each player's predicted order. A new player goes into

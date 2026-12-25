@@ -8,6 +8,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { ballSvg } from './ball.ts';
+import { drawnFrom, STAMP } from './brandStamp.ts';
 
 const root = new URL('../', import.meta.url);
 const file = (path: string) => new URL(path, root);
@@ -102,4 +103,5 @@ for (const [path, html, width, height] of shots) {
   await tab.close();
 }
 await browser.close();
+await writeFile(STAMP, `${drawnFrom()}\n`);
 console.log('Brand files written.');

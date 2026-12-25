@@ -50,4 +50,6 @@ jobs:
       - name: Install the browser
         run: npx playwright install --with-deps chromium
       - run: npm run build
+      # What a first visit downloads stays within its budget (scripts/size.ts).
+      - run: npm run size
       - run: npm run e2e
