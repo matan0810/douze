@@ -247,6 +247,13 @@ async function main() {
       [1280, 800],
     ]) {
       await page.setViewportSize({ width, height });
+      // The columns take a moment to their new height; then the way on is whole.
+      await page.waitForFunction(
+        () =>
+          document.querySelector('main .stage-cta')?.getBoundingClientRect().bottom <= innerHeight,
+        null,
+        { timeout: 4000 },
+      );
       const rows = await table.locator('ol > li:has(strong)').evaluateAll((all) =>
         all.map((li) => {
           const box = li.getBoundingClientRect();
