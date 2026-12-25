@@ -75,7 +75,7 @@ export function Actions({ scene, next, paused, onNext, onSkip, onAgain }: Props)
           <Icon name={held ? 'play' : 'pause'} size={20} />
         </button>
       )}
-      {scene.kind === 'person' && <Clap key={scene.rank} players={scene.players} />}
+      {scene.kind === 'person' && <Clap />}
       <button type="button" className={`stage-cta ${styles.next}`} onClick={onNext}>
         {runs && (
           <span

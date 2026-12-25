@@ -13,7 +13,6 @@ import {
   type Joined,
   type Preview,
 } from '../../shared/groups';
-import { parseClaps, type Applause, type Claps } from '../../shared/claps';
 import { isSecret } from '../../shared/ids';
 import { parseMe, parseSession, type Me, type Session } from '../../shared/accounts';
 import { serverOrigin } from '../../shared/origin';
@@ -65,8 +64,6 @@ export const GROUP_CHANGED = 'eurorank:group-changed';
 const CHANGES = /^\/(groups|official)\/|^\/admin\/owner$/;
 /** Deleting or leaving a group: there is nothing of it to read again, and asking is refused. */
 const GONE = /^\/groups\/[^/]+(\/members\/me)?$/;
-/** Applause changes nothing that is on show anywhere else. */
-const APART = /\/claps$/;
 
 const TIMEOUT = 10_000;
 
@@ -109,7 +106,7 @@ async function call<T>(
     return { ok: false, error: isErrorCode(code) ? code : 'unknown' };
   }
   const gone = method === 'DELETE' && GONE.test(path);
-  if (method !== 'GET' && CHANGES.test(path) && !gone && !APART.test(path))
+  if (method !== 'GET' && CHANGES.test(path) && !gone)
     window.dispatchEvent(new Event(GROUP_CHANGED));
   const value = parse(data);
   return value === undefined ? { ok: false, error: 'unknown' } : { ok: true, value };
@@ -169,10 +166,6 @@ export const api = {
       { method: 'POST', path: `/groups/${id}/years/${year}/entries`, body: moved },
       parseYearView,
     ),
-  claps: (id: string, year: number): Promise<Result<Claps>> =>
-    call({ method: 'GET', path: `/groups/${id}/years/${year}/claps` }, parseClaps),
-  clap: (id: string, year: number, applause: Applause): Promise<Result<Claps>> =>
-    call({ method: 'POST', path: `/groups/${id}/years/${year}/claps`, body: applause }, parseClaps),
   saveEntry: (id: string, year: number, stage: Stage, entry: Entry) =>
     call(
       { method: 'PUT', path: `/groups/${id}/years/${year}/${stage}/entry`, body: entry },

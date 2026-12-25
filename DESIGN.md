@@ -172,6 +172,9 @@ the whole site is their group.
   of the maximum, each with the flags of the winners they won with, or without a title the
   highest place they reached; everyone after the third in a
   row; each leads to their breakdown. Before the first result, everyone stands together. The
+  podium (the owner's choice, 2026-12-25) is three solid, joined steps with the places on them, each in a
+  light of its player's colour (`PodiumStep.tsx`). It takes all the height the stage has left, so nothing is
+  empty between it and the card; a low window keeps the names and gives up the numbers. The
   countdown is with the card, and how scoring works is at the end.
 - **Predicting on the stage, in the group** (`#/<year>/plan`): one's own, until the final
   closes. _My prediction_ opens on it while the final is still to be predicted, or was begun here;
@@ -309,16 +312,11 @@ the whole site is their group.
   last fifth; `sealedFrom`) no total is shown and the live table stays as it was before it.
 
   A card opened before the champion shows only what was predicted, so nothing is given away.
-  **Applause** is the whole group's (issue #1): the button counts everyone's claps for whoever is on the
-  stage, the third and the champion, and the ball lights up as the others' come in, within five
-  seconds. It is of the moment and not kept (the owner, 2026-12-25): ten minutes after the last clap it is
-  gone (`CLAPS_MS`), and whoever watches later starts from none. Only totals, never who clapped, up to 9,999. Taps go out together, once a second at most, and the others' are asked for during
-  three minutes of a scene (`useClaps.ts`). In a rehearsal it stays on the device. It is
-  heard too (`applause.ts`; the owner's choice of sound, 2026-12-24): a real recording of a small crowd, a moment of it
-  for one's own tap and three seconds for the others'. The recording is _Small Crowd Clapping 2_ by snakebarney
-  (freesound.org, 138114), in the public domain (CC0), cut to five seconds. A button beside it silences it, and the
-  device remembers. Without the server
-  the ceremony goes on, and the claps count here alone.
+  **Applause** is light on the ball and a sound (`applause.ts`; the owner's choice, 2026-12-24), on the
+  device it is tapped on. It is of the moment: nothing is counted, sent or kept (the owner, 2026-12-25). The
+  sound is a moment of a real recording of a small crowd, _Small Crowd Clapping 2_ by snakebarney
+  (freesound.org, 138114), in the public domain (CC0), cut to five seconds. A button beside it silences it,
+  and the device remembers.
 
   **On a wide screen** (from 1200 × 600, `WIDE` in `sizes.ts`; the owner's choice, 2026-12-23; what it
   says is in `src/domain/studio.ts`) the countries are a studio: beside the stage, the final's order with

@@ -14,7 +14,7 @@ import { readFile } from 'node:fs/promises';
 import { chromium, devices } from 'playwright';
 import { build, preview } from 'vite';
 import { PRIVACY_PAGE as PRIVACY } from '../../shared/privacyPage.ts';
-import { API_PORT, ARCHIVE_OWNER, startApi } from './api.mjs';
+import { ARCHIVE_OWNER, startApi } from './api.mjs';
 
 const read = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url)));
 const { version } = await read('../../package.json');
@@ -167,6 +167,29 @@ async function main() {
     }
     await page.getByRole('heading', { level: 1, name: 'מי באמת מבין באירוויזיון?' }).waitFor();
     await page.getByRole('heading', { level: 2, name: 'השנה עוד לא נפתחה' }).waitFor();
+    // The podium fills the stage: right under the title, and right over what waits.
+    for (const [width, height] of [
+      [390, 844],
+      [1280, 800],
+    ]) {
+      const was = page.viewportSize();
+      await page.setViewportSize({ width, height });
+      await page.waitForFunction(() => {
+        const at = (what) => document.querySelector(what)?.getBoundingClientRect();
+        const [title, first] = [at('main h1'), at('main ol a[href*="/player/"] canvas')];
+        const [floor, words] = [at('main section > div > ol'), at('main h2')];
+        return (
+          title &&
+          first &&
+          floor &&
+          words &&
+          first.top - title.bottom < 60 &&
+          words.top - floor.bottom < 60 &&
+          words.top > floor.bottom
+        );
+      });
+      await page.setViewportSize(was);
+    }
     // The ball is really drawn, and turns: two pictures of it a moment apart differ.
     const picture = () =>
       page.evaluate(() => document.querySelectorAll('canvas')[1].toDataURL().slice(-4000));
@@ -296,7 +319,6 @@ async function main() {
     await title('אורי');
     await reveal.getByText('139', { exact: true }).waitFor();
     await on('מחיאות כפיים');
-    await reveal.getByRole('button', { name: 'כפיים · 1' }).waitFor();
     await on('רגע האמת');
     // The two still in stand together, and nothing says who it is.
     await title('נשארו שניים');
@@ -312,28 +334,17 @@ async function main() {
     await title('מתן');
     await page.mouse.up();
     await reveal.getByText('158', { exact: true }).waitFor();
-    // The applause is the whole group's: claps from another phone join the ones made here.
+    // Applause is light and sound here alone: nothing is sent.
+    const sent = [];
+    const listen = (r) => r.method() === 'POST' && sent.push(r.url());
+    page.on('request', listen);
     await on('מחיאות כפיים');
     await on('השתקת הכפיים');
     await reveal.getByRole('button', { name: 'השמעת הכפיים' }).waitFor();
     assert.equal(await page.evaluate(() => localStorage.getItem('eurorank:sound')), 'false');
-    await on('כפיים · 1');
-    await reveal.getByRole('button', { name: 'כפיים · 2' }).waitFor();
-    const theirs = await page.evaluate(
-      async ([api, group]) => {
-        const { token } = JSON.parse(localStorage.getItem('eurorank:session'));
-        const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
-        const read = async (path) => (await fetch(`${api}${path}`, { headers })).json();
-        const { group: view } = await read(`/groups/${group}/games`);
-        const to = [view.members.find((m) => m.name === 'מתן').id];
-        const body = JSON.stringify({ to, n: 3 });
-        const path = `${api}/groups/${group}/years/2026/claps`;
-        return (await fetch(path, { method: 'POST', headers, body })).status;
-      },
-      [`http://localhost:${API_PORT}`, archiveGroup],
-    );
-    assert.equal(theirs, 200);
-    await reveal.getByRole('button', { name: 'כפיים · 5' }).waitFor();
+    await on('מחיאות כפיים');
+    page.off('request', listen);
+    assert.deepEqual(sent, []);
     await on('כולם לבמה');
     await title('כל הכבוד!');
     assert.equal(await reveal.getByRole('listitem').count(), 3);
@@ -342,7 +353,7 @@ async function main() {
     await page.goto(`${base}/2026`);
     await page.getByRole('heading', { level: 1, name: 'מתן' }).waitFor();
     step('reveal on a computer: the live table, the hidden places, full screen and keys');
-    step('reveal: applause from the whole group, on every phone');
+    step('reveal: applause is heard and seen, and never sent');
     step('reveal: country by country to the winner, then the players, up to the champion');
 
     await page.goto(`${base}/2026/semi-1`);

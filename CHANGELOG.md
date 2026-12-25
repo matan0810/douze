@@ -17,6 +17,9 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ### Changed
 
+- The home page has a real podium: three solid steps with their places on them, a spotlight in each
+  player's colour, and what waits for you right above its button, with no empty space between.
+- Applause in the ceremony is light and sound on your own device. Nothing of it is counted, sent or kept.
 - _Delete my account_ opens a window that says what is deleted and what stays, and deletes only after
   the word "delete" is typed. The button is red, and when deleting does not work the window says so
   and that nothing was deleted.
@@ -24,8 +27,6 @@ the deploy runs: the one state of `master` that reached the live site as a worki
   footer.
 - The ball on the opening page turns from its own colours to the flag of the country you are in, then
   goes through all the countries, in a new order every visit.
-- Applause belongs to the moment: ten minutes after the last clap it is forgotten, and the next to watch
-  the ceremony starts from none.
 - Before an act that matters the site asks in a window of its own, not in the browser's alert: the button
   says what it does, _Cancel_ has the focus, and deleting a group waits for its name.
 - In the reveal ceremony the players' columns only go up, and their balls keep one size.

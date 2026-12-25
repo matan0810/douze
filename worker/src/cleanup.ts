@@ -22,7 +22,6 @@ export async function cleanUp(env: Env, now: number = Date.now()): Promise<void>
     sql.prepare('DELETE FROM login_codes WHERE expires_at < ?1').bind(now),
     sql.prepare('DELETE FROM counters WHERE until < ?1').bind(now),
     sql.prepare('DELETE FROM site_state WHERE until < ?1').bind(now),
-    sql.prepare('DELETE FROM claps WHERE until < ?1').bind(now),
     sql.prepare('DELETE FROM server_errors WHERE last_at < ?1').bind(now - ERROR_DAYS * DAY_MS),
     sql.prepare('DELETE FROM device_errors WHERE last_at < ?1').bind(now - ERROR_DAYS * DAY_MS),
   ]);

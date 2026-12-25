@@ -2,8 +2,7 @@ import recording from './applause.mp3';
 
 /**
  * The sound of applause: one recording of a small crowd clapping (DESIGN.md, section 4). A tap
- * plays a moment of it, another moment each time, so quick taps grow into applause; the
- * others' claps play it for longer.
+ * plays a moment of it, another moment each time, so quick taps grow into applause.
  */
 interface Player {
   out: AudioNode;
@@ -26,7 +25,7 @@ async function open(): Promise<Player> {
 export function prepareApplause(): Promise<Player | undefined> {
   player ??= open();
   return player.catch(() => {
-    // A browser that plays nothing, or a lost connection: the claps still count. Tried again.
+    // A browser that plays nothing, or a lost connection: the light still answers. Tried again.
     player = undefined;
     return undefined;
   });
