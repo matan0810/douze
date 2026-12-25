@@ -19,7 +19,9 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 - _How to play_: the evening in four steps, how scoring works, and answers about the joker, the
   semi-finals, inviting friends and ties. Scoring moved there from the foot of the home page.
-- _About_: the version, what is new, privacy, how to write to us, and thanks.
+- _About_: what the site is, its version, privacy, and thanks.
+- A screen that fails says so and offers the way home, instead of a blank page.
+- Once a week the site and its server are checked, and an issue is opened if one does not answer.
 
 ### Changed
 
@@ -44,6 +46,9 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ### Fixed
 
+- The opening page's language button is called by the word written on it, for screen readers and voice
+  control too.
+- In the comparison of predictions with the result, numbers far from the real place were too faint to read.
 - A stage that is over no longer says you have not entered a prediction _yet_, who has finished, or when
   it closed.
 - In the ceremony on a tall, narrow computer window, the table beside the stage cut the points and hid

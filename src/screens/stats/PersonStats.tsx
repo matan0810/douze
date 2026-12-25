@@ -37,13 +37,13 @@ export function PersonStats({ game, people, me, names, mark }: Props) {
   const fact = (label: string, id: string, text: ReactNode) => (
     <div className={styles.fact}>
       <Flag country={countryById.get(id)} size="xxl" />
-      <div>
+      <dl>
         <dt>{label}</dt>
         <dd>
           <strong>{country(id)}</strong>
           <span>{text}</span>
         </dd>
-      </div>
+      </dl>
     </div>
   );
   return (
@@ -81,7 +81,7 @@ export function PersonStats({ game, people, me, names, mark }: Props) {
             </li>
           ))}
         </ul>
-        <dl className={styles.facts}>
+        <div className={styles.facts}>
           {fact(t.stats.miss, miss.country, t.stats.missText(miss.predicted, miss.actual))}
           {bold &&
             fact(
@@ -89,7 +89,7 @@ export function PersonStats({ game, people, me, names, mark }: Props) {
               bold.country,
               t.stats.boldText(bold.predicted, oneDecimal(bold.average), bold.actual),
             )}
-          <div className={styles.halves}>
+          <dl className={styles.halves}>
             <dt>{t.stats.halves}</dt>
             <dd>
               <span>
@@ -99,8 +99,8 @@ export function PersonStats({ game, people, me, names, mark }: Props) {
                 <b className="num">{oneDecimal(halves.bottom)}</b> {t.stats.atBottom}
               </span>
             </dd>
-          </div>
-        </dl>
+          </dl>
+        </div>
         <Duels duels={duelsOf(game, player)} name={name} names={names} mark={mark} />
       </div>
     </section>

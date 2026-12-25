@@ -1,0 +1,7 @@
+.page {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  padding: 64px var(--gutter);
+  text-align: center;
+}

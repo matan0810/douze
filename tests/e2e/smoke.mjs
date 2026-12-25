@@ -11,6 +11,7 @@
 
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { chromium, devices } from 'playwright';
 import { build, preview } from 'vite';
 import { PRIVACY_PAGE as PRIVACY } from '../../shared/privacyPage.ts';
@@ -18,6 +19,7 @@ import { ARCHIVE_OWNER, startApi } from './api.mjs';
 
 const read = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url)));
 const { version } = await read('../../package.json');
+const AXE = await readFile(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 
 async function main() {
   // The site as built for the browser test: the same production build, with the local
@@ -37,7 +39,7 @@ async function main() {
 
   // `refusals`: the browser logs a server's 4xx as a console error; a step that expects one
   // (an old invitation) says so, and only those are let through.
-  const open = async (options, tag, { refusals = false } = {}) => {
+  const open = async (options, tag, { refusals = false, expected } = {}) => {
     const context = await browser.newContext(options);
     // A broken step fails in seconds, not after Playwright's half-minute wait.
     context.setDefaultTimeout(15_000);
@@ -72,10 +74,13 @@ async function main() {
       }),
     );
     const page = await context.newPage();
-    page.on('pageerror', (error) => problems.push(`${tag}: ${error.message}`));
+    page.on('pageerror', (error) => {
+      if (!expected?.test(error.message)) problems.push(`${tag}: ${error.message}`);
+    });
     page.on('console', (m) => {
       if (m.type() !== 'error') return;
       if (refusals && /status of 4\d\d/.test(m.text())) return;
+      if (expected?.test(m.text())) return;
       problems.push(`${tag}: console ${m.text()} ${m.location().url}`);
     });
     const talk = { waiting: new Set(), last: 0 };
@@ -106,6 +111,22 @@ async function main() {
     const wide = await page.evaluate(() => document.documentElement.scrollWidth);
     const extra = wide - page.viewportSize().width;
     assert.ok(extra <= 0, `${where}: the page is ${extra}px wider than the screen`);
+  };
+
+  // The screen passes axe-core's rules: contrast, names, roles, headings, landmarks.
+  const accessible = async (page, where) => {
+    // Run by the test tool, not by the page: the page's policy allows no such script.
+    await page.evaluate(`${AXE};0`);
+    const found = await page.evaluate(async () => {
+      // Nothing is read halfway through fading in; what turns for ever is not waited for.
+      const passing = document
+        .getAnimations()
+        .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime));
+      await Promise.allSettled(passing.map((a) => a.finished));
+      const { violations } = await window.axe.run(document, { resultTypes: ['violations'] });
+      return violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+    });
+    assert.deepEqual(found, [], `${where}: accessibility`);
   };
 
   // Signing in as someone: the Worker's real flow, with the browser test's own Google.
@@ -229,6 +250,7 @@ async function main() {
     assert.equal(await card.getByRole('listitem').count(), 10);
     await card.getByText('הניקוד, מדינה אחר מדינה').click();
     assert.equal(await card.getByRole('row').count(), 26, 'a row per country and a header');
+    await accessible(page, "a player's card, with its table open");
     await page.keyboard.press('Escape');
     await atHash(page, '#/2026');
     step('results: the champion on the stage, the others, the real order, and a card each');
@@ -722,8 +744,6 @@ async function main() {
     await menu.getByRole('link', { name: 'אודות' }).click();
     await atHash(page, '#/about');
     await page.getByRole('main').getByText(version, { exact: true }).waitFor();
-    const write = page.getByRole('link', { name: 'יצירת קשר' });
-    assert.match((await write.getAttribute('href')) ?? '', /^mailto:/);
     assert.equal(await page.getByRole('link', { name: 'פרטיות' }).count(), 1, 'once on a page');
     await page.getByRole('link', { name: 'פרטיות' }).click();
     const paper = page.getByRole('dialog', { name: 'פרטיות' });
@@ -1256,6 +1276,7 @@ async function main() {
         await phone.goto(`${base}${screen}`);
         await phone.getByRole('heading', { level: 1 }).waitFor();
         await noOverflow(phone, `${language} ${screen}`);
+        await accessible(phone, `${language} ${screen}`);
       }
       await context.close();
     }),
@@ -1391,7 +1412,7 @@ async function main() {
   await page.getByRole('heading', { level: 1, name: 'How to play' }).waitFor();
   assert.equal(await page.getByRole('link', { name: 'My prediction' }).count(), 0);
   await page.goto(`${base}/about`);
-  await page.getByRole('link', { name: 'Contact' }).waitFor();
+  await page.getByRole('main').getByText(version, { exact: true }).waitFor();
   step('how to play and about: open to whoever is signed out, in English');
 
   assert.equal(await page.evaluate(() => document.documentElement.dir), 'ltr');
@@ -1399,6 +1420,35 @@ async function main() {
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
   step('desktop: English, left to right, remembered after a reload');
   await desk.close();
+
+  // A screen that throws says so and leads home; the site, its bar and the server go on.
+  const { context: fallen, page: broken } = await open({ locale: 'he-IL' }, 'crash', {
+    expected: /e2e crash/,
+  });
+  await broken.goto(url);
+  await broken.getByRole('button', { name: 'התחברות עם Google' }).waitFor();
+  await broken.evaluate(() => {
+    // The guide draws its list of questions, and drawing it now throws.
+    const { map } = Array.prototype;
+    window.mend = () => (Array.prototype.map = map);
+    Array.prototype.map = function (...args) {
+      if (this[0]?.[0] === 'מה זה ג׳וקר?') throw new TypeError('e2e crash');
+      return map.apply(this, args);
+    };
+  });
+  const told = broken.waitForRequest((r) => new URL(r.url()).pathname === '/errors');
+  await broken.evaluate(() => (location.hash = '#/how-to-play'));
+  await broken.getByRole('alert').getByRole('heading', { name: 'משהו השתבש' }).waitFor();
+  assert.match((await told).postData() ?? '', /"screen":"guide","kind":"TypeError"/);
+  await accessible(broken, 'a screen that fell');
+  await broken.getByRole('banner').getByRole('link', { name: /Douze/ }).waitFor();
+  await broken.getByRole('button', { name: 'לדף הראשי' }).click();
+  await broken.getByRole('button', { name: 'התחברות עם Google' }).waitFor();
+  await broken.evaluate(() => window.mend());
+  await broken.evaluate(() => (location.hash = '#/how-to-play'));
+  await broken.getByRole('heading', { level: 1, name: 'איך משחקים' }).waitFor();
+  await fallen.close();
+  step('a screen that throws says so, tells the server, and the way home works');
 
   // ---------- Phone, every screen, both languages ----------
   const screens = [
@@ -1428,6 +1478,7 @@ async function main() {
   );
   await noa.goto(url);
   await noOverflow(noa, 'the opening page on a phone');
+  await accessible(noa, 'the opening page');
   await signIn(noa, 'noa@example.test', 'נועה');
   await noa.getByLabel('שם הקבוצה').fill('קבוצה עם שם ארוך במיוחד');
   await noa.getByLabel('השם שלך בקבוצה').fill('נועה');
@@ -1464,8 +1515,9 @@ async function main() {
         .first()
         .waitFor();
       await noOverflow(phone, `${locale} ${screen}`);
+      await accessible(phone, `${locale} ${screen}`);
     }
-    step(`phone ${locale}: every screen fits the width`);
+    step(`phone ${locale}: every screen fits the width, and passes axe`);
     await context.close();
   };
 

@@ -32,6 +32,7 @@ import { useAccount, useIsAdmin, type Account } from './state/account';
 import { useRehearsal } from './state/rehearsal';
 import { RehearsalProvider } from './state/RehearsalProvider';
 import { resultYear, useShown, type Shown } from './state/shown';
+import { ErrorBoundary } from './ui/ErrorBoundary';
 import { Failed } from './ui/Failed';
 import { Loading } from './ui/Loading';
 import styles from './App.module.css';
@@ -123,8 +124,10 @@ function Site({ route }: { route: Route }) {
       <NavBar route={route} year={shown.games.has(year) ? year : latest} />
       <main className={styles.main}>
         {rehearsing ? <RehearsalBar /> : !FULL_STAGE.includes(viewOf(route)) && <SiteMessage />}
-        {(rehearsing ? undefined : gate(route, account, shown)) ??
-          screen(route, known, shown, admin)}
+        <ErrorBoundary at={routeHash(route)}>
+          {(rehearsing ? undefined : gate(route, account, shown)) ??
+            screen(route, known, shown, admin)}
+        </ErrorBoundary>
       </main>
       <footer className={styles.footer}>
         <span>{t.brand}</span>

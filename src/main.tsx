@@ -9,6 +9,7 @@ import { SiteProvider } from './state/SiteProvider';
 import { StageProvider } from './stage/StageProvider';
 import { watchFailures } from './net/failures';
 import { AskProvider } from './ui/AskProvider';
+import { ErrorBoundary } from './ui/ErrorBoundary';
 import { ToastProvider } from './ui/ToastProvider';
 import './styles/global.css';
 
@@ -20,21 +21,23 @@ if (!root) throw new Error('Missing #root element');
 createRoot(root).render(
   <StrictMode>
     <LanguageProvider>
-      <GamesProvider>
-        <ToastProvider>
-          <AskProvider>
-            <AccountProvider>
-              <ShownProvider>
-                <SiteProvider>
-                  <StageProvider>
-                    <App />
-                  </StageProvider>
-                </SiteProvider>
-              </ShownProvider>
-            </AccountProvider>
-          </AskProvider>
-        </ToastProvider>
-      </GamesProvider>
+      <ErrorBoundary>
+        <GamesProvider>
+          <ToastProvider>
+            <AskProvider>
+              <AccountProvider>
+                <ShownProvider>
+                  <SiteProvider>
+                    <StageProvider>
+                      <App />
+                    </StageProvider>
+                  </SiteProvider>
+                </ShownProvider>
+              </AccountProvider>
+            </AskProvider>
+          </ToastProvider>
+        </GamesProvider>
+      </ErrorBoundary>
     </LanguageProvider>
   </StrictMode>,
 );

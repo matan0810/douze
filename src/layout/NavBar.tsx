@@ -81,7 +81,8 @@ export function NavBar({ route, year }: Props) {
             <button
               type="button"
               className={styles.language}
-              aria-label={t.switchLanguageLabel}
+              // The word on the button is part of its name, for whoever says it aloud.
+              aria-label={`${t.switchLanguage} · ${t.switchLanguageLabel}`}
               onClick={() => setLanguage(language === 'he' ? 'en' : 'he')}
             >
               {t.switchLanguage}

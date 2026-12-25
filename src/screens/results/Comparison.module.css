@@ -56,11 +56,8 @@
   font-size: 1.15rem;
 }
 
-/* The further it was, the quieter the number. */
-.off {
-  opacity: 0.85;
-}
-
+/* The further it was, the quieter the number, and never too faint to read: the darkest colour
+   a player has is violet. */
 .far {
-  opacity: 0.68;
+  opacity: 0.86;
 }

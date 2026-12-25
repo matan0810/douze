@@ -41,6 +41,9 @@ of settings or text has no ball, only its name, large, in the light the ball lef
   is drawn 30 times a second. With reduced motion it stands still and changes at once.
 - **Nothing small is a mirror ball**: under about 40 px mirrors turn to noise. A small flag
   (`Flag`) and a small player (`Token`) are round and glossy instead, like a lens.
+- **Dark only**: an exemption from the owner's standard (`CLAUDE.md`, section 13).
+- **A screen that throws** says so in its place and offers the way home; the bar stays, another
+  screen gets its chance, and the admin hears of it (`src/ui/ErrorBoundary.tsx`).
 - **Telling people apart, in a group of up to 40** (`marks.ts`): an initial and a colour. From
   the ninth person colours come round again, each with a second colour beside it; people who
   share an initial get two letters. Everything on the stage is designed for three people and
@@ -180,8 +183,8 @@ the whole site is their group.
   countdown is with the card.
 - **How to play** (`src/screens/guide/`; the owner, 2026-12-25): the evening in four steps, how
   scoring works, and answers that open on a tap to what only some need (the joker, a semi, inviting,
-  a tie). **About** (`src/screens/about/`): what the site is, its version, what is new (the releases on
-  GitHub), privacy, the address the privacy page gives for writing to the owner, and thanks. Both
+  a tie). **About** (`src/screens/about/`): what the site is, its version, privacy, and thanks; no list of what is new and no
+  contact row (the owner, 2026-12-25). Both
   open to anyone, signed in or not, so a link to them can be sent.
 - **Predicting on the stage, in the group** (`#/<year>/plan`): one's own, until the final
   closes. _My prediction_ opens on it while the final is still to be predicted, or was begun here;
