@@ -19,6 +19,7 @@
     "seed": "node scripts/seed-archive.ts",
     "bump": "node scripts/bump.ts",
     "worker:dev": "wrangler dev --config worker/wrangler.jsonc",
+    "worker:build": "wrangler deploy --dry-run --config worker/wrangler.jsonc",
     "worker:deploy": "wrangler deploy --config worker/wrangler.jsonc"
   },
   "dependencies": {
@@ -37,6 +38,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "axe-core": "^4.14.1",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
