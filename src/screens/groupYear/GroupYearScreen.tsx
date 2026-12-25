@@ -85,7 +85,8 @@ export function GroupYearScreen({ id, year, stage: wanted }: Props) {
       {title(view.name)}
       <StagesBar group={id} year={year} stages={year$.stages} current={stage.stage} />
       <div className={styles.stack}>
-        <LockLine stage={stage} />
+        {/* With the result in, when it closed says nothing any more. */}
+        {!stage.result && <LockLine stage={stage} />}
         <MyEntry
           key={stage.stage}
           stage={stage}
@@ -95,7 +96,7 @@ export function GroupYearScreen({ id, year, stage: wanted }: Props) {
           }
           onSave={save}
         />
-        <WhoIsDone stage={stage} members={view.members} />
+        {!stage.locked && <WhoIsDone stage={stage} members={view.members} />}
         {stage.locked ? (
           <Revealed year={year} stage={stage} members={view.members} me={view.me.id} />
         ) : (

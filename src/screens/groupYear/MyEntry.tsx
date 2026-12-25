@@ -33,6 +33,14 @@ export function MyEntry({ stage, me, plan, onSave }: Props) {
       ? t.groupYear.ready
       : t.groupYear.inProgress(placed, of);
 
+  // Closed, there is nothing to do here: a finished one is with everyone's, below.
+  if (stage.locked)
+    return entry && isCompleteEntry(entry, stage.countries) ? null : (
+      <p className={styles.muted}>
+        {placed ? t.groupYear.unfinished(placed, of) : t.groupYear.never}
+      </p>
+    );
+
   const save = async (next: Entry) => {
     if (await onSave(next)) setEditing(false);
   };
@@ -45,13 +53,11 @@ export function MyEntry({ stage, me, plan, onSave }: Props) {
         </h2>
         <p className={styles.status}>{status}</p>
       </div>
-      {!stage.locked && (
-        <button type="button" className="btn btn-primary" onClick={() => setEditing(true)}>
-          <Icon name="edit" size={16} />
-          {entry ? t.groupYear.edit : t.groupYear.enter}
-        </button>
-      )}
-      {!stage.locked && plan && (
+      <button type="button" className="btn btn-primary" onClick={() => setEditing(true)}>
+        <Icon name="edit" size={16} />
+        {entry ? t.groupYear.edit : t.groupYear.enter}
+      </button>
+      {plan && (
         <a className="btn btn-line" href={plan}>
           <Icon name="plan" size={16} />
           {t.plan.open}
