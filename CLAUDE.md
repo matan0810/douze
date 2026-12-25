@@ -20,6 +20,9 @@ This file is binding. Follow it on every task, in every session.
   and numbers in `DESIGN.md`, what is stored and which hosts are used in `SECURITY.md`. Never
   copy one into another. Shared values in code (a constant, a shape, a colour) are defined once
   and imported.
+- **An exemption is written down** (the owner, 2026-12-25). A project that does not follow a rule of
+  this standard says so in section 13, under "Exemptions from the standard": the rule, why, who
+  decided and when. A rule neither followed nor listed there is a gap to close, not a choice.
 - Keep it simple. A new feature earns a control only if it cannot be a default.
 - **No cost unless the owner agrees.** No paid service or API without the owner's yes.
 - `master` is production. **Nothing reaches `master` until the owner says to release**
@@ -37,7 +40,13 @@ This file is binding. Follow it on every task, in every session.
   present a numbered list, each with what it is and why, checked against the real data where
   that applies, and build only what the owner picks.
 - **Show, don't describe, a visual choice.** For a look decision, render the options and send
-  screenshots before touching the product.
+  screenshots before touching the product: always both a desktop (1280×800) and a phone
+  (390px), and say in plain words what each picture shows.
+- **One question at a time.** A question about a wording and a question about a release are
+  asked apart: a yes to one is not a yes to the other.
+- **Words that speak for the owner are the owner's:** the privacy page's above all. A change to
+  it is shown word for word and approved before it ships, and every fact in it is checked
+  against the code first (what is stored, where, for how long, what deletes it).
 - **Check, then claim.** A number or a claim about the product is checked against the code
   or the data before it is said. **Say when you were wrong.** If a number, a claim or an
   earlier recommendation turns out wrong, say so plainly in the report and correct it.
@@ -86,6 +95,9 @@ If `master` has commits that `dev` lacks, stop and tell the owner.
    - Any UI change is checked in a real browser: `npm run build && npm run e2e` (extend the
      smoke test for new screens and flows), and screenshots are looked at: desktop 1280×800
      and a 390px phone, every language, no page errors, no sideways scroll.
+   - Speed is measured, not assumed: a change made for speed, or one that may cost it, is
+     measured before and after on a slow connection. An "optimisation" that splits files can
+     easily make the first screen slower.
    - Browser tests wait for a condition, never for a fixed time, and fail in seconds, not
      after a long default timeout.
 5. **Record.** A line under `## [Unreleased]` in `CHANGELOG.md` for every change a user or
@@ -129,17 +141,55 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
   right-to-left works without special cases.
 - Every text a user reads is in the strings file, in every language; a test checks that
   each language has every key.
+- **Light and dark, in every project** (the owner, 2026-12-18): the site follows the device
+  until the visitor chooses in the settings, and the choice then wins. Every colour is a token
+  with a value in both themes (`src/styles/global.css`).
+- **Every name saved on the device starts with the repository's name** (`src/hooks/storage.ts`): all the
+  owner's sites share one origin, and so one storage. A renamed key loses what people saved, so
+  it never changes without code that moves the old value.
 - Accessible by default: real `<button>`s and `<a>`s, a visible label or an `aria-label`,
-  every screen has its own address.
+  every screen has its own address. The browser test runs axe-core on every screen, in both
+  themes; a new screen is added to its list (`tests/e2e/steps/screens.mjs`).
+- **What can be pressed looks it and answers** (the owner, 2026-12-25): with a mouse and with a
+  finger alike, at once, and quietly. One way of showing it across the whole site, light movement
+  where it fits the site and none for those who ask their device for less, and nothing that can be done or
+  learned only with a mouse. How it looks in this project is in `DESIGN.md`, section 2.
+- **A picture that answers a drag is not dragged away** (the owner, 2026-12-25), and only such a one:
+  something the visitor turns, swipes, moves or draws on. The browser's own drag of a picture or a
+  link carries out a ghost of it instead, so both the picture and any link around it get
+  `draggable={false}`, and a browser test drags it, also while it is still moving. Every other picture and
+  link keeps the browser's own ways: saving, copying, dragging to another tab.
+- A screen that fails says so and offers a way back (`ErrorBoundary`), never a blank page.
 - No new runtime dependency without a reason in the commit body.
+- **About, in every project** (the owner, 2026-12-25; `src/screens/about/`, `#/about`): what the
+  site is in one sentence, its version, privacy, and credit to whoever's pictures, sounds or data it
+  uses. No list of what is new and no contact row. It opens to anyone, signed in or
+  not. It speaks for the owner, so its words are approved before they ship (section 2).
+- **How to play, or how to use: a decision to take in every project** (the owner, 2026-12-25). Ask
+  once the main screens stand, with a recommendation: a page of its own, or nothing. A page is worth
+  it when there are rules, stages or words a new person cannot learn from the screens. Then it is
+  `#/how-to-play` (or `#/how-to-use`): up to five short steps, each leading to its screen, then the rules, then
+  questions that open on a tap; every fact in it checked against the code, and linked from the menu,
+  just above the settings. Record the answer, a "no" too, in `DESIGN.md`, section 3.
+- **A first-visit guide is optional,** a separate thing from that page: it points at the controls
+  themselves, and is built only when the owner wants one. Where there is one: a few steps, only what a new user would not find alone, each pointing at the real
+  control; skippable, shown once, reopened from the settings, with its own address. A big
+  feature that is not obvious gets a step when it ships; small ones never do.
+- **Taking the data home, in every project that keeps people's data** (the owner, 2026-12-25): a
+  visible "Download the data" offers two files, a spreadsheet (`.xlsx`: a table on each sheet, headings
+  that stay in sight, right to left in Hebrew) and JSON (the same data, for a backup or another
+  program). Both are made on the device, from one checked shape, and hold only what that person may
+  see at that moment, by names and never by ids. The file is named after its content and the day.
+  Text is written as text, so nothing typed becomes a formula. The working example is
+  `src/download/` in `matan0810/family-bingo`, which needs no library.
 - **Brand and link card, in every project.** A name, a mark and a tagline go wherever the
   site's address travels: the tab's title, the favicon, the home-screen icons and the web
   manifest, and a link card of 1200 × 630 that chats (WhatsApp, Telegram) show, through Open
-  Graph and Twitter tags with the card's address absolute. The files are drawn by a script
-  and committed, and the browser test checks the tags and that the card is served. The name
-  and the mark are the owner's choice (section 2: options rendered and shown before
-  building). Here: the mark in `scripts/ball.ts`, the files by `node scripts/brand.ts`, the
-  tags in `vite.config.ts`.
+  Graph and Twitter tags with the card's address absolute. Here: the mark in
+  `scripts/ball.ts`, the files by `node scripts/brand.ts` (committed; a unit test fails when they
+  are missing or stale), the tags in `vite.config.ts`. The browser test checks the tags and that
+  the card is served. The name and the mark are the
+  owner's choice (section 2: options rendered and shown before building).
 
 ## 6. Security baseline
 
@@ -151,11 +201,15 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
 - Files a user downloads are safe: CSV cells that start like a formula are escaped; file
   names cannot climb folders or hide their type.
 - Secrets live in the hosting platform's secret store, never in the repository.
+- **Real people's data and production's keys stay out of tests and out of the repository.** CI
+  holds no key to a live server or database and does not depend on one: tests run on invented
+  data of the same structure, and on a local copy of the server. A file the owner shares that
+  names a person is never committed or published.
 - **Sign-in is one method on every site** (the owner, 2026-12-20): Google through the site's
-  own Worker, as the template's `SERVER.md`, part 2, "Sign-in" sets out: the code flow with
-  PKCE, a one-time code home (never a token in an address), every hash keyed by the Worker's
-  pepper, no name or email kept, deletion on time and on request, a link to the owner's one privacy page. A site with
-  no accounts has no sign-in; none invents another.
+  own Worker, as the template's `SERVER.md`, part 2, "Sign-in" sets out: the code flow with PKCE, a one-time
+  code home (never a token in an address), every hash keyed by the Worker's pepper, no name or
+  email kept, deletion on time and on request, a link to the shared privacy page (a large site has its own). A site with no accounts has no
+  sign-in; none invents another.
 - Supply chain: `ignore-scripts=true` in `.npmrc`, `npm ci` from the lockfile, `npm audit`
   blocks high advisories in runtime dependencies.
 - CI: read-only permissions by default, more only for the job that needs it; checkouts do
@@ -163,30 +217,23 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
 - `SECURITY.md` keeps the threat model: each threat, its answer and the test that proves it,
   plus the known limits that were accepted.
 
-### Privacy guardrails
+### Privacy protocol
 
-The shared privacy policy (`matan0810.github.io/privacy.html`, covering all Mey Apps except Pastpaper and OnAir) already covers:
+You are NOT a privacy advisor. Never give legal opinions, never decide whether a change "needs to be mentioned" in the privacy policy, and never draft privacy policy wording or edit `privacy.html` on your own.
 
-- General server data: keyed Google ID hash, hashed session token, created/last-used timestamps, normal user-created app/game content, 1-day keyed-hash IP, 7-day IP-free request logs, 24-month inactive deletion, 30-day Cloudflare backups.
-- Local device storage: UI preferences (language, theme, mute), sign-in state, local drafts/stats, offline cache.
-- Non-signed-in apps: live game state in server memory only while active.
+The shared policy (`matan0810.github.io/privacy.html`) already covers general server data (keyed Google ID hash, hashed session token, created/last-used dates, normal user-created app content, ≤1-day hashed IP, ≤7-day IP-free logs, 24-month inactive deletion, 30-day Cloudflare backups) and local device storage (UI preferences, sign-in state, drafts, offline cache).
 
-**Do NOT ask me or edit the privacy policy for:**
+**Ignore (do not flag):** new `localStorage`/`sessionStorage` UI preferences/drafts/cache, anonymous aggregate counters (no user/IP link), new views/stats over data already visible to the same group, normal non-sensitive user-created game fields, or shorter retention.
 
-- New `localStorage`/`sessionStorage` UI preferences, drafts, or offline cache.
-- Aggregate counters with no user/IP link (e.g., total claps per player without storing who clapped).
-- New stats/views computed from data already collected and visible to the same group.
-- Normal non-sensitive user-created game/app fields (like trip icons/emojis).
-- Shortening retention or removing fields.
+**Stop and surface a factual brief (no opinions/wording) before implementing or releasing any change that:**
 
-**STOP and ask me before implementing any change that:**
+1. Stores a new category of personal data (email, phone, real name, photos/uploads, push tokens, device/error reports, raw IP) or extends retention.
+2. Changes what is kept, anonymized, or deleted on account deletion, or changes links/placement of the privacy policy near sign-in or home footer.
+3. Sends user data to or loads runtime assets from a new third party (analytics, error tracker, AI API, email/push, external font/CDN, new host/DB).
+4. Changes visibility (private/group → public, admin inspection UI) or stores data about people who didn't sign up.
+5. Adds tracking cookies/storage, ads/payments, sensitive data, or features aimed at children under 13.
 
-1. **Collects new personal data categories or extends retention:** e.g., storing raw email (like email reminders), phone, real name, profile photos/file uploads (EXIF/faces), push subscription tokens (Web Push), browser error reports with device/session details, raw IP, or extending stated retention periods (e.g., 1 year → 3 years).
-2. **Sends user data to or loads runtime assets from a new third-party service:** e.g., AI APIs (OpenAI/Gemini), Google Analytics, error trackers (Sentry), email/push providers, external fonts/CDNs, or changing hosting/DB providers.
-3. **Changes visibility or adds non-users:** e.g., exposing private/group data publicly (global leaderboard with names), adding an admin UI to inspect private group contents, or storing data about people who didn't sign up (by name or email without TTL).
-4. **Crosses legal thresholds:** adding tracking cookies/non-essential storage, monetization/ads/payments, sensitive data (health, precise location, financial, political/religious, biometric), targeting children under 13, or active EU marketing.
-
-If I approve a change that alters what's stored, how long it's kept, or who receives it, remind me to update the shared `privacy.html` (and check whether existing users need notice or opt-in, not just a date update).
+**Format when flagging:** list only facts from code — (a) exact data/fields touched, (b) retention/TTL, (c) who can see it, (d) what happens on account deletion, (e) open questions for privacy review.
 
 ## 7. What CI runs
 
@@ -194,10 +241,10 @@ One reusable workflow, `.github/workflows/checks.yml`, called on every push to `
 working branches), every pull request, and again on `master` before a deploy, so `dev` and
 production can never drift apart. A new check belongs there.
 
-| Job                                    | What it proves                                             |
-| -------------------------------------- | ---------------------------------------------------------- |
-| Types, lint, format, audit, unit tests | `npm audit --omit=dev --audit-level=high`, `npm run check` |
-| Browser smoke test                     | `npm run e2e`: desktop and phone, every language           |
+| Job                                    | What it proves                                                                                                                                           |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Types, lint, format, audit, unit tests | `npm audit --omit=dev --audit-level=high`, `npm run check`, `npm run worker:build`                                                                       |
+| Browser smoke test                     | `npm run size`: the first download stays within its budget; `npm run e2e`: every screen on desktop and phone, every language, both themes, accessibility |
 
 ## 8. Versions
 
@@ -208,6 +255,9 @@ Semantic versioning, `MAJOR.MINOR.PATCH`:
 | `patch` | Fixes only, or new data                           |
 | `minor` | Anything new or changed that users notice         |
 | `major` | A break with the past (old addresses, saved data) |
+
+**The bump is the owner's call.** Propose one by the table and say why; what the owner says
+wins, and an order that names a bump ("תעלה פאץ׳") is followed without arguing.
 
 The version lives in `package.json` and `package-lock.json`, kept in step by `npm run bump`
 and checked by a test, and is shown in the interface.
@@ -257,6 +307,9 @@ CHANGELOG alone always tells what is live.
 
 ## 10. Something is wrong in production
 
+- _How it is found:_ `.github/workflows/uptime.yml` checks the site and the server once a week, or when run by
+  hand from the Actions tab, and opens an issue labelled `site-down`; the next check that finds
+  all well closes it.
 - _Rollback first:_ the owner re-runs the deploy of the previous release from the Actions
   tab (or the host's rollback), from a phone.
 - _Hotfix:_ fix on `dev` with a test that reproduces the bug, a `Fixed` line in the
@@ -275,13 +328,14 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
 
 ## 12. The documents
 
-| File           | Holds                                                       |
-| -------------- | ----------------------------------------------------------- |
-| `CLAUDE.md`    | How work is done (this file)                                |
-| `README.md`    | What it is, how to run it, the layout; links to open issues |
-| `DESIGN.md`    | Rules, numbers and behaviour: what the product does and why |
-| `CHANGELOG.md` | Every change users notice, by version                       |
-| `SECURITY.md`  | What is stored, which hosts, threats and answers, settings  |
+| File           | Holds                                                           |
+| -------------- | --------------------------------------------------------------- |
+| `CLAUDE.md`    | How work is done (this file)                                    |
+| `README.md`    | What it is, how to run it, the layout; links to open issues     |
+| `DESIGN.md`    | Rules, numbers and behaviour: what the product does and why     |
+| `CHANGELOG.md` | Every change users notice, by version                           |
+| `SECURITY.md`  | What is stored, which hosts, threats and answers, settings      |
+| `SERVER.md`    | In `matan0810/project-template`: the platform, identity, access |
 
 ## 13. This project
 
@@ -304,7 +358,7 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
   year in `editions/`; `src/state/` the account, the group on show and what this device keeps; `src/net/` the calls to the server; `src/screens/` one folder per
   screen; `src/stage/` the mirror ball behind every page; `src/picker/`, `src/ui/`, `src/layout/` shared pieces; `src/export/` sharing;
   `src/i18n/` strings; `src/styles/` tokens and the font; `public/flags/` the flags;
-  `scripts/` version bump, CHANGELOG, release plan, the daily checks (`usage.ts`, `failures.ts`), `flags.ts`, and `ball.ts` with
+  `scripts/` version bump, CHANGELOG, release plan, the scheduled checks (`usage.ts`, `failures.ts`, `uptime.ts`), `flags.ts`, and `ball.ts` with
   `brand.ts` for the brand files; `tests/e2e/` browser
   test; `.github/` workflows and Dependabot.
 - **Data and how to update it:** a new year is a new file, `src/data/editions/<year>.json`:
@@ -330,3 +384,11 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
     (`DESIGN.md`, section 2): do not redesign either unasked. No emoji in the interface:
     an icon from `src/ui/Icon.tsx`. A change to the mark goes into
     `scripts/ball.ts`, then `node scripts/brand.ts` redraws every brand file.
+- **Exemptions from the standard** (section 1). Each: the rule, why, who decided and when.
+  - _Light and dark, in every project:_ dark only. The look is a dark arena lit by the mirror ball,
+    and in the light there is no stage (the owner, 2026-12-25). So the browser test has one theme.
+  - _Real people's data stays out of the repository:_ the archive in `src/data/editions/` is our own
+    group's predictions, 2024 to 2026, by first names. It is the project's history and the seed of
+    the group on the server (the owner, 2026-11-28, issue #6). Nobody else's is ever added.
+  - _Not settled yet:_ names saved on the device start with `eurorank:`, the repository's first
+    name, and not with `douze:`. To be decided with the owner; until then no name changes.
