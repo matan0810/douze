@@ -19,6 +19,7 @@ import {
 } from './groups';
 import { clearMessage, handOver, readOverview, setMessage, setPause, setSong } from './admin';
 import { clap, readClaps } from './claps';
+import { reportDeviceError } from './deviceErrors';
 import { recordError } from './errors';
 import { corsHeaders, guard, HttpError, json } from './http';
 import {
@@ -54,6 +55,8 @@ const ROUTES: [method: string, path: string, run: Handler][] = [
   ['GET', '/health', async (_, e) => json({ ok: true, service: SERVICE, version: e.VERSION })],
   // What the admin tells everyone: the message, and the song on stage.
   ['GET', '/site', (_, e) => readSite(e)],
+  // The site failed on someone's device: a count for the admin, open to anyone.
+  ['POST', '/errors', (r, e) => reportDeviceError(r, e)],
   ['GET', '/auth/google', (r, e) => startSignIn(r, e)],
   ['GET', '/auth/google/callback', (r, e) => finishSignIn(r, e)],
   ['POST', '/auth/session', (r, e) => collectSession(r, e)],

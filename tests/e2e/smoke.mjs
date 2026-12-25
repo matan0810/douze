@@ -651,6 +651,20 @@ async function main() {
   const numbers = page.getByRole('region', { name: 'האתר במספרים' });
   await numbers.getByText('קבוצות', { exact: true }).waitFor();
   await page.getByText('לא היו תקלות בשרת ב-90 הימים האחרונים.').waitFor();
+  // The site fails on a device: the admin sees where, and never the error's own words.
+  await page.getByText('לא היו תקלות אצל המשתמשים ב-90 הימים האחרונים.').waitFor();
+  const reported = page.waitForResponse((r) => new URL(r.url()).pathname === '/errors');
+  await page.evaluate((site) => {
+    const error = new RangeError('private words');
+    error.stack = `RangeError: private words\n    at a (${site}assets/index-x.js:12:34)`;
+    window.dispatchEvent(new ErrorEvent('error', { error }));
+  }, url);
+  const answered = await reported;
+  assert.equal(answered.status(), 204);
+  assert.ok(!answered.request().postData().includes('private'));
+  assert.equal(answered.request().headers().authorization, undefined);
+  await page.reload();
+  await page.getByText(`admin · RangeError · ${version} · 12:34`).waitFor();
   await page.getByLabel('בעברית').fill('הגמר הערב בעשר');
   await page.getByRole('button', { name: '3 ימים' }).click();
   await page.getByRole('button', { name: 'פרסום ההודעה' }).click();

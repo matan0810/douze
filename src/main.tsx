@@ -7,8 +7,11 @@ import { AccountProvider } from './state/AccountProvider';
 import { ShownProvider } from './state/ShownProvider';
 import { SiteProvider } from './state/SiteProvider';
 import { StageProvider } from './stage/StageProvider';
+import { watchFailures } from './net/failures';
 import { ToastProvider } from './ui/ToastProvider';
 import './styles/global.css';
+
+watchFailures();
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');

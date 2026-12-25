@@ -1,4 +1,5 @@
 import { isCountry } from './countries';
+import { parseDeviceError, type DeviceError } from './deviceErrors';
 import { isId } from './ids';
 import { record } from './json';
 import { cleanName } from './names';
@@ -101,6 +102,8 @@ export interface ServerError {
   count: number;
   lastAt: number;
 }
+/** A failure of the site on people's devices, and how often. */
+export type CountedDeviceError = DeviceError & Pick<ServerError, 'count' | 'lastAt'>;
 export const ERRORS_SHOWN = 20;
 export const ERROR_DAYS = 90;
 
@@ -117,6 +120,7 @@ export interface Overview {
   version: string | null;
   deployedAt: number | null;
   errors: ServerError[];
+  deviceErrors: CountedDeviceError[];
 }
 
 function parseYear(value: unknown): Overview['year'] | undefined {
@@ -148,6 +152,18 @@ function parseErrors(value: unknown): ServerError[] | undefined {
   return errors.length === value.length ? errors : undefined;
 }
 
+/** One that this version does not know (a newer server's) is left out, not a broken page. */
+function parseDeviceErrors(value: unknown): CountedDeviceError[] {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, ERRORS_SHOWN).flatMap((raw): CountedDeviceError[] => {
+    const json = record(raw, ['version', 'screen', 'kind', 'place', 'count', 'lastAt']);
+    if (!json) return [];
+    const { count, lastAt, ...rest } = json;
+    const failure = parseDeviceError(rest);
+    return failure && isCount(count) && isTime(lastAt) ? [{ ...failure, count, lastAt }] : [];
+  });
+}
+
 export function parseOverview(value: unknown): Overview | undefined {
   const json = record(value, [
     'news',
@@ -159,6 +175,7 @@ export function parseOverview(value: unknown): Overview | undefined {
     'version',
     'deployedAt',
     'errors',
+    'deviceErrors',
   ]);
   const news = parseNews(json?.news);
   const paused = record(json?.paused, BRAKES);
@@ -188,5 +205,6 @@ export function parseOverview(value: unknown): Overview | undefined {
         : null,
     deployedAt: isTime(json.deployedAt) ? json.deployedAt : null,
     errors,
+    deviceErrors: parseDeviceErrors(json.deviceErrors),
   };
 }

@@ -8,6 +8,7 @@ import {
   SONG_MS,
   type Overview,
 } from '../../shared/site';
+import { parseDeviceError } from '../../shared/deviceErrors';
 import { record } from '../../shared/json';
 import { isStage, isYear, QUALIFIERS } from '../../shared/years';
 import type { Env } from './env';
@@ -66,7 +67,7 @@ async function newestYear(sql: Sql): Promise<Overview['year']> {
 /** Everything the admin sees of the site, and what every change here answers with. */
 async function overview(env: Env): Promise<Response> {
   const sql = env.DB;
-  const [state, totals, year, errors] = await Promise.all([
+  const [state, totals, year, errors, deviceErrors] = await Promise.all([
     stateNow(sql),
     sql
       .prepare(
@@ -80,6 +81,9 @@ async function overview(env: Env): Promise<Response> {
           'SELECT path, kind, count, last_at FROM server_errors ORDER BY last_at DESC LIMIT ?1',
         )
         .bind(ERRORS_SHOWN),
+    ),
+    all(
+      sql.prepare('SELECT * FROM device_errors ORDER BY last_at DESC LIMIT ?1').bind(ERRORS_SHOWN),
     ),
   ]);
   const counted = asRow(totals.results[0]) ?? {};
@@ -98,6 +102,10 @@ async function overview(env: Env): Promise<Response> {
       count: int(row, 'count'),
       lastAt: int(row, 'last_at'),
     })),
+    deviceErrors: deviceErrors.flatMap(({ version, screen, kind, place, ...row }) => {
+      const failure = parseDeviceError({ version, screen, kind, place });
+      return failure ? [{ ...failure, count: int(row, 'count'), lastAt: int(row, 'last_at') }] : [];
+    }),
   } satisfies Overview);
 }
 

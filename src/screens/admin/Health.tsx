@@ -1,13 +1,16 @@
 import type { Overview } from '../../../shared/site';
 import { FREE } from '../../../shared/free';
 import { useI18n } from '../../i18n/context';
-import list from '../groups/Groups.module.css';
+import { ErrorList } from './ErrorList';
 import styles from './Overview.module.css';
 
-/** What runs, since when, how full the database is, and what went wrong on the server. */
+/**
+ * What runs, since when, how full the database is, and what went wrong, on the server and on
+ * people's devices.
+ */
 export function Health({ overview }: { overview: Overview }) {
   const { t, language } = useI18n();
-  const { version, deployedAt, bytes, errors } = overview;
+  const { version, deployedAt, bytes, errors, deviceErrors } = overview;
   const when = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' });
   const size = new Intl.NumberFormat(language, { maximumFractionDigits: 1 });
   const share = new Intl.NumberFormat(language, { style: 'percent', maximumFractionDigits: 1 });
@@ -41,24 +44,19 @@ export function Health({ overview }: { overview: Overview }) {
           </div>
         ))}
       </dl>
-      {errors.length === 0 ? (
-        <p className={list.muted}>{t.site.noErrors}</p>
-      ) : (
-        <>
-          <h3 className={styles.sub}>{t.site.errors}</h3>
-          <ul className={list.log}>
-            {errors.map((e) => (
-              <li key={`${e.path} ${e.kind}`}>
-                <span className={list.muted}>{when.format(e.lastAt)}</span>{' '}
-                <bdi dir="ltr">
-                  {e.path} · {e.kind}
-                </bdi>{' '}
-                <span className="num">×{e.count}</span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      <ErrorList
+        title={t.site.errors}
+        none={t.site.noErrors}
+        lines={errors.map((e) => ({ ...e, what: `${e.path} · ${e.kind}` }))}
+      />
+      <ErrorList
+        title={t.site.deviceErrors}
+        none={t.site.noDeviceErrors}
+        lines={deviceErrors.map((e) => ({
+          ...e,
+          what: `${e.screen} · ${e.kind} · ${e.version} · ${e.place}`,
+        }))}
+      />
     </section>
   );
 }

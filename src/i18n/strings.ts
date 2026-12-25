@@ -438,6 +438,8 @@ const he = {
     used: (mb: string, share: string) => `${mb} מגה, ${share} מהמקום החינמי`,
     errors: 'תקלות בשרת',
     noErrors: 'לא היו תקלות בשרת ב-90 הימים האחרונים.',
+    deviceErrors: 'תקלות אצל המשתמשים',
+    noDeviceErrors: 'לא היו תקלות אצל המשתמשים ב-90 הימים האחרונים.',
     song: 'השיר על הבמה',
     songHint: 'כשהשירים מתחילים: מי שמנחש תוך כדי צפייה יראה בטלפון את השיר שעל הבמה.',
     songNow: (name: string, n: number, of: number) => `עכשיו: ${name}, שיר ${n} מתוך ${of}`,
@@ -1207,6 +1209,8 @@ const en: Strings = {
     used: (mb: string, share: string) => `${mb} MB, ${share} of the free space`,
     errors: 'Server failures',
     noErrors: 'No server failures in the last 90 days.',
+    deviceErrors: 'Failures on people’s devices',
+    noDeviceErrors: 'No failures on people’s devices in the last 90 days.',
     song: 'The song on stage',
     songHint:
       'Once the songs start: whoever predicts while watching sees the song on stage on their phone.',

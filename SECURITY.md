@@ -86,6 +86,11 @@ and the accounts, as set out below. No name from Google, no email and no interne
   groups or sign-in; and handing a group to a member named by their account code, so the admin is
   never shown who is in it. That is in the group's own log too. The server's own failures are
   counted by address shape and kind of error, with nothing about who met them, for 90 days.
+- **The site's failures on people's devices** (`shared/deviceErrors.ts`, `POST /errors`) are counted
+  for the admin for 90 days: the version, the screen, the kind (all from closed lists or exact forms)
+  and the line and column in the published script. The error's words, the address, the device and the
+  session are never sent. Anyone may report, since signing in can fail too: 20 an hour from one
+  address, and at most 500 different failures kept.
 - **Every value checked.** Bodies are parsed against closed shapes, unknown fields refused
   (`shared/groups.ts`); names cleaned of control and direction characters, 1 to 30
   characters (`shared/names.ts`); ids and secrets by their exact form.
