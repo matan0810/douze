@@ -13,6 +13,7 @@ import { Failed } from '../../ui/Failed';
 import { PageTitle } from '../../ui/PageTitle';
 import { useToast } from '../../ui/toastContext';
 import { AuditLog } from './AuditLog';
+import { DownloadData } from './DownloadData';
 import { DeviceGames } from './DeviceGames';
 import { GroupName } from './GroupName';
 import { InviteBox } from './InviteBox';
@@ -102,6 +103,7 @@ export function GroupScreen({ id }: { id: string }) {
           <p className={styles.muted}>{t.group.loading}</p>
         )}
         <MemberList view={view} onChange={show} />
+        {source?.group.id === id && <DownloadData />}
         {can(view.me.role, 'audit.read') && <AuditLog group={id} />}
         {view.me.role !== 'owner' && (
           <div>
