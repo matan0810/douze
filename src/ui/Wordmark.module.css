@@ -6,6 +6,8 @@
   line-height: 1;
   letter-spacing: -0.01em;
   white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 /* Relative to its place, so the bar can make it smaller on a narrow phone. */
