@@ -174,7 +174,8 @@ the whole site is their group.
   highest place they reached; everyone after the third in a
   row; each leads to their breakdown. Before the first result, everyone stands together. The
   podium (the owner's choice, 2026-12-25) is three solid, joined steps with the places on them, each in a
-  light of its player's colour (`PodiumStep.tsx`). It takes all the height the stage has left, so nothing is
+  light of its player's colour (`PodiumStep.tsx`). Each player's ball turns at its own pace, whatever the
+  big ball does. The podium takes all the height the stage has left, so nothing is
   empty between it and the card; a low window keeps the names and gives up the numbers. The
   countdown is with the card.
 - **How to play** (`src/screens/guide/`; the owner, 2026-12-25): the evening in four steps, how

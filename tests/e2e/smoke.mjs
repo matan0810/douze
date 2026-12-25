@@ -752,6 +752,18 @@ async function main() {
   await page.goto(`${base}/admin`);
   const numbers = page.getByRole('region', { name: 'האתר במספרים' });
   await numbers.getByText('קבוצות', { exact: true }).waitFor();
+  if (process.env.SHOTS) {
+    const { width, height } = page.viewportSize();
+    for (const [w, h] of [
+      [390, 844],
+      [1280, 800],
+    ]) {
+      await page.setViewportSize({ width: w, height: h });
+      await numbers.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: `${process.env.SHOTS}/numbers-${w}x${h}.png` });
+    }
+    await page.setViewportSize({ width, height });
+  }
   await page.getByText('לא היו תקלות בשרת בשנה האחרונה.').waitFor();
   // The site fails on a device: the admin sees where, and never the error's own words.
   await page.getByText('לא היו תקלות אצל המשתמשים בשנה האחרונה.').waitFor();

@@ -26,6 +26,10 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 - The menus are in order: a tap on the group's name holds all that is about groups, and your own circle holds
   how to play, the settings, the language, about and signing out.
 
+- Each player's ball on the podium turns at its own pace, and no longer with the big ball. Dragging one
+  does not show the browser's grey label of its address.
+- The admin's _The site in numbers_ is one small card instead of six: the site in one line, and the
+  year's finished predictions in the next, in the order of the evenings.
 - The home page has a real podium: three solid steps with their places on them, a spotlight in each
   player's colour, and what waits for you right above its button, with no empty space between.
 - Applause in the ceremony is light and sound on your own device. Nothing of it is counted, sent or kept.

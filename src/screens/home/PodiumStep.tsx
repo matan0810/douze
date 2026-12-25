@@ -25,7 +25,8 @@ export function PodiumStep({ mark, ball, at, rank, href, place, name, children }
   const look = { '--pc': `var(--piece-${mark.piece})`, '--ball': `${ball}px` } as CSSProperties;
   return (
     <li className={`${styles.column} ${styles[`at${at}`]}`} style={look}>
-      <a href={href} className={styles.player}>
+      {/* Dragged, a link shows the browser's own label of it: a pull on a ball is no copy of an address. */}
+      <a href={href} className={styles.player} draggable={false}>
         <PlayerBall mark={mark} size={ball} />
         <span className={styles.step}>
           <span className="visually-hidden">{place}</span>
