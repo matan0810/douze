@@ -11,7 +11,7 @@ export const IDLE_ACCOUNT_MS = 730 * DAY_MS;
  * Deletes everything whose time is up, on the Worker's schedule (`wrangler.jsonc`, every ten
  * minutes), so nothing waits on a request to go and nobody has to remember it: expired
  * sessions, sign-ins under way and one-time codes, rate-limit counters when their window
- * ends, what the admin said once it is over, old errors of the server and the site, and accounts idle for 24 months (never one that owns a group others are in);
+ * ends, applause that is over, what the admin said once it is over, old errors of the server and the site, and accounts idle for 24 months (never one that owns a group others are in);
  * its names and predictions stay in its groups.
  */
 export async function cleanUp(env: Env, now: number = Date.now()): Promise<void> {
@@ -22,6 +22,7 @@ export async function cleanUp(env: Env, now: number = Date.now()): Promise<void>
     sql.prepare('DELETE FROM login_codes WHERE expires_at < ?1').bind(now),
     sql.prepare('DELETE FROM counters WHERE until < ?1').bind(now),
     sql.prepare('DELETE FROM site_state WHERE until < ?1').bind(now),
+    sql.prepare('DELETE FROM claps WHERE until < ?1').bind(now),
     sql.prepare('DELETE FROM server_errors WHERE last_at < ?1').bind(now - ERROR_DAYS * DAY_MS),
     sql.prepare('DELETE FROM device_errors WHERE last_at < ?1').bind(now - ERROR_DAYS * DAY_MS),
   ]);

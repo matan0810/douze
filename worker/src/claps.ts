@@ -1,17 +1,17 @@
-import { CLAPS_MAX, parseApplause } from '../../shared/claps';
+import { CLAPS_MAX, CLAPS_MS, parseApplause } from '../../shared/claps';
 import { allow, caller } from './auth';
 import type { Env } from './env';
 import { body, writer } from './groups';
 import { HttpError, json } from './http';
 import { all, first, int, text, type Sql } from './sql';
 
-/** Applause at the end of a final's ceremony: a total for each member, never who clapped. */
+/** Applause at the end of a final's ceremony: a total for each member while it lasts, never who clapped. */
 
 async function total(sql: Sql, groupId: string, year: number): Promise<Response> {
   const rows = await all(
     sql
-      .prepare('SELECT member_id, n FROM claps WHERE group_id = ?1 AND year = ?2')
-      .bind(groupId, year),
+      .prepare('SELECT member_id, n FROM claps WHERE group_id = ?1 AND year = ?2 AND until > ?3')
+      .bind(groupId, year, Date.now()),
   );
   return json({
     claps: Object.fromEntries(rows.map((row) => [text(row, 'member_id'), int(row, 'n')])),
@@ -48,16 +48,19 @@ export async function clap(
       .bind(year),
   );
   if (!over || int(over, 'n') === 0) throw new HttpError(404, 'No ceremony yet', 'not-found');
+  const now = Date.now();
   // Someone who left the group a moment ago is passed over: the row is made from the member.
   await sql.batch(
     to.map((member) =>
       sql
         .prepare(
-          `INSERT INTO claps (group_id, year, member_id, n)
-           SELECT group_id, ?2, id, ?3 FROM members WHERE id = ?4 AND group_id = ?1
-           ON CONFLICT (group_id, year, member_id) DO UPDATE SET n = MIN(n + excluded.n, ?5)`,
+          `INSERT INTO claps (group_id, year, member_id, n, until)
+           SELECT group_id, ?2, id, ?3, ?7 FROM members WHERE id = ?4 AND group_id = ?1
+           ON CONFLICT (group_id, year, member_id) DO UPDATE SET
+             n = MIN(CASE WHEN until > ?6 THEN n ELSE 0 END + excluded.n, ?5),
+             until = excluded.until`,
         )
-        .bind(groupId, year, n, member, CLAPS_MAX),
+        .bind(groupId, year, n, member, CLAPS_MAX, now, now + CLAPS_MS),
     ),
   );
   return total(sql, groupId, year);

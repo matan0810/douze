@@ -11,6 +11,8 @@ import { isJson, record } from './json';
 export const CLAPS_AT_ONCE = 20;
 /** Past this the count stands still: a cheer, not a contest of tapping. */
 export const CLAPS_MAX = 9999;
+/** Applause is over, and forgotten, this long after its last clap. */
+export const CLAPS_MS = 10 * 60 * 1000;
 
 /** How much each member got; whoever got none is not in it. */
 export type Claps = ReadonlyMap<string, number>;

@@ -1,6 +1,7 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { CLAPS_AT_ONCE, CLAPS_MAX, parseApplause, parseClaps } from '../../shared/claps';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CLAPS_AT_ONCE, CLAPS_MAX, CLAPS_MS, parseApplause, parseClaps } from '../../shared/claps';
 import { newId } from '../../shared/ids';
+import { cleanUp } from './cleanup';
 import { account, admin, call, create, env, joined, publishYear } from '../test/client';
 
 const final = ['albania', 'armenia', 'australia', 'austria'];
@@ -30,6 +31,7 @@ async function evening(over = true) {
 }
 
 describe('applause', () => {
+  afterEach(() => void vi.useRealTimers());
   let e: Awaited<ReturnType<typeof evening>>;
   beforeEach(async () => {
     e = await evening();
@@ -75,10 +77,27 @@ describe('applause', () => {
 
   it('stands still at its highest', async () => {
     env.DB.raw
-      .prepare('INSERT INTO claps (group_id, year, member_id, n) VALUES (?, 2027, ?, ?)')
-      .run(e.owner.group.id, e.me, CLAPS_MAX - 1);
+      .prepare('INSERT INTO claps (group_id, year, member_id, n, until) VALUES (?, 2027, ?, ?, ?)')
+      .run(e.owner.group.id, e.me, CLAPS_MAX - 1, Date.now() + CLAPS_MS);
     await e.clap(e.player.token, [e.me], 5);
     expect(await e.read(e.owner.token)).toEqual(new Map([[e.me, CLAPS_MAX]]));
+  });
+
+  it('lasts while people clap, and is forgotten soon after', async () => {
+    const start = Date.now();
+    const at = (ms: number) => vi.useFakeTimers({ now: start + ms, toFake: ['Date'] });
+    await e.clap(e.owner.token, [e.me], 3);
+    at(CLAPS_MS - 1000);
+    await e.clap(e.owner.token, [e.me], 2);
+    at(CLAPS_MS + 1000);
+    expect(await e.read(e.owner.token)).toEqual(new Map([[e.me, 5]]));
+    // Over: whoever watches later starts from none, even before the clean-up.
+    at(3 * CLAPS_MS);
+    expect(await e.read(e.owner.token)).toEqual(new Map());
+    await e.clap(e.owner.token, [e.me], 1);
+    expect(await e.read(e.owner.token)).toEqual(new Map([[e.me, 1]]));
+    await cleanUp(env, start + 5 * CLAPS_MS);
+    expect(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM claps').get()).toEqual({ n: 0 });
   });
 
   it('goes with the account it was for', async () => {
