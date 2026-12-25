@@ -650,9 +650,9 @@ async function main() {
   await page.goto(`${base}/admin`);
   const numbers = page.getByRole('region', { name: 'האתר במספרים' });
   await numbers.getByText('קבוצות', { exact: true }).waitFor();
-  await page.getByText('לא היו תקלות בשרת ב-90 הימים האחרונים.').waitFor();
+  await page.getByText('לא היו תקלות בשרת בשנה האחרונה.').waitFor();
   // The site fails on a device: the admin sees where, and never the error's own words.
-  await page.getByText('לא היו תקלות אצל המשתמשים ב-90 הימים האחרונים.').waitFor();
+  await page.getByText('לא היו תקלות אצל המשתמשים בשנה האחרונה.').waitFor();
   const reported = page.waitForResponse((r) => new URL(r.url()).pathname === '/errors');
   await page.evaluate((site) => {
     const error = new RangeError('private words');

@@ -1,5 +1,15 @@
 import { pathToFileURL } from 'node:url';
 import { FREE } from '../shared/free.ts';
+import {
+  ask,
+  CLOUDFLARE,
+  databaseUrl,
+  isJson,
+  issuesOf,
+  items,
+  openIssue,
+  query,
+} from './watch.ts';
 
 /**
  * How close is the site to what is free? Run by .github/workflows/usage.yml once a day: for
@@ -91,10 +101,6 @@ export function untold(lines: readonly Crossed[], issues: readonly Told[], now: 
   );
 }
 
-type Json = Record<string, unknown>;
-const isJson = (value: unknown): value is Json =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-const items = (value: unknown): Json[] => (Array.isArray(value) ? value.filter(isJson) : []);
 /** A number at a path of keys, where a list means its first item. */
 export function numberAt(value: unknown, ...path: string[]): number | undefined {
   let at: unknown = value;
@@ -105,18 +111,6 @@ export function numberAt(value: unknown, ...path: string[]): number | undefined 
   return typeof at === 'number' && Number.isFinite(at) ? at : undefined;
 }
 
-async function ask(url: string, token: string, body?: unknown): Promise<unknown> {
-  const response = await fetch(url, {
-    method: body === undefined ? 'GET' : 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    signal: AbortSignal.timeout(20_000),
-  });
-  if (!response.ok) throw new Error(`${new URL(url).pathname} answered ${response.status}`);
-  return response.json();
-}
-
-const CLOUDFLARE = 'https://api.cloudflare.com/client/v4';
 const DAY_QUERY = `query ($account: string!, $day: Date!, $start: Time!, $end: Time!) {
   viewer { accounts(filter: { accountTag: $account }) {
     workersInvocationsAdaptive(limit: 1, filter: { datetime_geq: $start, datetime_lt: $end }) {
@@ -147,21 +141,17 @@ async function yesterday(account: string, token: string): Promise<Usage['day']> 
 }
 
 async function measure(name: string, account: string, token: string): Promise<Usage> {
-  const databases = `${CLOUDFLARE}/accounts/${account}/d1/database`;
-  const list = await ask(`${databases}?name=${encodeURIComponent(name)}`, token);
-  const id = items(isJson(list) ? list.result : null).find((d) => d.name === name)?.uuid;
-  if (typeof id !== 'string') throw new Error(`No D1 database "${name}"`);
-  const sql = 'SELECT COUNT(*) AS n FROM groups';
+  const database = await databaseUrl(name, account, token);
   const [about, rows, day] = await Promise.all([
-    ask(`${databases}/${id}`, token),
-    ask(`${databases}/${id}/query`, token, { sql }),
+    ask(database, token),
+    query(database, token, 'SELECT COUNT(*) AS n FROM groups'),
     yesterday(account, token).catch((error: unknown) => {
       console.log(`::warning::No daily numbers: ${error instanceof Error ? error.message : ''}`);
       return undefined;
     }),
   ]);
   const databaseBytes = numberAt(about, 'result', 'file_size');
-  const groups = numberAt(rows, 'result', 'results', 'n');
+  const groups = numberAt(rows, 'n');
   if (databaseBytes === undefined || groups === undefined)
     throw new Error('Cloudflare answered in a shape this script does not know');
   return { groups, databaseBytes, day };
@@ -177,16 +167,15 @@ async function main() {
   console.log(JSON.stringify(usage));
   const lines = crossed(usage);
   if (!lines.length || !GH_TOKEN || !GH_REPO) return;
-  const issues = `https://api.github.com/repos/${GH_REPO}/issues`;
-  const told = items(await ask(`${issues}?labels=usage&state=all&per_page=100`, GH_TOKEN)).map(
-    (issue): Told => ({
-      title: String(issue.title),
-      open: issue.state === 'open',
-      createdAt: Date.parse(String(issue.created_at)),
-    }),
-  );
+  const told = items(
+    await ask(`${issuesOf(GH_REPO)}?labels=usage&state=all&per_page=100`, GH_TOKEN),
+  ).map((issue): Told => ({
+    title: String(issue.title),
+    open: issue.state === 'open',
+    createdAt: Date.parse(String(issue.created_at)),
+  }));
   for (const { title, body } of untold(lines, told, Date.now()))
-    await ask(issues, GH_TOKEN, { title, body, labels: ['usage'] });
+    await openIssue(GH_REPO, GH_TOKEN, { title, body, label: 'usage' });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

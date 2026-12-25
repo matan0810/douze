@@ -85,9 +85,9 @@ and the accounts, as set out below. No name from Google, no email and no interne
   and no prediction; a message and the song on stage, which anyone may read at `GET /site`; pausing new
   groups or sign-in; and handing a group to a member named by their account code, so the admin is
   never shown who is in it. That is in the group's own log too. The server's own failures are
-  counted by address shape and kind of error, with nothing about who met them, for 90 days.
+  counted by address shape and kind of error, with nothing about who met them, for a year.
 - **The site's failures on people's devices** (`shared/deviceErrors.ts`, `POST /errors`) are counted
-  for the admin for 90 days: the version, the screen, the kind (all from closed lists or exact forms)
+  for the admin for a year: the version, the screen, the kind (all from closed lists or exact forms)
   and the line and column in the published script. The error's words, the address, the device and the
   session are never sent. Anyone may report, since signing in can fail too: 20 an hour from one
   address, and at most 500 different failures kept.
@@ -122,6 +122,8 @@ and the accounts, as set out below. No name from Google, no email and no interne
 - **Measuring.** `usage.yml` reads, once a day and with the same token, the number of groups, the
   database's size and the account's daily totals, and opens issues with those numbers alone. The
   daily totals need _Account Analytics: Read_ on the token; without it that part is left out.
+  The same run reads the failures above and opens issues with those lines alone, stripped to plain
+  text; the repository is public, and there is nothing of a person in them.
 
 ## Threats and what answers them
 

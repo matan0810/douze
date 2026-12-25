@@ -19,6 +19,12 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 - When the site fails on someone's phone or computer, the admin sees it under _Health_: the screen, the kind
   of failure, the version and the place in the code. Never who, on what device, or what they wrote.
+- A new failure, of the site or of the server, opens an issue the next day, and in January and in July another
+  lists those not handled yet.
+
+### Changed
+
+- Failures are kept for a year, not 90 days.
 
 ## [0.13.1] - 2026-12-24
 

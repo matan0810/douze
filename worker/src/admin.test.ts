@@ -108,7 +108,7 @@ describe('the site as a whole', () => {
     expect(
       (await overview(await call('GET', '/admin', { token: boss.token }))).errors,
     ).toHaveLength(1);
-    await cleanUp(env, Date.now() + 91 * 24 * hour);
+    await cleanUp(env, Date.now() + 366 * 24 * hour);
     expect(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM server_errors').get()?.n).toBe(0);
   });
 });

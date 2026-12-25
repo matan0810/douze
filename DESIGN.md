@@ -224,8 +224,11 @@ the whole site is their group.
   - **A message to everyone**: one line of up to 120 characters at the top of every page but the
     ceremony and planning mode, for a day, 3, 7 or 30; English is optional. It goes by itself.
   - **Health**: the versions of the site and the server and when each was published, the size of the
-    database, and the failures of the last 90 days: the server's own, by address and kind, and the
+    database, and the failures of the last year: the server's own, by address and kind, and the
     site's on people's devices, by screen, kind, version and place in the published script.
+  - **Failures come to the owner** (`scripts/failures.ts`): once a day a workflow opens one issue for the
+    failures not told of before, and in January and in July another that lists the ones still open.
+    Closing an issue marks it handled. With no failures nothing is sent.
   - **Usage** is measured daily by a workflow (`scripts/usage.ts`), which opens an issue for each line
     crossed: 100, 250, 500, 1,000 and 1,500 groups, then every 100; and 50% and 80% of what is free
     (`shared/free.ts`) in requests, rows read and rows written a day, and in the database's size.

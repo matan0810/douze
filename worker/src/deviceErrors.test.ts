@@ -57,8 +57,8 @@ it('does not grow past its size, and still counts what it knows', async () => {
   expect(rows()).toContainEqual(expect.objectContaining({ place: '1:7', count: 2 }));
 });
 
-it('forgets a failure not seen for 90 days', async () => {
+it('forgets a failure not seen for a year', async () => {
   await report(failure);
-  await cleanUp(env, Date.now() + 91 * 24 * 60 * 60 * 1000);
+  await cleanUp(env, Date.now() + 366 * 24 * 60 * 60 * 1000);
   expect(rows()).toEqual([]);
 });

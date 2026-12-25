@@ -105,7 +105,8 @@ export interface ServerError {
 /** A failure of the site on people's devices, and how often. */
 export type CountedDeviceError = DeviceError & Pick<ServerError, 'count' | 'lastAt'>;
 export const ERRORS_SHOWN = 20;
-export const ERROR_DAYS = 90;
+/** Failures not seen for this long are deleted. */
+export const ERROR_DAYS = 365;
 
 export interface Overview {
   news: SiteNews;
