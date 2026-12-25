@@ -1219,15 +1219,33 @@ async function main() {
   await menu.getByRole('link', { name: 'הגדרות חשבון' }).click();
   await page.getByText('פעולות מסוכנות').click();
   await page.getByRole('button', { name: 'מחיקת החשבון שלי' }).click();
+  const asking = page.getByRole('dialog', { name: 'מחיקת החשבון שלי' });
+  const remove = asking.getByRole('button', { name: 'מחיקת החשבון שלי' });
+  const focused = await page.evaluate(() => document.activeElement?.textContent);
+  assert.equal(focused, 'ביטול', 'the safe button has the focus');
+  await asking.getByLabel('כדי לאשר').fill('מחי');
+  assert.ok(await remove.isDisabled(), 'not before the whole word');
+  await asking.getByLabel('כדי לאשר').fill(' מחיקה ');
   await settled(page);
-  await page.getByRole('button', { name: 'כן, למחוק' }).click();
+  // Without a server nothing is deleted, and the window says so.
+  await page.route('**/me', (route) =>
+    route.request().method() === 'DELETE' ? route.abort() : route.fallback(),
+  );
+  const logged = page.waitForEvent('console', (m) => /ERR_FAILED/.test(m.text()));
+  await remove.click();
+  await asking.getByRole('alert').filter({ hasText: 'שום דבר לא נמחק' }).waitFor();
+  await logged;
+  assert.match(problems.pop() ?? '', /ERR_FAILED/, 'the browser logs the failure made here');
+  await page.unroute('**/me');
+  await remove.click();
+  await page.getByText('החשבון נמחק').waitFor();
   await page.getByRole('button', { name: 'התחברות עם Google' }).waitFor();
   assert.equal(
     await page.evaluate(() => localStorage.getItem('eurorank:session')),
     null,
     'the session is gone from the device',
   );
-  step('groups: the group is deleted by typing its name, then the account, and the site closes');
+  step('groups: the group is deleted, then the account by typing the word, and the site closes');
 
   // The privacy page the owner's sites share, each language to its half.
   const privacy = 'https://matan0810.github.io/privacy.html';

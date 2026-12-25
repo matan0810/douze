@@ -14,8 +14,7 @@
   gap: 12px;
 }
 
-.section p,
-.confirm p {
+.section p {
   margin: 0;
 }
 
@@ -29,12 +28,38 @@
   text-underline-offset: 4px;
 }
 
-.confirm {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.form {
+  display: grid;
+  gap: 16px;
 }
 
-.confirm p {
-  flex-basis: 100%;
+.form p,
+.form ul {
+  margin: 0;
+}
+
+.form h3 {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.form ul {
+  padding-inline-start: 20px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.form .error {
+  color: var(--piece-coral);
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
 }

@@ -345,6 +345,13 @@ button:disabled {
   filter: none;
 }
 
+/* What cannot be undone. */
+.btn-danger {
+  --key-shadow: #8f2f35;
+  background: var(--piece-coral);
+  color: var(--velvet);
+}
+
 /* A step back or a reset: words only. */
 .btn-quiet {
   box-shadow: none;

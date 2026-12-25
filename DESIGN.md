@@ -212,6 +212,10 @@ the whole site is their group.
   - **What cannot be undone has one marked place** (the owner, 2026-12-24): a closed "dangerous
     actions" area on its page: deleting the account (account settings), deleting a group (the
     group's page), and correcting an entered result or taking a year back (the admin's year).
+  - **Deleting the account** follows the procedure all the owner's sites share (issue #14): a red
+    button opens a window with what is deleted and what stays; _Cancel_ has the focus, and the red
+    button waits for the word (_מחיקה_, _delete_; spaces around it and capitals do not matter).
+    It is done at once; when it fails nothing is deleted, and the window says so and why.
   - A year published by mistake can be taken back while nobody has predicted it. The log lists
     what was done.
   - **Which years a group plays**: those still open when the group was made, and those it has

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import type { Piece } from '../domain/pieces';
 import { useI18n } from '../i18n/context';
 import { Icon } from './Icon';
@@ -14,6 +14,8 @@ interface Props {
   wide?: boolean;
   /** A player's card: lit in their colour, and a sheet from the foot of a phone's screen. */
   piece?: Piece;
+  /** What has the focus when it opens, where the first button is not the safe one. */
+  focus?: RefObject<HTMLElement | null>;
   children: ReactNode;
 }
 
@@ -21,16 +23,29 @@ interface Props {
  * The browser's own modal <dialog>: focus is trapped, Esc closes it and focus returns to
  * the opener, with no code of ours. A click on the backdrop closes it too.
  */
-export function Dialog({ open, onClose, label, header, footer, wide, piece, children }: Props) {
+export function Dialog({
+  open,
+  onClose,
+  label,
+  header,
+  footer,
+  wide,
+  piece,
+  focus,
+  children,
+}: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const { t } = useI18n();
 
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) {
+      dialog.showModal();
+      focus?.current?.focus();
+    }
     if (!open && dialog.open) dialog.close();
-  }, [open]);
+  }, [open, focus]);
 
   return (
     <dialog

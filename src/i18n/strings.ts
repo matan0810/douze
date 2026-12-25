@@ -504,13 +504,29 @@ const he = {
     failed: 'ההתחברות לא הצליחה. נסו שוב.',
     unavailable: 'ההתחברות עוד לא מוגדרת באתר הזה.',
     paused: 'ההתחברות סגורה לזמן קצר. נסו שוב מאוחר יותר.',
-    delete: 'מחיקת החשבון שלי',
-    deleteYes: 'כן, למחוק',
-    deleteWarning: 'מחיקת החשבון אינה הפיכה.',
-    deleteConfirm:
-      'למחוק את החשבון, ההתחברויות, קבוצות שאתם לבד בהן ואת מקומכם בשאר הקבוצות, כולל הניחושים? אי אפשר לבטל.',
-    deleted: 'החשבון נמחק',
     out: 'התנתקות',
+  },
+  deleteAccount: {
+    title: 'מחיקת החשבון שלי',
+    warning: 'מחיקת החשבון אינה הפיכה.',
+    intro: 'החשבון יימחק מיד, וכל המכשירים שמחוברים אליו יתנתקו. אי אפשר לשחזר.',
+    goes: 'מה יימחק',
+    goesList: [
+      'החשבון וכל ההתחברויות שלו',
+      'השם והניחושים שלכם בכל הקבוצות, מכל השנים',
+      'קבוצות שאתם לבד בהן',
+    ],
+    stays: 'מה יישאר',
+    staysList: [
+      'קבוצות שיש בהן עוד אנשים, עם הניחושים שלהם',
+      'השם שלכם ביומן הפעולות של קבוצות כאלה, עד שהרישומים שם נמחקים',
+    ],
+    word: 'מחיקה',
+    typeWord: (word: string) => `כדי לאשר, כתבו "${word}":`,
+    failed: 'המחיקה לא הצליחה, ושום דבר לא נמחק. נסו שוב.',
+    signedOut: 'ההתחברות כבר לא בתוקף, ושום דבר לא נמחק עכשיו. כדי למחוק, התחברו שוב.',
+    ownerStays: 'פתחתם קבוצה שיש בה עוד אנשים. מחקו אותה קודם, בדף הקבוצה. שום דבר לא נמחק.',
+    done: 'החשבון נמחק',
   },
   privacy: 'פרטיות',
   join: {
@@ -1276,13 +1292,32 @@ const en: Strings = {
     failed: 'Signing in did not work. Try again.',
     unavailable: 'Sign-in is not set up on this site yet.',
     paused: 'Signing in is closed for a while. Try again later.',
-    delete: 'Delete my account',
-    deleteYes: 'Yes, delete',
-    deleteWarning: 'Deleting the account cannot be undone.',
-    deleteConfirm:
-      'Delete the account, its sign-ins, groups you are alone in and your place in the other groups, with your predictions? This cannot be undone.',
-    deleted: 'The account was deleted',
     out: 'Sign out',
+  },
+  deleteAccount: {
+    title: 'Delete my account',
+    warning: 'Deleting the account cannot be undone.',
+    intro:
+      'The account is deleted at once, and every device signed in to it is signed out. This cannot be undone.',
+    goes: 'What is deleted',
+    goesList: [
+      'The account and all its sign-ins',
+      'Your name and predictions in every group, from every year',
+      'Groups you are alone in',
+    ],
+    stays: 'What stays',
+    staysList: [
+      'Groups with other people in them, with their predictions',
+      "Your name in those groups' logs, until the entries there are deleted",
+    ],
+    word: 'delete',
+    typeWord: (word: string) => `To confirm, type "${word}":`,
+    failed: 'Deleting did not work, and nothing was deleted. Try again.',
+    signedOut:
+      'You are no longer signed in, and nothing was deleted now. To delete, sign in again.',
+    ownerStays:
+      'You opened a group with other people in it. Delete it first, on its page. Nothing was deleted.',
+    done: 'The account was deleted',
   },
   privacy: 'Privacy',
   join: {
