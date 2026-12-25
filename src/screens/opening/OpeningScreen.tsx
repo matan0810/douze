@@ -10,8 +10,8 @@ import { SignInButton } from '../groups/SignInButton';
 import styles from './OpeningScreen.module.css';
 
 /**
- * What the ball turns to while nobody is in yet: the country the device is in, or the ball
- * itself where that is not one of the contest's; then all the others, in a new order each visit.
+ * What the ball turns to while nobody is in yet: first itself, then the country the device is
+ * in, if it is one of the contest's, then all the others, in a new order each visit.
  */
 function turnsHere(): Show[] {
   const home = countryOfZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
@@ -19,7 +19,7 @@ function turnsHere(): Show[] {
     const code = countryById.get(id)?.code;
     return code ? [{ kind: 'flag', code }] : [];
   });
-  return home ? flags : [{ kind: 'brand' }, ...flags];
+  return [{ kind: 'brand' }, ...flags];
 }
 const EACH = 3200;
 
