@@ -20,9 +20,14 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 - _Delete my account_ opens a window that says what is deleted and what stays, and deletes only after
   the word "delete" is typed. The button is red, and when deleting does not work the window says so
   and that nothing was deleted.
+- _Privacy_ opens in a window over the site instead of leaving it, and appears once on a page, in the
+  footer.
+- The ball on the opening page starts with the flag of the country you are in, then goes through all
+  the countries, in a new order every visit.
 
 ### Fixed
 
+- The ball in the name, and the flags, can no longer be dragged off the page as pictures.
 - A dress rehearsal asked to end level sometimes ended with one champion, about once in 150.
 
 ## [0.13.2] - 2026-12-25

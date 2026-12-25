@@ -147,7 +147,9 @@ order is published.
 the whole site is their group.
 
 - **Signed out** there is one opening page at every address, with the sign-in button; nothing of
-  the game shows. Only an invitation and the way back from Google open without
+  the game shows. The ball opens on the country the device is in, by its time zone (asked of
+  nobody and sent nowhere; `homeCountry.ts`), or on itself outside the contest's countries; then
+  every other country of the catalogue takes a turn, in a new order each visit. Only an invitation and the way back from Google open without
   signing in. After signing in, the person is where they were headed.
 - **Signed in, in no group**: opening a group, or asking for an invitation, at every address.
 - **The bar**: the name; the group on show (with several, a tap offers the others, and the
@@ -400,7 +402,7 @@ the whole site is their group.
 - **Groups**: a group is the people who play together,
   each signed in with their own Google account, from any device (the template's `SERVER.md`,
   "Sign-in"; the site keeps no password, and the Worker keeps no name and no email, only a
-  keyed hash of Google's id). The footer's _Privacy_ leads to the privacy page the owner's sites share; _Delete my account_ in
+  keyed hash of Google's id). The footer's _Privacy_, the one place it is, opens the privacy page the owner's sites share in a window (`PrivacyLink.tsx`); _Delete my account_ in
   the account settings removes it (an owner of a group others are in deletes that first).
   _Sign in with Google_ is the first step of everything here: the site only sends the person
   to Google and back. _My groups_ lists the groups the account is in, on any device, and opens
