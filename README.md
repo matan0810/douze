@@ -18,26 +18,26 @@ Live at https://matan0810.github.io/douze.
 
 ## Layout
 
-| Path                     | What                                                                                                              |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `src/domain/`            | Scoring, data checks, games, statistics, addresses: no UI                                                         |
-| `shared/`                | What the site and the Worker both use: limits, roles, secrets, names (no DOM, no Worker APIs)                     |
-| `worker/`                | The Cloudflare Worker: `npm run worker:dev`, deployed by `deploy-worker.yml` (issue #1)                           |
-| `src/data/`              | Countries, players, and one file per year in `editions/`                                                          |
-| `src/state/`             | The account, the group on show, and what this device keeps                                                        |
-| `src/net/`               | Calls to the server, each answer parsed                                                                           |
-| `src/screens/`           | One folder per screen: home, results, semi, season, plan, reveal, stats, groups, groupYear, admin, …              |
-| `src/picker/`            | Building a ranking: search, keyboard, drag                                                                        |
-| `src/stage/`             | The mirror ball behind every page, and the players' own balls                                                     |
-| `src/ui/`, `src/layout/` | Shared pieces: flags, dialog, titles, the bar                                                                     |
-| `src/export/`            | The table as an image, downloads                                                                                  |
-| `src/i18n/`              | Hebrew and English strings                                                                                        |
-| `src/styles/`            | Tokens and the shared forms of the look; the bundled font                                                         |
-| `public/flags/`          | A flag for every country (`node scripts/flags.ts` draws them)                                                     |
-| `public/brand/`          | The mirror ball, icons and the card (`node scripts/brand.ts`)                                                     |
-| `scripts/`               | Version bump, CHANGELOG helpers, release plan, flags, daily usage                                                 |
-| `tests/e2e/`             | Browser test (`smoke.mjs`): every screen and flow, desktop and phone, both languages; `api.mjs` the Worker for it |
-| `.github/workflows/`     | `checks.yml`, `ci.yml` (branches), `deploy.yml` (Pages), `deploy-worker.yml`, `usage.yml` (daily)                 |
+| Path                     | What                                                                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `src/domain/`            | Scoring, data checks, games, statistics, addresses: no UI                                                                |
+| `shared/`                | What the site and the Worker both use: limits, roles, secrets, names (no DOM, no Worker APIs)                            |
+| `worker/`                | The Cloudflare Worker: `npm run worker:dev`, deployed by `deploy-worker.yml` (issue #1)                                  |
+| `src/data/`              | Countries, players, and one file per year in `editions/`                                                                 |
+| `src/state/`             | The account, the group on show, and what this device keeps                                                               |
+| `src/net/`               | Calls to the server, each answer parsed                                                                                  |
+| `src/screens/`           | One folder per screen: home, results, semi, season, plan, reveal, stats, groups, groupYear, admin, …                     |
+| `src/picker/`            | Building a ranking: search, keyboard, drag                                                                               |
+| `src/stage/`             | The mirror ball behind every page, and the players' own balls                                                            |
+| `src/ui/`, `src/layout/` | Shared pieces: flags, dialog, titles, the bar                                                                            |
+| `src/export/`            | The table as an image, downloads                                                                                         |
+| `src/i18n/`              | Hebrew and English strings                                                                                               |
+| `src/styles/`            | Tokens and the shared forms of the look; the bundled font                                                                |
+| `public/flags/`          | A flag for every country (`node scripts/flags.ts` draws them)                                                            |
+| `public/brand/`          | The mirror ball, icons and the card (`node scripts/brand.ts`)                                                            |
+| `scripts/`               | Version bump, CHANGELOG helpers, release plan, flags, daily usage                                                        |
+| `tests/e2e/`             | Browser test (`smoke.mjs`): every screen and flow, desktop and phone, both languages; `api.mjs` the Worker for it        |
+| `.github/workflows/`     | `checks.yml`, `ci.yml` (branches), `deploy.yml` (Pages), `deploy-worker.yml`, `usage.yml` (daily), `uptime.yml` (weekly) |
 
 ## The server
 

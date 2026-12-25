@@ -32,10 +32,17 @@ import {
   withdraw,
 } from './official';
 import { readSite } from './site';
+import { first } from './sql';
 import { listYears, moveEntries, readGames, readYear, saveEntry, setOptions } from './years';
 
 /** The service's name, as the health address reports it. */
 export const SERVICE = 'douze-api';
+
+/** The Worker answers, and so does its database, with its tables in place. */
+async function health(env: Env): Promise<Response> {
+  await first(env.DB.prepare('SELECT COUNT(*) AS n FROM sign_ins'));
+  return json({ ok: true, service: SERVICE, version: env.VERSION });
+}
 
 type Handler = (request: Request, env: Env, ids: string[]) => Promise<Response>;
 
@@ -51,7 +58,7 @@ function yearStage(year = '', stage = ''): [number, Stage] {
  * checked before any handler runs. Anything else is a 404: deny by default.
  */
 const ROUTES: [method: string, path: string, run: Handler][] = [
-  ['GET', '/health', async (_, e) => json({ ok: true, service: SERVICE, version: e.VERSION })],
+  ['GET', '/health', (_, e) => health(e)],
   // What the admin tells everyone: the message, and the song on stage.
   ['GET', '/site', (_, e) => readSite(e)],
   // The site failed on someone's device: a count for the admin, open to anyone.

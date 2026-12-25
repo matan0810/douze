@@ -25,6 +25,16 @@ describe('the health address', () => {
     expect(headers.get('Referrer-Policy')).toBe('no-referrer');
   });
 
+  it('is not well while the database is not', async () => {
+    const broken: Env = { ...env, DB: testDatabase() };
+    broken.DB.prepare = () => {
+      throw new Error('no database');
+    };
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const answer = await handle(new Request('https://api.test/health'), broken);
+    expect(answer.status).toBe(500);
+  });
+
   it('refuses a method it does not take', async () => {
     expect((await call('/health', { method: 'POST' })).status).toBe(405);
   });

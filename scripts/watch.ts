@@ -1,4 +1,4 @@
-/** What the daily checks share (`usage.ts`, `failures.ts`): asking Cloudflare and GitHub. */
+/** What the scheduled checks share (`usage.ts`, `failures.ts`, `uptime.ts`): asking Cloudflare and GitHub. */
 export type Json = Record<string, unknown>;
 
 export const isJson = (value: unknown): value is Json =>
@@ -8,9 +8,14 @@ export const items = (value: unknown): Json[] => (Array.isArray(value) ? value.f
 
 export const CLOUDFLARE = 'https://api.cloudflare.com/client/v4';
 
-export async function ask(url: string, token: string, body?: unknown): Promise<unknown> {
+export async function ask(
+  url: string,
+  token: string,
+  body?: unknown,
+  method = body === undefined ? 'GET' : 'POST',
+): Promise<unknown> {
   const response = await fetch(url, {
-    method: body === undefined ? 'GET' : 'POST',
+    method,
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     signal: AbortSignal.timeout(20_000),
