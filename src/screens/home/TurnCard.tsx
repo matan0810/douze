@@ -24,11 +24,6 @@ export function TurnCard({ source }: { source: GroupGames }) {
     year: number = turn.year,
   ) => (
     <section className={styles.turn}>
-      {link && (
-        <a className={`stage-cta ${styles.go}`} href={link.href}>
-          {link.label}
-        </a>
-      )}
       <div className={styles.words}>
         <Countdown />
         <h2 className={styles.title}>{title}</h2>
@@ -41,6 +36,11 @@ export function TurnCard({ source }: { source: GroupGames }) {
           {text}
         </p>
       </div>
+      {link && (
+        <a className={`stage-cta ${styles.go}`} href={link.href}>
+          {link.label}
+        </a>
+      )}
     </section>
   );
   if (waiting !== undefined)

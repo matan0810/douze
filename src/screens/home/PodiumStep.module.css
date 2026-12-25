@@ -1,0 +1,208 @@
+/* The podium's height is what the stage leaves it (`.columns`, a size container): the first step
+   takes what its ball leaves, and the others are a share of it. */
+.column {
+  --first: calc(100cqh - var(--first-ball) - 8px);
+
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.at1 {
+  --step: var(--first);
+
+  order: 2;
+  z-index: 1;
+  flex-grow: 1.1;
+}
+
+.at2 {
+  --step: calc(var(--first) * 0.78);
+
+  order: 1;
+}
+
+.at3 {
+  --step: calc(var(--first) * 0.64);
+
+  order: 3;
+}
+
+/* Their light, from above the stage down to the step. */
+.column::before {
+  position: absolute;
+  z-index: -1;
+  inset: calc(100% - 100cqh - 70px) -8% var(--step);
+  background: linear-gradient(transparent, color-mix(in srgb, var(--pc) 75%, transparent));
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  content: '';
+  animation: light 0.6s 0.55s ease-out backwards;
+}
+
+.player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  height: var(--step);
+  /* The ball stands in the middle of the top, not on its edge. */
+  margin-block-start: 6px;
+  padding-block-start: 14px;
+  background: linear-gradient(
+    color-mix(in srgb, var(--pc) 74%, var(--night)),
+    color-mix(in srgb, var(--pc) 30%, var(--night)) 70%,
+    color-mix(in srgb, var(--pc) 14%, var(--night))
+  );
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 55%),
+    inset 1px 0 0 rgb(255 255 255 / 10%);
+  text-align: center;
+  animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+/* The first rises last, and its edge is gold. */
+.at1 .step {
+  box-shadow:
+    inset 0 3px 0 var(--gold),
+    0 0 60px color-mix(in srgb, var(--pc) 45%, transparent);
+  animation-delay: 0.2s;
+}
+
+.at2 .step {
+  animation-delay: 0.1s;
+}
+
+/* The top of the step, lit where the light lands. */
+.step::before {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline: 0;
+  height: 20px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--pc) 35%, #fff),
+    color-mix(in srgb, var(--pc) 82%, var(--night))
+  );
+  clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%);
+  content: '';
+}
+
+/* Beside the first, only the outer side is seen going back: here on the right. */
+.at2 .step::before,
+.at3 .step::before {
+  clip-path: polygon(0 0, 88% 0, 100% 100%, 0 100%);
+}
+
+.at3 .step::before,
+[dir='ltr'] .at2 .step::before {
+  transform: scaleX(-1);
+}
+
+[dir='ltr'] .at3 .step::before {
+  transform: none;
+}
+
+.player > canvas {
+  z-index: 1;
+}
+
+.name {
+  overflow: hidden;
+  flex: none;
+  max-width: 92%;
+  font-family: var(--font-stage);
+  font-size: 2.1rem;
+  font-weight: 700;
+  line-height: 1.05;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.at1 .name {
+  font-size: 2.7rem;
+}
+
+.number {
+  position: absolute;
+  inset-block-end: 4px;
+  color: rgb(255 255 255 / 40%);
+  font-family: var(--font-stage);
+  font-size: min(16cqh, 4.4rem);
+  font-weight: 700;
+  line-height: 0.85;
+}
+
+.gold {
+  color: var(--gold);
+  font-size: min(22cqh, 6.4rem);
+}
+
+.silver {
+  color: var(--silver);
+}
+
+.bronze {
+  color: var(--bronze);
+}
+
+/* The third's flags and its number do not both fit until the podium is high. */
+@container (max-height: 420px) {
+  .at3 .step:has(img) .number {
+    display: none;
+  }
+}
+
+/* A lower podium: smaller names, and steps closer in height, so the third keeps its words. */
+@container (max-height: 320px) {
+  .at2 {
+    --step: calc(var(--first) * 0.85);
+  }
+
+  .at3 {
+    --step: calc(var(--first) * 0.72);
+  }
+
+  .step {
+    padding-block-start: 8px;
+  }
+
+  .name {
+    font-size: 1.6rem;
+  }
+
+  .at1 .name {
+    font-size: 2rem;
+  }
+
+  .at2 .step:has(img) .number {
+    display: none;
+  }
+}
+
+@container (max-height: 255px) {
+  .number {
+    display: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    height: 0;
+  }
+}
+
+@keyframes light {
+  from {
+    opacity: 0;
+  }
+}

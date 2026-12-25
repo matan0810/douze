@@ -1,38 +1,42 @@
+/* It takes all the height the stage has left, so there is never a gap under it. */
 .podium {
-  width: 100%;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: min(100%, 620px);
 }
 
+.room {
+  position: relative;
+  flex: 1;
+  min-height: 240px;
+}
+
+/* Laid over its room, so that its height is settled when the steps ask for it. */
 .columns {
+  position: absolute;
+  isolation: isolate;
+  inset: 0;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
+  container-type: size;
 }
 
-/* The first in the middle; read, and moved through by keyboard, in their order. */
-.at1 {
-  order: 2;
-}
-
-.at2 {
-  order: 1;
-}
-
-.at3 {
-  order: 3;
-}
-
-.name {
-  overflow: hidden;
-  max-width: 74%;
-  font-size: 1.15rem;
-  font-weight: 800;
-  line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+/* The floor it stands on. */
+.columns::after {
+  position: absolute;
+  z-index: 2;
+  inset-block-end: -1px;
+  inset-inline: -4%;
+  height: 2px;
+  background: var(--brand);
+  box-shadow: 0 0 26px 5px rgb(192 132 252 / 45%);
+  mask: linear-gradient(90deg, transparent, #000 15% 85%, transparent);
+  content: '';
 }
 
 .what {
@@ -80,7 +84,7 @@
   justify-content: center;
   gap: 18px 14px;
   width: 100%;
-  margin: 0;
+  margin: auto 0;
   padding: 0;
   list-style: none;
 }
@@ -90,7 +94,8 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  width: 88px;
+  min-width: 88px;
+  max-width: 110px;
   overflow-wrap: anywhere;
   font-size: 0.95rem;
   font-weight: 700;
