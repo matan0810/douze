@@ -29,7 +29,7 @@ export async function run(site) {
   await page.getByText('אתם עוד לא בקבוצה').waitFor();
   assert.equal(await page.getByRole('navigation').count(), 0, 'in no group, there are no screens');
   await page.getByLabel('שם הקבוצה').fill('החברים');
-  await page.getByLabel('השם שלך בקבוצה').fill('מתן');
+  await page.getByLabel('הכינוי שלך בקבוצה').fill('מתן');
   await page.getByRole('button', { name: 'פתיחה' }).click();
   await page.getByRole('heading', { level: 1, name: 'החברים' }).waitFor();
   const bar = page.getByRole('banner');
@@ -52,7 +52,7 @@ export async function run(site) {
   await atHash(page, '#/groups');
   assert.equal(await menu.count(), 0, 'a choice closes the menu');
   await page.getByLabel('שם הקבוצה').fill('המשרד');
-  await page.getByLabel('השם שלך בקבוצה').fill('מתן');
+  await page.getByLabel('הכינוי שלך בקבוצה').fill('מתן');
   await page.getByRole('button', { name: 'פתיחה' }).click();
   await pill(page, 'המשרד').click();
   await menu.getByRole('button', { name: 'החברים' }).click();

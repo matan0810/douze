@@ -17,14 +17,20 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ### Added
 
-- A group can be handed over: whoever has it offers it to another player, from _⋯_ beside their name, and it
-  passes once they accept on the group's page.
+- A manager can add someone who has not signed in, by a nickname alone. They choose it when they come in
+  with the invitation.
 - A manager can take a player out of the group. Their predictions stay in the tables.
+- The settings say when an unused account is deleted.
+
+### Changed
+
+- An account is deleted after 8 years without use, not 24 months.
+- A group whose owner's account was deleted that way passes to a manager, or with none to another player.
+  Until now such an account was kept for good.
+- A player's name in a group is called a nickname.
 
 ### Fixed
 
-- A group whose owner has not signed in for two years passes to a manager, or to the player who has been in
-  it longest. Until now the owner's account was kept for good.
 - When two people claimed one name at the same moment, the second took it from the first.
 
 ## [0.14.0] - 2026-12-26

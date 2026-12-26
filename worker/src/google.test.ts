@@ -14,6 +14,7 @@ import { codeOf, finish, lastTokenRequest, ok, SITE, start, withGoogle } from '.
 import { handle } from './app';
 import { forgetAccount } from './account';
 import { cleanUp } from './cleanup';
+import { IDLE_ACCOUNT_MS } from './idle';
 import { challenge } from './google';
 
 const collect = async (answer: Response) => {
@@ -232,7 +233,7 @@ describe('deleting what has had its time', () => {
     const live = await create('חיה', 'אני');
     const idle = await create('ישנה', 'אחר');
     const now = Date.now();
-    const old = now - 800 * 24 * 60 * 60 * 1000;
+    const old = now - IDLE_ACCOUNT_MS - 1;
     env.DB.raw.prepare('UPDATE accounts SET last_seen_at = ? WHERE id = ?').run(old, idle.account);
     env.DB.raw
       .prepare('UPDATE sessions SET expires_at = ? WHERE account_id = ?')
@@ -266,7 +267,7 @@ describe('deleting what has had its time', () => {
     const now = Date.now();
     env.DB.raw
       .prepare('UPDATE accounts SET last_seen_at = ? WHERE id = ?')
-      .run(now - 800 * 24 * 60 * 60 * 1000, adi.account);
+      .run(now - IDLE_ACCOUNT_MS - 1, adi.account);
     await cleanUp(env, now);
     expect(
       env.DB.raw.prepare('SELECT COUNT(*) AS n FROM accounts WHERE id = ?').get(adi.account),
@@ -275,42 +276,82 @@ describe('deleting what has had its time', () => {
     expect(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM predictions').get()).toEqual({ n: 1 });
   });
 
-  it("passes an idle owner's group to an admin, or to whoever has been in it longest", async () => {
+  const leaveIdle = (id: string, now: number) =>
+    env.DB.raw
+      .prepare('UPDATE accounts SET last_seen_at = ? WHERE id = ?')
+      .run(now - IDLE_ACCOUNT_MS - 1, id);
+  const count = (table: 'accounts' | 'groups' | 'predictions') =>
+    env.DB.raw.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get()?.n;
+
+  it('waits eight whole years', async () => {
+    const made = await create();
+    const now = Date.UTC(2034, 11, 26);
+    const seen = (at: number) =>
+      env.DB.raw.prepare('UPDATE accounts SET last_seen_at = ? WHERE id = ?').run(at, made.account);
+    seen(Date.UTC(2026, 11, 26));
+    await cleanUp(env, now);
+    expect(count('accounts')).toBe(1);
+    seen(Date.UTC(2026, 11, 25));
+    await cleanUp(env, now);
+    expect(count('accounts')).toBe(0);
+  });
+
+  it("never forgets the site's admin", async () => {
+    const who = await admin();
     const now = Date.now();
-    const idle = (id: string) =>
-      env.DB.raw
-        .prepare('UPDATE accounts SET last_seen_at = ? WHERE id = ?')
-        .run(now - 800 * 24 * 60 * 60 * 1000, id);
+    leaveIdle(who.id, now);
+    await cleanUp(env, now);
+    expect(count('accounts')).toBe(1);
+  });
+
+  it("passes an idle owner's group to an admin, then to whoever is signed in, then deletes it", async () => {
+    const now = Date.now();
     const made = await create();
     const path = `/groups/${made.group.id}`;
     addPrediction(made.group.id, made.group.me.id);
     const adi = await joined(made.group.id, made.invite, 'עדי');
     const ori = await joined(made.group.id, made.invite, 'אורי');
+    await call('POST', `${path}/members`, { token: made.token, body: { name: 'סבתא' } });
     await call('PUT', `${path}/members/${ori.group.me.id}/role`, {
       token: made.token,
       body: { role: 'admin' },
     });
     const roles = () =>
       env.DB.raw
-        .prepare(
-          'SELECT name, role, account_id IS NULL AS free FROM members ORDER BY joined_at, id',
-        )
+        .prepare('SELECT name, role, account_id IS NULL AS free FROM members')
         .all()
         .map((m) => `${String(m.name)} ${String(m.role)} ${String(m.free)}`)
         .sort();
 
-    idle(made.account);
+    leaveIdle(made.account, now);
     await cleanUp(env, now);
-    expect(roles()).toEqual(['אורי owner 0', 'מתן member 1', 'עדי member 0'].sort());
-    idle(ori.account);
+    expect(roles()).toEqual(['אורי owner 0', 'מתן member 1', 'סבתא member 1', 'עדי member 0']);
+    expect(count('predictions')).toBe(1);
+    leaveIdle(ori.account, now);
     await cleanUp(env, now);
-    expect(roles()).toEqual(['מתן member 1', 'עדי owner 0'].sort());
-    // Nobody signed in is left to have it: the group and what was predicted stay, whole.
-    idle(adi.account);
+    // The admin never predicted, so nothing of theirs has to stay.
+    expect(roles()).toEqual(['מתן member 1', 'סבתא member 1', 'עדי owner 0']);
+    leaveIdle(adi.account, now);
     await cleanUp(env, now);
-    expect(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM accounts').get()).toEqual({ n: 0 });
-    expect(roles()).toEqual(['מתן member 1']);
-    expect(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM predictions').get()).toEqual({ n: 1 });
+    expect([count('accounts'), count('groups'), count('predictions')]).toEqual([0, 0, 0]);
+  });
+
+  it('picks among the players at random', async () => {
+    const heirs = new Set<unknown>();
+    for (let i = 0; i < 30; i++) {
+      const made = await create(`קבוצה ${i}`);
+      await joined(made.group.id, made.invite, 'עדי');
+      await joined(made.group.id, made.invite, 'אורי');
+      const now = Date.now();
+      leaveIdle(made.account, now);
+      await cleanUp(env, now);
+      heirs.add(
+        env.DB.raw
+          .prepare("SELECT name FROM members WHERE group_id = ? AND role = 'owner'")
+          .get(made.group.id)?.name,
+      );
+    }
+    expect([...heirs].sort()).toEqual(['אורי', 'עדי']);
   });
 });
 

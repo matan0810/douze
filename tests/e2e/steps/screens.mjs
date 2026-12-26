@@ -51,7 +51,7 @@ export async function run(site) {
   await accessible(noa, 'the opening page');
   await signIn(noa, 'noa@example.test', 'נועה');
   await noa.getByLabel('שם הקבוצה').fill('קבוצה עם שם ארוך במיוחד');
-  await noa.getByLabel('השם שלך בקבוצה').fill('נועה');
+  await noa.getByLabel('הכינוי שלך בקבוצה').fill('נועה');
   await noa.getByRole('button', { name: 'פתיחה' }).click();
   await noa.getByRole('link', { name: 'הניחוש שלי' }).waitFor();
   const storageState = await first.storageState();
@@ -65,7 +65,7 @@ export async function run(site) {
   await signIn(gal, 'gal@example.test', 'גל');
   await gal.getByRole('button', { name: 'לבד' }).click();
   assert.equal(await gal.getByLabel('שם הקבוצה').count(), 0);
-  await gal.getByLabel('השם שלך').fill('גל');
+  await gal.getByLabel('הכינוי שלך').fill('גל');
   await noOverflow(gal, 'opening a game alone on a phone');
   await gal.getByRole('button', { name: 'מתחילים לנחש' }).click();
   await atHash(gal, '#/mine');

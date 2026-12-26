@@ -283,7 +283,7 @@ the whole site is their group.
   looked at: about 120 requests an hour for each phone, of the server's free 100,000 a day. A song
   nobody moved on from ends after an hour, and the songs end when the final closes.
 - **Two roles** in words: whoever opened the group and whoever they named are both _managers_,
-  the rest _players_. Only the opener, or whoever they handed the group to, names managers, renews the link and deletes the group;
+  the rest _players_. Only the opener, or whoever the group passed to, names managers, renews the link and deletes the group;
   below they are the _owner_ and the _admins_, as the server calls them.
 
 - **Results** (per final), read only. The champion's ball fills the stage, with their points;
@@ -436,7 +436,7 @@ the whole site is their group.
   each signed in with their own Google account, from any device (the template's `SERVER.md`,
   "Sign-in"; the site keeps no password, and the Worker keeps no name and no email, only a
   keyed hash of Google's id). The footer's _Privacy_, the one place it is, opens the privacy page the owner's sites share in a window (`PrivacyLink.tsx`); _Delete my account_ in
-  the settings removes it (an owner of a group others are in hands it over or deletes it first).
+  the settings removes it (an owner of a group others are in deletes that first).
   _Sign in with Google_ is the first step of everything here: the site only sends the person
   to Google and back. _My groups_ lists the groups the account is in, on any device, and opens
   a new one with a name for it and one's own. Someone on their own is a group of one (issue #5): _On my
@@ -450,18 +450,21 @@ the whole site is their group.
   can send or copy it, from any device; a new link ends the old one), and what each role may do:
   - the owner names and removes _admins_, renews the link and deletes the group, typing
     its name to confirm;
-  - the owner _hands the group over_ in two steps (`worker/src/handover.ts`; the owner's standard,
-    2026-12-26): they offer it to someone signed in, who accepts it on the group's page. Until then
-    either can call it off. The old owner stays an admin;
   - an admin _frees_ a player's name (a wrong claim: its person can claim it again), _takes_ a
-    player _out_, and reads the _log_: who joined, claimed, left, was named, freed or taken out, and
-    when. Only the owner does either to an admin;
+    player _out_, _adds_ someone who has not signed in, by a nickname alone, and reads the _log_: who
+    joined, claimed, left, was named, added, freed or taken out, and when. Only the owner frees another
+    admin or takes them out;
   - every member can leave; the owner cannot, while the group is theirs. The name and its
-    predictions stay in the group, free to claim again; so do those of someone taken out and of an
-    account deleted for being idle. A name that never predicted is deleted. Only "Delete my account"
-    removes predictions.
-  - An owner whose account is deleted for being idle leaves the group to an admin, or with none to
-    the player who has been in it longest. With nobody signed in, it waits for the site's admin.
+    predictions stay in the group, free to claim again; so do those of someone taken out, also when they
+    delete their account later, and of an account deleted for being idle. A name that never predicted is
+    deleted. "Delete my account" removes the predictions in the groups the person is still in.
+  - There is no handing over between members (the owner, 2026-12-26).
+  - **An account nobody used for 8 years is deleted** (`IDLE_YEARS`, `worker/src/idle.ts`; the owner,
+    2026-12-26), and the settings say so. Only the site's admin is not. A group it owned passes to an
+    admin, the first who joined; with none, to a player signed in, at random; with nobody else signed in
+    it is deleted.
+  - The interface calls a player's name in a group a _nickname_ (כינוי), so that nobody is led to write
+    their full name (the owner, 2026-12-26).
 
   Who may do what is one table (`shared/capabilities.ts`); the numbers (40 members, five
   groups a day from one address, names of up to 30 characters, …) are in

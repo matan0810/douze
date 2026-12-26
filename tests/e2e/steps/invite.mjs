@@ -26,7 +26,7 @@ export async function run(site) {
   await adi.getByText('הוזמנתם לקבוצה "החברים"').waitFor();
   await signIn(adi, 'adi@example.test', 'עדי כהן');
   // No name waits for its person here, so the new one is asked at once.
-  await adi.getByLabel('השם שלכם').fill('עדי');
+  await adi.getByLabel('הכינוי שלכם').fill('עדי');
   await adi.getByRole('button', { name: 'הצטרפות' }).click();
   await adi.getByRole('heading', { level: 1, name: 'החברים' }).waitFor();
   assert.match(
@@ -79,7 +79,7 @@ export async function run(site) {
   await dana.goto(invite);
   await signIn(dana, 'dana@example.test', 'דנה');
   await dana.getByRole('heading', { level: 1, name: 'מי אתם?' }).waitFor();
-  await dana.getByLabel('השם שלכם').waitFor();
+  await dana.getByLabel('הכינוי שלכם').waitFor();
   assert.equal(await dana.getByRole('button', { name: /עדי|מתן/ }).count(), 0);
   step('groups: the same person on a second phone; names already held are never offered');
   return { invite, phoneA, adi, phoneD, dana };

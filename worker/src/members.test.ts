@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { LIMITS } from '../../shared/config';
 import { parseGroupView, parseJoined } from '../../shared/groups';
 import { addPrediction, call, create, env, joinAs, joined } from '../test/client';
 
@@ -13,68 +14,8 @@ async function family() {
         (m) => [m.name, m.role],
       ),
     );
-  const seen = async (token: string) =>
-    parseGroupView(await (await call('GET', path, { token })).json())?.offered;
-  const offer = (token: string, to: string) =>
-    call('PUT', `${path}/offer`, { token, body: { to } });
-  return { made, adi, ori, path, roles, seen, offer };
+  return { made, adi, ori, path, roles };
 }
-
-describe('handing a group over', () => {
-  it('takes two: the owner offers, and the other accepts', async () => {
-    const { made, adi, ori, path, roles, seen, offer } = await family();
-    const id = adi.group.me.id;
-    expect((await offer(made.token, id)).status).toBe(200);
-    expect(await roles(made.token)).toEqual({ מתן: 'owner', עדי: 'member', אורי: 'member' });
-    // The two of them know of it, and nobody else.
-    expect([await seen(made.token), await seen(adi.token), await seen(ori.token)]).toEqual([
-      id,
-      id,
-      undefined,
-    ]);
-    expect((await call('POST', `${path}/owner`, { token: ori.token })).status).toBe(403);
-    expect((await call('POST', `${path}/owner`, { token: adi.token })).status).toBe(200);
-    expect(await roles(made.token)).toEqual({ מתן: 'admin', עדי: 'owner', אורי: 'member' });
-    expect(await seen(adi.token)).toBeUndefined();
-    expect((await call('POST', `${path}/owner`, { token: adi.token })).status).toBe(403);
-    // No longer theirs to look after, so they may go.
-    expect((await call('DELETE', `${path}/members/me`, { token: made.token })).status).toBe(204);
-  });
-
-  it('is the owner alone to offer, to someone signed in', async () => {
-    const { made, adi, ori, path, offer } = await family();
-    expect((await offer(adi.token, ori.group.me.id)).status).toBe(403);
-    expect((await offer(made.token, made.group.me.id)).status).toBe(404);
-    addPrediction(made.group.id, ori.group.me.id);
-    await call('DELETE', `${path}/members/me`, { token: ori.token });
-    expect((await offer(made.token, ori.group.me.id)).status).toBe(404);
-    const other = await create('אחרים', 'דנה');
-    expect((await offer(made.token, other.group.me.id)).status).toBe(404);
-  });
-
-  it('can be called off by either of the two, and by nobody else', async () => {
-    const { made, adi, ori, path, seen, offer } = await family();
-    for (const { token } of [made, adi]) {
-      await offer(made.token, adi.group.me.id);
-      expect((await call('DELETE', `${path}/offer`, { token: ori.token })).status).toBe(403);
-      expect((await call('DELETE', `${path}/offer`, { token })).status).toBe(200);
-      expect(await seen(made.token)).toBeUndefined();
-      expect((await call('POST', `${path}/owner`, { token: adi.token })).status).toBe(403);
-    }
-  });
-
-  it('ends with the person: whoever claims the name later was offered nothing', async () => {
-    const { made, adi, path, offer } = await family();
-    addPrediction(made.group.id, adi.group.me.id);
-    await offer(made.token, adi.group.me.id);
-    await call('DELETE', `${path}/members/${adi.group.me.id}/claim`, { token: made.token });
-    const claimed = parseJoined(
-      await (await joinAs(made.group.id, made.invite, 'עדי', true, adi.token)).json(),
-    );
-    expect(claimed?.group.me.id).toBe(adi.group.me.id);
-    expect((await call('POST', `${path}/owner`, { token: adi.token })).status).toBe(403);
-  });
-});
 
 describe('removing a player', () => {
   const remove = (path: string, token: string, id: string) =>
@@ -102,9 +43,78 @@ describe('removing a player', () => {
     await remove(path, made.token, adi.group.me.id);
     await remove(path, made.token, ori.group.me.id);
     expect(Object.keys(await roles(made.token)).sort()).toEqual(['מתן', 'עדי'].sort());
-    // A name nobody holds is no player to take out.
+    // Only its history is left, and that is not a manager's to delete.
     expect((await remove(path, made.token, adi.group.me.id)).status).toBe(404);
     expect(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM predictions').get()).toEqual({ n: 1 });
+  });
+});
+
+describe('what stays after someone is out of the group', () => {
+  const predictions = () => env.DB.raw.prepare('SELECT COUNT(*) AS n FROM predictions').get();
+
+  it.each(['taken out', 'left'])(
+    'their nickname and predictions, also when they delete their account later: %s',
+    async (how) => {
+      const { made, adi, path, roles } = await family();
+      addPrediction(made.group.id, adi.group.me.id);
+      if (how === 'left') await call('DELETE', `${path}/members/me`, { token: adi.token });
+      else await call('DELETE', `${path}/members/${adi.group.me.id}`, { token: made.token });
+      expect((await call('DELETE', '/me', { token: adi.token })).status).toBe(204);
+      expect(Object.keys(await roles(made.token))).toContain('עדי');
+      expect(predictions()).toEqual({ n: 1 });
+    },
+  );
+
+  it('nothing, when they delete the account while still in it', async () => {
+    const { made, adi, roles } = await family();
+    addPrediction(made.group.id, adi.group.me.id);
+    expect((await call('DELETE', '/me', { token: adi.token })).status).toBe(204);
+    expect(Object.keys(await roles(made.token))).not.toContain('עדי');
+    expect(predictions()).toEqual({ n: 0 });
+  });
+});
+
+describe('adding someone who has not signed in', () => {
+  it('takes a nickname and nothing else, from a manager', async () => {
+    const { made, adi, path } = await family();
+    const add = (token: string, body: unknown) => call('POST', `${path}/members`, { token, body });
+    expect((await add(adi.token, { name: 'סבתא' })).status).toBe(403);
+    expect((await add(made.token, { name: 'סבתא', email: 'a@example.test' })).status).toBe(400);
+    expect((await add(made.token, { name: ' ' })).status).toBe(400);
+    const added = await add(made.token, { name: 'סבתא' });
+    expect(added.status).toBe(201);
+    expect(
+      parseGroupView(await added.json())?.members.find((m) => m.name === 'סבתא'),
+    ).toMatchObject({
+      name: 'סבתא',
+      role: 'member',
+      waiting: true,
+      unused: true,
+    });
+    expect(await (await add(made.token, { name: 'סבתא' })).json()).toMatchObject({
+      code: 'name-taken',
+    });
+    const claimed = await joinAs(made.group.id, made.invite, 'סבתא', true);
+    expect(parseJoined(await claimed.json())?.group.me.name).toBe('סבתא');
+  });
+
+  it('can be undone while nothing was predicted', async () => {
+    const { made, path, roles } = await family();
+    const added = await call('POST', `${path}/members`, {
+      token: made.token,
+      body: { name: 'סבתא' },
+    });
+    const id = parseGroupView(await added.json())?.members.find((m) => m.name === 'סבתא')?.id ?? '';
+    expect((await call('DELETE', `${path}/members/${id}`, { token: made.token })).status).toBe(200);
+    expect(Object.keys(await roles(made.token))).not.toContain('סבתא');
+  });
+
+  it('stops at the limit of members', async () => {
+    const { made, path } = await family();
+    const add = (n: number) =>
+      call('POST', `${path}/members`, { token: made.token, body: { name: `שחקן ${n}` } });
+    for (let n = 3; n < LIMITS.membersPerGroup; n++) expect((await add(n)).status).toBe(201);
+    expect(await (await add(99)).json()).toMatchObject({ code: 'group-full' });
   });
 });
 

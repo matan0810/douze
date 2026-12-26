@@ -66,10 +66,11 @@ and the accounts, as set out below. No name from Google, no email and no interne
   one-time code, nowhere longer. A name typed in a group is the group's data. `GET /me` gives
   the account's code (12 characters of its keyed id) for telling the owner who it is.
 - **Deleted on time and on request.** The Worker's schedule (every ten minutes) deletes
-  expired sessions, unfinished sign-ins and codes, spent counters, and accounts idle for 24
-  months. "Delete my account" (`DELETE /me`) removes the account, its sessions, the groups it
+  expired sessions, unfinished sign-ins and codes, spent counters, and accounts nobody
+  used for 8 years (`worker/src/idle.ts`; never the site's admin). A group such an account owned passes to
+  an admin, or to another member who signed in, and with none is deleted. "Delete my account" (`DELETE /me`) removes the account, its sessions, the groups it
   is alone in and its place in others with its predictions; the owner of a group others are in
-  must delete or hand it over first. The privacy page the owner's sites share (`https://matan0810.github.io/privacy.html`, repository `matan0810.github.io`) says all this to
+  must delete it first. The privacy page the owner's sites share (`https://matan0810.github.io/privacy.html`, repository `matan0810.github.io`) says all this to
   the person: a change to what is kept or for how long changes it too.
 - **On the device.** `eurorank:session` holds the session token and the first name;
   `eurorank:invites` holds links from before the server kept them; nothing is added, and each is handed
@@ -168,8 +169,7 @@ and the accounts, as set out below. No name from Google, no email and no interne
 | A change losing predictions        | Official changes never write to predictions; each is fitted to the year when read                     | unit (`worker/src/official.test.ts`, `years.test.ts`)        |
 | The admin learning who is where    | Numbers only; a group is handed over by a code its member gives                                       | unit (`worker/src/admin.test.ts`)                            |
 | A flood of new people              | New groups and sign-in can be paused; the admin still gets in                                         | unit (`worker/src/admin.test.ts`, `google.test.ts`)          |
-| A group taken from its owner       | Two steps: the owner offers, that member accepts; an offer ends with its person                       | unit (`worker/src/handover.test.ts`), e2e                    |
-| Two people claiming one name       | The name is taken only while still free, in the same statement                                        | unit (`worker/src/handover.test.ts`)                         |
+| Two people claiming one name       | The name is taken only while still free, in the same statement                                        | unit (`worker/src/members.test.ts`)                          |
 | A stranger in a group              | An invitation secret; a new link ends the old; joins and wrong secrets capped                         | unit (`worker/src/groups.test.ts`), e2e                      |
 | Taking someone's name              | A name an account holds is never offered or claimed; only a free name is claimed                      | unit (`worker/src/groups.test.ts`), e2e                      |
 | A forged or replayed sign-in       | Single-use state; issuer, audience, expiry, nonce and verified email checked; return only to the site | unit (`worker/src/google.test.ts`)                           |
@@ -180,7 +180,10 @@ and the accounts, as set out below. No name from Google, no email and no interne
 ## Known limits, accepted
 
 - Devices do not sync: a plan in progress stays on its phone; what it saved is in the group.
-- A player who leaves a group, or whose account is deleted for being idle, leaves their name and
+- A manager can add someone who has not signed in: a nickname and nothing else. A manager takes it off the
+  list while it has no predictions; with predictions, only deleting the group or the owner, by hand and on
+  request, removes it.
+- A player who leaves a group or is taken out, or whose account is deleted for being idle, leaves their name and
   predictions in it, so the group's history stays whole; only "Delete my account" removes them.
 - A manager can add a missing prediction, for themselves or for a name nobody holds, also after a
   stage closed (a year played on one phone): the log shows it to the managers.

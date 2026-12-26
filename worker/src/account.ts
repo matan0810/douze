@@ -1,11 +1,11 @@
 import type { Env } from './env';
 import { HttpError } from './http';
 import { signedIn } from './auth';
-import { all, first, int, text, type Sql, type Statement } from './sql';
+import { first, int, type Sql, type Statement } from './sql';
 
 /**
  * An account's own affairs (SERVER.md in the template, "Sign-in"): the code it tells the
- * owner, and its deletion, by the person or by the schedule for one left idle.
+ * owner, and its deletion by the person (`idle.ts`: by the schedule, for one left idle).
  */
 
 /** The code a person tells the owner to say who they are: 12 characters of the keyed id. */
@@ -44,13 +44,6 @@ export function forgetAccount(sql: Sql, accountId: string): Statement[] {
   ];
 }
 
-/** An offer of a group is a person's, not a name's: whoever claims the name later has none. */
-export const withdrawOffers = (sql: Sql): Statement =>
-  sql.prepare(
-    `UPDATE groups SET offered_to = NULL WHERE offered_to IN
-       (SELECT id FROM members WHERE account_id IS NULL)`,
-  );
-
 /**
  * Parts names from their accounts and keeps what they predicted: the group's history stays
  * whole, and the person can claim the name again with an invitation. A name that never
@@ -69,7 +62,6 @@ export function partFromGroups(
       )
       .bind(value),
     sql.prepare(`UPDATE members SET account_id = NULL, role = 'member' WHERE ${where}`).bind(value),
-    withdrawOffers(sql),
   ];
 }
 
@@ -77,17 +69,7 @@ export function partFromGroups(
 export async function deleteMe(request: Request, env: Env): Promise<Response> {
   const who = await signedIn(request, env);
   if (await ownsGroupWithOthers(env.DB, who.account.id))
-    throw new HttpError(409, 'Hand over or delete the groups you own first', 'owner-stays');
+    throw new HttpError(409, 'Delete the groups you own first', 'owner-stays');
   await env.DB.batch(forgetAccount(env.DB, who.account.id));
   return new Response(null, { status: 204 });
-}
-
-/** The ids of accounts unused since `before`, at most a hundred at a time. */
-export async function idleAccounts(sql: Sql, before: number): Promise<string[]> {
-  const rows = await all(
-    sql
-      .prepare('SELECT id FROM accounts WHERE last_seen_at < ?1 ORDER BY last_seen_at LIMIT 100')
-      .bind(before),
-  );
-  return rows.map((row) => text(row, 'id'));
 }

@@ -4,6 +4,7 @@ import type { Env } from './env';
 import { deleteMe } from './account';
 import { collectSession, finishSignIn, signOut, startSignIn } from './google';
 import {
+  addMember,
   auditLog,
   createGroup,
   myGroups,
@@ -17,7 +18,6 @@ import {
   removeMember,
   setRole,
 } from './groups';
-import { acceptGroup, dropOffer, offerGroup } from './handover';
 import { clearMessage, handOver, readOverview, setMessage, setPause, setSong } from './admin';
 import { reportDeviceError } from './deviceErrors';
 import { recordError } from './errors';
@@ -88,9 +88,7 @@ const ROUTES: [method: string, path: string, run: Handler][] = [
   ['POST', '/groups/:id/invite', (r, e, [g = '']) => rotateInvite(r, e, g)],
   ['GET', '/groups/:id/audit', (r, e, [g = '']) => auditLog(r, e, g)],
   ['DELETE', '/groups/:id/members/me', (r, e, [g = '']) => leave(r, e, g)],
-  ['PUT', '/groups/:id/offer', (r, e, [g = '']) => offerGroup(r, e, g)],
-  ['DELETE', '/groups/:id/offer', (r, e, [g = '']) => dropOffer(r, e, g)],
-  ['POST', '/groups/:id/owner', (r, e, [g = '']) => acceptGroup(r, e, g)],
+  ['POST', '/groups/:id/members', (r, e, [g = '']) => addMember(r, e, g)],
   ['DELETE', '/groups/:id/members/:id', (r, e, [g = '', m = '']) => removeMember(r, e, g, m)],
   ['PUT', '/groups/:id/members/:id/role', (r, e, [g = '', m = '']) => setRole(r, e, g, m)],
   ['DELETE', '/groups/:id/members/:id/claim', (r, e, [g = '', m = '']) => release(r, e, g, m)],

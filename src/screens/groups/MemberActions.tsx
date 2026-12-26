@@ -6,7 +6,7 @@ import { api } from '../../net/api';
 import { Dialog } from '../../ui/Dialog';
 import { useToast } from '../../ui/toastContext';
 import styles from './Groups.module.css';
-import { mayManage, mayOffer, mayPart } from './memberRules';
+import { mayDrop, mayManage, mayPart } from './memberRules';
 
 interface Props {
   view: GroupView;
@@ -65,32 +65,23 @@ export function MemberActions({ view, member, onChange, onClose }: Props) {
             <p className={styles.muted}>{t.manage.releaseHint}</p>
           </>
         )}
-        {mayOffer(view, member) && view.offered !== member.id && (
-          <>
-            <button
-              type="button"
-              className="btn btn-line"
-              onClick={() => void act(() => api.offerGroup(view.id, member.id))}
-            >
-              {t.offer.make}
-            </button>
-            <p className={styles.muted}>{t.offer.makeHint}</p>
-          </>
-        )}
-        {mayPart(view, member) && (
+        {(mayPart(view, member) || mayDrop(view, member)) && (
           <>
             <button
               type="button"
               className="btn btn-danger"
               onClick={async () => {
-                const sure = { text: t.manage.removeConfirm(name), yes: t.manage.remove };
+                const sure = {
+                  text: member.unused ? t.manage.dropConfirm(name) : t.manage.removeConfirm(name),
+                  yes: t.manage.remove,
+                };
                 if (await ask({ ...sure, danger: true }))
                   void act(() => api.removeMember(view.id, member.id));
               }}
             >
               {t.manage.remove}
             </button>
-            <p className={styles.muted}>{t.manage.removeHint}</p>
+            {!member.unused && <p className={styles.muted}>{t.manage.removeHint}</p>}
           </>
         )}
       </div>

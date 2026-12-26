@@ -201,7 +201,6 @@ export async function handOver(request: Request, env: Env): Promise<Response> {
         .prepare("UPDATE members SET role = 'member' WHERE group_id = ?1 AND role = 'owner'")
         .bind(group),
       sql.prepare("UPDATE members SET role = 'owner' WHERE id = ?1").bind(text(member, 'id')),
-      sql.prepare('UPDATE groups SET offered_to = NULL WHERE id = ?1').bind(group),
       ...groupLog(sql, group, null, 'owner.change', text(member, 'name')),
       ...log(sql, 'group.handover', group),
     ]);

@@ -42,12 +42,12 @@ describe('who may do what', () => {
     'live.drive': ['owner', 'admin'],
     'member.release': ['owner', 'admin'],
     'member.remove': ['owner', 'admin'],
+    'member.add': ['owner', 'admin'],
     'member.approve': ['owner', 'admin'],
     'audit.read': ['owner', 'admin'],
     'admin.manage': ['owner'],
     'invite.read': ['owner', 'admin'],
     'invite.rotate': ['owner'],
-    'group.handover': ['owner'],
     'group.export': ['owner'],
     'group.delete': ['owner'],
   };

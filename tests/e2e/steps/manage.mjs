@@ -39,27 +39,15 @@ export async function run(site) {
   await phoneC.close();
   step('groups: a renewed link replaces the old one, which stops working');
 
-  // Handing over takes two; it goes to a friend and comes back.
-  const hand = async (from, to, name) => {
-    await site.settled(from);
-    await from.reload();
-    await from.getByRole('button', { name: `פעולות: ${name}` }).click();
-    await site.accessible(from, 'what may be done to a member');
-    await from.getByRole('dialog').getByRole('button', { name: 'העברת הקבוצה' }).click();
-    await from.getByRole('heading', { name: `הקבוצה הוצעה ל${name}` }).waitFor();
-    await site.settled(to);
-    await to.reload();
-    await to.getByRole('button', { name: 'קבלת הקבוצה' }).click();
-    await to.getByText('הקבוצה עברה אליכם').waitFor();
-  };
-  await pill(adi, 'החברים').click();
-  await inMenu(adi, /הקבוצה$/).click();
-  await hand(page, adi, 'עדי');
-  await site.noOverflow(adi, 'the group page of its new owner');
-  await hand(adi, page, 'מתן');
-  await site.settled(adi);
-  await adi.reload();
-  step('groups: the owner hands the group over, once the other accepts, and gets it back');
+  // Someone who has not signed in: a nickname, waiting on the list, and off it again.
+  await page.getByRole('button', { name: 'הוספת משתתף' }).click();
+  await site.accessible(page, 'adding a player');
+  await page.getByRole('textbox', { name: 'כינוי' }).fill('סבתא');
+  await page.getByRole('button', { name: 'הוספה', exact: true }).click();
+  await page.getByRole('button', { name: 'פעולות: סבתא' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'הוצאה מהקבוצה' }).click();
+  await page.getByRole('button', { name: 'פעולות: סבתא' }).waitFor({ state: 'detached' });
+  step('groups: a manager adds a nickname for someone not signed in, and takes it off');
 
   // The prediction left behind waits with its name for whoever's it is.
   await pill(adi, 'החברים').click();
@@ -78,7 +66,7 @@ export async function run(site) {
   await page.reload();
   await page.getByRole('button', { name: 'פעולות: עדי' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'הוצאה מהקבוצה' }).click();
-  await adiRow.getByText('עוד לא התחבר/ה · השם שמור').waitFor();
+  await adiRow.getByText('עוד לא התחבר/ה · הכינוי שמור').waitFor();
   await dana.reload();
   await dana.getByText('אתם עוד לא בקבוצה').waitFor();
   await phoneD.close();

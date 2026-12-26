@@ -1,3 +1,4 @@
+import { IDLE_YEARS } from '../../../shared/config';
 import { memberName } from '../../domain/groupYear';
 import { useI18n } from '../../i18n/context';
 import { useAccount } from '../../state/account';
@@ -29,6 +30,7 @@ export function SettingsScreen() {
             {t.account.code} <bdi className="num">{state.code}</bdi>
           </p>
         )}
+        <p className={styles.muted}>{t.accountPage.idle(IDLE_YEARS)}</p>
         <SignOutButton />
       </section>
       {state.kind === 'ready' && state.groups.length > 0 && <DownloadAll groups={state.groups} />}

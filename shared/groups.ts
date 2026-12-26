@@ -73,14 +73,14 @@ export function parseSetRole(value: unknown): SetRole | undefined {
   return role === 'admin' || role === 'member' ? { role } : undefined;
 }
 
-export interface Offer {
-  /** The member the owner offers the group to. */
-  to: string;
+/** A person added before they sign in: a nickname and nothing else. */
+export interface AddMember {
+  name: string;
 }
 
-export function parseOffer(value: unknown): Offer | undefined {
-  const to = record(value, ['to'])?.to;
-  return isId(to) ? { to } : undefined;
+export function parseAddMember(value: unknown): AddMember | undefined {
+  const name = parseName(record(value, ['name'])?.name);
+  return name ? { name } : undefined;
 }
 
 export interface DeleteGroup {
@@ -103,6 +103,8 @@ export interface Member {
   piece?: Piece;
   /** Nobody holds the name yet: its person has still to join. */
   waiting?: true;
+  /** Waiting, and with no prediction to keep: a manager can take it off the list. */
+  unused?: true;
 }
 
 export interface GroupView {
@@ -110,18 +112,17 @@ export interface GroupView {
   name: string;
   me: Member;
   members: Member[];
-  /** The member the owner offered the group to; told to these two alone. */
-  offered?: string;
 }
 
 function parseMember(value: unknown): Member | undefined {
-  const json = record(value, ['id', 'name', 'role', 'nameEn', 'piece', 'waiting']);
+  const json = record(value, ['id', 'name', 'role', 'nameEn', 'piece', 'waiting', 'unused']);
   const name = parseName(json?.name);
   if (!json || !isId(json.id) || !name || !isRole(json.role)) return undefined;
   const nameEn = json.nameEn === undefined ? undefined : parseName(json.nameEn);
   if (json.nameEn !== undefined && !nameEn) return undefined;
   if (json.piece !== undefined && !isPiece(json.piece)) return undefined;
   if (json.waiting !== undefined && json.waiting !== true) return undefined;
+  if (json.unused !== undefined && json.unused !== true) return undefined;
   return {
     id: json.id,
     name,
@@ -129,20 +130,18 @@ function parseMember(value: unknown): Member | undefined {
     ...(nameEn ? { nameEn } : {}),
     ...(json.piece ? { piece: json.piece } : {}),
     ...(json.waiting ? { waiting: true } : {}),
+    ...(json.unused ? { unused: true } : {}),
   };
 }
 
 export function parseGroupView(value: unknown): GroupView | undefined {
-  const json = record(value, ['id', 'name', 'me', 'members', 'offered']);
+  const json = record(value, ['id', 'name', 'me', 'members']);
   const name = parseName(json?.name);
   const me = parseMember(json?.me);
   if (!json || !isId(json.id) || !name || !me || !Array.isArray(json.members)) return undefined;
   if (json.members.length > LIMITS.membersPerGroup) return undefined;
   const members = json.members.map(parseMember);
-  if (json.offered !== undefined && !isId(json.offered)) return undefined;
-  return members.every((m): m is Member => !!m)
-    ? { id: json.id, name, me, members, ...(json.offered ? { offered: json.offered } : {}) }
-    : undefined;
+  return members.every((m): m is Member => !!m) ? { id: json.id, name, me, members } : undefined;
 }
 
 /** Everything a member may see of a group at once: who is in it, and every year it plays. */
@@ -240,8 +239,8 @@ export const AUDIT_ACTIONS = [
   'member.leave',
   'member.release',
   'member.remove',
+  'member.add',
   'role.change',
-  'owner.offer',
   'owner.change',
   'invite.rotate',
   'stage.set',

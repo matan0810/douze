@@ -2,21 +2,16 @@ import { REPORT_DAYS } from '../../shared/reports';
 import { ERROR_DAYS } from '../../shared/site';
 import { dayOfUse, USE_KEEP_DAYS } from '../../shared/usage';
 import type { Env } from './env';
-import { idleAccounts } from './account';
-import { forgetIdleAccount } from './handover';
+import { forgetIdleAccounts } from './idle';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** An account nobody signed in with for this long is deleted. */
-export const IDLE_ACCOUNT_MS = 730 * DAY_MS;
 
 /**
  * Deletes everything whose time is up, on the Worker's schedule (`wrangler.jsonc`, every ten
  * minutes), so nothing waits on a request to go and nobody has to remember it: expired
  * sessions, sign-ins under way and one-time codes, rate-limit counters when their window
  * ends, what the admin said once it is over, old errors of the server and the site, old
- * problem reports, old days' counts of use, and accounts idle for 24 months, whose names and
- * predictions stay in the groups others are in.
+ * problem reports, old days' counts of use, and accounts left idle.
  */
 export async function cleanUp(env: Env, now: number = Date.now()): Promise<void> {
   const sql = env.DB;
@@ -31,6 +26,5 @@ export async function cleanUp(env: Env, now: number = Date.now()): Promise<void>
     sql.prepare('DELETE FROM reports WHERE at < ?1').bind(now - REPORT_DAYS * DAY_MS),
     sql.prepare('DELETE FROM uses WHERE day < ?1').bind(dayOfUse(now - USE_KEEP_DAYS * DAY_MS)),
   ]);
-  for (const id of await idleAccounts(sql, now - IDLE_ACCOUNT_MS))
-    await sql.batch(await forgetIdleAccount(sql, id));
+  await forgetIdleAccounts(env, now);
 }

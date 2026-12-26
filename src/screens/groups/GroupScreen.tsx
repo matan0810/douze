@@ -18,7 +18,6 @@ import { GroupName } from './GroupName';
 import { InviteBox } from './InviteBox';
 import { MemberList } from './MemberList';
 import { useGroupView } from './useGroupView';
-import { OfferCard } from './OfferCard';
 import { ManageYear } from './ManageYear';
 import styles from './Groups.module.css';
 
@@ -91,7 +90,6 @@ export function GroupScreen({ id }: { id: string }) {
         lead={manager ? t.manage.lead : t.groups.as(memberName(view.me, language))}
       />
       <div className={styles.stack}>
-        <OfferCard view={view} onChange={show} />
         {manager && <InviteBox view={view} />}
         <MemberList view={view} onChange={show} />
         {source?.group.id === id ? (

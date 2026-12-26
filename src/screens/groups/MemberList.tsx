@@ -1,13 +1,15 @@
 import { useState } from 'react';
+import { can } from '../../../shared/capabilities';
 import type { GroupView } from '../../../shared/groups';
 import { archive } from '../../domain/archive';
 import { memberName } from '../../domain/groupYear';
 import { groupPieces } from '../../domain/pieces';
 import { useI18n } from '../../i18n/context';
 import { Token } from '../../ui/Token';
+import { AddMember } from './AddMember';
 import styles from './Groups.module.css';
 import { MemberActions } from './MemberActions';
-import { mayManage, mayPart } from './memberRules';
+import { mayDrop, mayManage, mayPart } from './memberRules';
 
 interface Props {
   view: GroupView;
@@ -35,7 +37,13 @@ export function MemberList({ view, onChange }: Props) {
               <span className={styles.name}>
                 {name}
                 <span className={styles.years}>
-                  {m.waiting ? t.manage.waiting : m.id === view.me.id ? t.group.me : t.manage.in}
+                  {m.unused
+                    ? t.manage.added
+                    : m.waiting
+                      ? t.manage.waiting
+                      : m.id === view.me.id
+                        ? t.group.me
+                        : t.manage.in}
                 </span>
               </span>
               {!m.waiting && (
@@ -43,7 +51,7 @@ export function MemberList({ view, onChange }: Props) {
                   {t.group.role[m.role]}
                 </span>
               )}
-              {(mayManage(view, m) || mayPart(view, m)) && (
+              {(mayManage(view, m) || mayPart(view, m) || mayDrop(view, m)) && (
                 <button
                   type="button"
                   className={`btn btn-quiet ${styles.more}`}
@@ -57,6 +65,7 @@ export function MemberList({ view, onChange }: Props) {
           );
         })}
       </ul>
+      {can(view.me.role, 'member.add') && <AddMember view={view} onChange={onChange} />}
       {member && (
         <MemberActions
           view={view}

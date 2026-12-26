@@ -20,6 +20,7 @@ export async function run(site) {
   api.slowDown();
   await account(page).click();
   await menu.getByRole('link', { name: 'הגדרות' }).click();
+  await page.getByText('חשבון שלא היה בשימוש 8 שנים נמחק אוטומטית.').waitFor();
   await page.getByText('פעולות מסוכנות').click();
   await page.getByRole('button', { name: 'מחיקת החשבון שלי' }).click();
   const asking = page.getByRole('dialog', { name: 'מחיקת החשבון שלי' });

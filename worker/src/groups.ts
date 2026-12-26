@@ -1,6 +1,7 @@
 import { isRole } from '../../shared/capabilities';
 import { LIMITS } from '../../shared/config';
 import {
+  parseAddMember,
   parseCreateGroup,
   parseDeleteGroup,
   parseRenameGroup,
@@ -12,7 +13,7 @@ import {
 import { isSecret, newId } from '../../shared/ids';
 import { freePiece, isPiece } from '../../shared/pieces';
 import { tokenMatches } from '../../shared/tokens';
-import { accountCode, partFromGroups, withdrawOffers } from './account';
+import { accountCode, partFromGroups } from './account';
 import { allow, caller, signedIn, type Caller } from './auth';
 import type { Env } from './env';
 import { HttpError, json, readJson } from './http';
@@ -71,7 +72,9 @@ export async function view(
   const rows = await all(
     sql
       .prepare(
-        'SELECT id, name, role, name_en, piece, account_id FROM members WHERE group_id = ?1 ORDER BY joined_at, id',
+        `SELECT id, name, role, name_en, piece, account_id,
+           EXISTS (SELECT 1 FROM predictions e WHERE e.member_id = members.id) AS predicted
+         FROM members WHERE group_id = ?1 ORDER BY joined_at, id`,
       )
       .bind(groupId),
   );
@@ -87,21 +90,12 @@ export async function view(
       ...(nameEn ? { nameEn } : {}),
       ...(isPiece(piece) ? { piece } : {}),
       ...(row.account_id === null ? { waiting: true as const } : {}),
+      ...(row.account_id === null && row.predicted === 0 ? { unused: true as const } : {}),
     };
   });
   const me = members.find((m) => m.id === meId);
   if (!me) throw new HttpError(401, 'Not signed in', 'unauthorized');
-  const group = await first(
-    sql.prepare('SELECT offered_to FROM groups WHERE id = ?1').bind(groupId),
-  );
-  const offered = group && textOrNull(group, 'offered_to');
-  return {
-    id: groupId,
-    name: groupName,
-    me,
-    members,
-    ...(offered && (me.role === 'owner' || me.id === offered) ? { offered } : {}),
-  };
+  return { id: groupId, name: groupName, me, members };
 }
 
 export async function createGroup(request: Request, env: Env): Promise<Response> {
@@ -218,6 +212,36 @@ const taken = () => new HttpError(409, 'This name is taken', 'name-taken');
 const isTaken = (error: unknown) =>
   error instanceof Error && error.message.includes('UNIQUE constraint failed: members.');
 
+/** A new place in a group, for an account or, with none, waiting for its person. */
+async function newMember(
+  sql: Sql,
+  groupId: string,
+  name: string,
+  accountId: string | null,
+  logged: Statement[],
+): Promise<string> {
+  const others = await all(
+    sql.prepare('SELECT piece FROM members WHERE group_id = ?1').bind(groupId),
+  );
+  if (others.length >= LIMITS.membersPerGroup)
+    throw new HttpError(409, 'The group is full', 'group-full');
+  const id = newId();
+  const piece = freePiece(others.map((row) => textOrNull(row, 'piece')));
+  const added = sql.batch([
+    sql
+      .prepare(
+        "INSERT INTO members (id, group_id, name, role, joined_at, account_id, piece) VALUES (?1, ?2, ?3, 'member', ?4, ?5, ?6)",
+      )
+      .bind(id, groupId, name, Date.now(), accountId, piece),
+    ...logged,
+  ]);
+  // Also two at the same moment: the first has the name.
+  await added.catch((error: unknown) => {
+    throw isTaken(error) ? taken() : error;
+  });
+  return id;
+}
+
 export async function join(request: Request, env: Env, groupId: string): Promise<Response> {
   const sql = env.DB;
   const who = await signedIn(request, env);
@@ -237,31 +261,13 @@ export async function join(request: Request, env: Env, groupId: string): Promise
       .bind(groupId, wanted.name),
   );
   if (!held) {
-    const others = await all(
-      sql.prepare('SELECT piece FROM members WHERE group_id = ?1').bind(groupId),
+    const memberId = await newMember(
+      sql,
+      groupId,
+      wanted.name,
+      who.account.id,
+      log(sql, groupId, wanted.name, 'member.join', null),
     );
-    if (others.length >= LIMITS.membersPerGroup)
-      throw new HttpError(409, 'The group is full', 'group-full');
-    const memberId = newId();
-    const added = sql.batch([
-      sql
-        .prepare(
-          "INSERT INTO members (id, group_id, name, role, joined_at, account_id, piece) VALUES (?1, ?2, ?3, 'member', ?4, ?5, ?6)",
-        )
-        .bind(
-          memberId,
-          groupId,
-          wanted.name,
-          Date.now(),
-          who.account.id,
-          freePiece(others.map((row) => textOrNull(row, 'piece'))),
-        ),
-      ...log(sql, groupId, wanted.name, 'member.join', null),
-    ]);
-    // Two at the same moment: the first has the name.
-    await added.catch((error: unknown) => {
-      throw isTaken(error) ? taken() : error;
-    });
     return json({ group: await view(sql, groupId, group.name, memberId) }, 201);
   }
   // A name already in the group is its person's to claim, once, if nobody holds it yet.
@@ -351,10 +357,19 @@ export async function release(
     sql
       .prepare("UPDATE members SET role = 'member' WHERE id = ?1 AND role = 'admin'")
       .bind(member.id),
-    withdrawOffers(sql),
     ...log(sql, groupId, who.member.name, 'member.release', member.name),
   ]);
   return json(await view(sql, groupId, who.group.name, who.member.id));
+}
+
+/** POST /groups/:id/members {name}: someone who has not signed in, by a nickname alone. */
+export async function addMember(request: Request, env: Env, groupId: string): Promise<Response> {
+  const sql = env.DB;
+  const who = await writer(request, env, groupId);
+  allow(who, 'member.add');
+  const { name } = await body(request, parseAddMember);
+  await newMember(sql, groupId, name, null, log(sql, groupId, who.member.name, 'member.add', name));
+  return json(await view(sql, groupId, who.group.name, who.member.id), 201);
 }
 
 /**
@@ -371,7 +386,11 @@ export async function removeMember(
   const who = await writer(request, env, groupId);
   allow(who, 'member.remove');
   const member = await parted(sql, who, memberId);
-  if (member.waiting) throw new HttpError(404, 'Nobody holds the name', 'not-found');
+  const predicted = await first(
+    sql.prepare('SELECT 1 AS n FROM predictions WHERE member_id = ?1 LIMIT 1').bind(member.id),
+  );
+  if (member.waiting && predicted)
+    throw new HttpError(404, 'Only a name with predictions is left', 'not-found');
   await sql.batch([
     ...partFromGroups(sql, 'id = ?1', member.id),
     ...log(sql, groupId, who.member.name, 'member.remove', member.name),
@@ -383,7 +402,7 @@ export async function leave(request: Request, env: Env, groupId: string): Promis
   const sql = env.DB;
   const who = await writer(request, env, groupId);
   if (who.member.role === 'owner')
-    throw new HttpError(409, 'The owner cannot leave; hand the group over first', 'owner-stays');
+    throw new HttpError(409, 'The owner cannot leave; delete the group instead', 'owner-stays');
   await sql.batch([
     ...partFromGroups(sql, 'id = ?1', who.member.id),
     ...log(sql, groupId, who.member.name, 'member.leave', null),
