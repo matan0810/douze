@@ -38,6 +38,26 @@ export async function run(site) {
   await noOverflow(adi, 'group page on a phone');
   step('groups: a friend joins from the link on a phone, and the secret leaves the address');
 
+  // The link is the group's, not this device's: its manager has it again with nothing kept here.
+  const kept = () => page.evaluate(() => localStorage.getItem('eurorank:invites'));
+  assert.equal(await kept(), null);
+  await page.reload();
+  await page.getByText(invite, { exact: true }).waitFor();
+  // A link from before the server kept them, on the device that made it: the same one goes on.
+  site.api.forgetInvites();
+  await page.evaluate((link) => {
+    const [, , id, secret] = new URL(link).hash.split('/');
+    localStorage.setItem('eurorank:invites', JSON.stringify({ [id]: secret }));
+  }, invite);
+  await page.reload();
+  await page.getByText(invite, { exact: true }).waitFor();
+  assert.equal(await kept(), null, 'handed over, and forgotten here');
+  await page.reload();
+  await page.getByText(invite, { exact: true }).waitFor();
+  step(
+    'groups: the link is there after a reload, not on the device, and an old one is handed over',
+  );
+
   // The same person on another phone: signing in is enough, the group is theirs there too.
   const { context: phoneB, page: adi2 } = await open(
     { ...devices['iPhone 13'], locale: 'he-IL' },

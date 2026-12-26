@@ -59,6 +59,9 @@ const FAILURES = `
   UNION ALL
   SELECT 'device · ' || screen || ' · ' || kind || ' · ' || version || ' · ' || place, last_at
   FROM device_errors
+  UNION ALL
+  -- That someone wrote, and never what: these issues are public.
+  SELECT 'report · ' || date(at / 1000, 'unixepoch'), MAX(at) FROM reports GROUP BY 1
   ORDER BY last_at DESC`;
 
 async function main() {

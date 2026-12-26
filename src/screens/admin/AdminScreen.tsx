@@ -13,6 +13,7 @@ import { Brakes } from './Brakes';
 import { Health } from './Health';
 import { MessageForm } from './MessageForm';
 import { OfficialLog } from './OfficialLog';
+import { Reports } from './Reports';
 import { SiteNumbers } from './SiteNumbers';
 import { useOfficial } from './useOfficial';
 import { useOverview } from './useOverview';
@@ -79,6 +80,7 @@ export function AdminScreen() {
             </span>
           </a>
         </section>
+        <Reports />
         {error && <Failed error={error} onRetry={() => void whole.reload()} />}
         {overview && (
           <>

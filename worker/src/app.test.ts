@@ -48,6 +48,19 @@ describe('the rest of the address space', () => {
   });
 });
 
+describe('the log', () => {
+  it('holds an address only as its line in the list, never an id, a query or an unknown path', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    await call('/groups/AbCdEfGhIjKlMnOpQrStUv/invite?who=dana');
+    await call('/dana@example.test');
+    expect(log.mock.calls).toEqual([
+      ['GET', '/groups/:id/invite', 401],
+      ['GET', '(unknown)', 404],
+    ]);
+    log.mockRestore();
+  });
+});
+
 describe('CORS', () => {
   it("lets the site's own origin read the answer", async () => {
     const answer = await call('/health', { headers: { Origin: 'https://matan0810.github.io' } });

@@ -11,11 +11,12 @@ import {
 } from '../../shared/groups';
 import { isSecret, newId } from '../../shared/ids';
 import { freePiece, isPiece } from '../../shared/pieces';
-import { hashToken, newToken, tokenMatches } from '../../shared/tokens';
+import { tokenMatches } from '../../shared/tokens';
 import { accountCode, partFromGroups } from './account';
 import { allow, caller, signedIn, type Caller } from './auth';
 import type { Env } from './env';
 import { HttpError, json, readJson } from './http';
+import { newInvite } from './invites';
 import { isAdmin } from './official';
 import { address, hit, sweep } from './rate';
 import { isPaused } from './site';
@@ -112,12 +113,14 @@ export async function createGroup(request: Request, env: Env): Promise<Response>
     throw new HttpError(409, 'Too many groups', 'group-full');
   const groupId = newId();
   const memberId = newId();
-  const invite = newToken();
+  const { invite, hash, sealed } = await newInvite(env, groupId);
   const now = Date.now();
   await sql.batch([
     sql
-      .prepare('INSERT INTO groups (id, name, invite_hash, created_at) VALUES (?1, ?2, ?3, ?4)')
-      .bind(groupId, wanted.group, await hashToken(invite), now),
+      .prepare(
+        'INSERT INTO groups (id, name, invite_hash, invite_sealed, created_at) VALUES (?1, ?2, ?3, ?4, ?5)',
+      )
+      .bind(groupId, wanted.group, hash, sealed, now),
     sql
       .prepare(
         "INSERT INTO members (id, group_id, name, role, joined_at, account_id, piece) VALUES (?1, ?2, ?3, 'owner', ?4, ?5, ?6)",
@@ -164,7 +167,7 @@ export async function myGroups(request: Request, env: Env): Promise<Response> {
 }
 
 /** The group behind an invite: 403 for a wrong secret, counted against the address. */
-async function invited(request: Request, env: Env, groupId: string) {
+export async function invited(request: Request, env: Env, groupId: string) {
   const sql = env.DB;
   const secret = request.headers.get('X-Invite') ?? '';
   const row = await first(
@@ -174,7 +177,7 @@ async function invited(request: Request, env: Env, groupId: string) {
     await hit(env, 'join', address(request), LIMITS.joinsPerHour, 60 * 60);
     throw new HttpError(403, 'This invitation is not valid', 'invite-wrong');
   }
-  return { id: groupId, name: text(row, 'name') };
+  return { id: groupId, name: text(row, 'name'), secret };
 }
 
 export async function preview(request: Request, env: Env, groupId: string): Promise<Response> {
@@ -262,20 +265,6 @@ export async function writer(request: Request, env: Env, groupId: string): Promi
   const who = await caller(request, env, groupId);
   await hit(env, 'write', who.tokenHash, LIMITS.writesPerMinute, 60);
   return who;
-}
-
-export async function rotateInvite(request: Request, env: Env, groupId: string): Promise<Response> {
-  const sql = env.DB;
-  const who = await writer(request, env, groupId);
-  allow(who, 'invite.rotate');
-  const invite = newToken();
-  await sql.batch([
-    sql
-      .prepare('UPDATE groups SET invite_hash = ?1 WHERE id = ?2')
-      .bind(await hashToken(invite), groupId),
-    ...log(sql, groupId, who.member.name, 'invite.rotate', null),
-  ]);
-  return json({ invite });
 }
 
 async function target(sql: Sql, groupId: string, memberId: string) {

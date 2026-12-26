@@ -2,9 +2,9 @@ import { isId, isSecret } from '../../shared/ids';
 import { isRecord } from '../domain/parse';
 
 /**
- * The invitation links this device made (SECURITY.md): for each group, the secret of the link
- * its owner made, so the page can show it again. The server keeps only the hash, so another
- * device has no link to show, only the way to make a new one.
+ * Invitation links this device kept from when the server did not (SECURITY.md): by group, the
+ * link's secret. Nothing is added any more; each is handed to the server and forgotten when
+ * a manager opens the group's page (`screens/groups/useInvite.ts`).
  */
 export const INVITES_KEY = 'eurorank:invites';
 const MAX = 50;
@@ -30,18 +30,11 @@ export function inviteOf(group: string): string | undefined {
   return load()[group];
 }
 
-export function rememberInvite(group: string, invite: string) {
-  try {
-    localStorage.setItem(INVITES_KEY, JSON.stringify({ ...load(), [group]: invite }));
-  } catch {
-    // Best effort: without storage the link is shown once, when it is made.
-  }
-}
-
 export function forgetInvite(group: string) {
   const rest = Object.fromEntries(Object.entries(load()).filter(([id]) => id !== group));
   try {
-    localStorage.setItem(INVITES_KEY, JSON.stringify(rest));
+    if (Object.keys(rest).length) localStorage.setItem(INVITES_KEY, JSON.stringify(rest));
+    else localStorage.removeItem(INVITES_KEY);
   } catch {
     // Nothing to forget if storage is unavailable.
   }

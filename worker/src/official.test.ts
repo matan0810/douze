@@ -272,7 +272,8 @@ describe('moving to official years', () => {
   it('keeps every prediction, member, country, date and result, to the letter', () => {
     const db = old();
     const asked = {
-      groups: 'SELECT * FROM groups',
+      // By name: later columns are added empty.
+      groups: 'SELECT id, name, invite_hash, created_at FROM groups',
       members: 'SELECT * FROM members ORDER BY id',
       entries: 'SELECT * FROM entries ORDER BY year, stage, member_id',
       stages: 'SELECT * FROM stages ORDER BY year, stage',

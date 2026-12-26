@@ -4,7 +4,6 @@ import { routeHash } from '../../domain/routes';
 import { useI18n } from '../../i18n/context';
 import { api, type Failure } from '../../net/api';
 import { useAccount } from '../../state/account';
-import { rememberInvite } from '../../state/invites';
 import { useSession } from '../../state/session';
 import { PageTitle } from '../../ui/PageTitle';
 import { NameChoice } from './NameChoice';
@@ -56,7 +55,6 @@ export function JoinScreen({ id, secret }: { id: string; secret: string }) {
       setBusy(false);
       return setFailed(answer.error);
     }
-    rememberInvite(id, secret);
     // Once the account knows its new group, the effect above goes in.
     await reload();
     setBusy(false);

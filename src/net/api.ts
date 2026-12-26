@@ -13,6 +13,8 @@ import {
   type Joined,
   type Preview,
 } from '../../shared/groups';
+import { isJson } from '../../shared/json';
+import { parseReports, type KeptReport, type Report } from '../../shared/reports';
 import { isSecret } from '../../shared/ids';
 import { parseMe, parseSession, type Me, type Session } from '../../shared/accounts';
 import { serverOrigin } from '../../shared/origin';
@@ -138,6 +140,15 @@ export const api = {
       { method: 'POST', path: `/groups/${id}/join`, invite, body: { name, claim } },
       parseJoined,
     ),
+  /** The invitation's secret, for a manager; null for a link from before the server kept it. */
+  readInvite: (id: string): Promise<Result<string | null>> =>
+    call({ method: 'GET', path: `/groups/${id}/invite` }, (value) =>
+      isJson(value) && value.invite === null ? null : inviteOf(value),
+    ),
+  keepInvite: (id: string, invite: string): Promise<Result<string>> =>
+    call({ method: 'PUT', path: `/groups/${id}/invite`, invite }, inviteOf),
+  report: (report: Report): Promise<Result<null>> =>
+    call({ method: 'POST', path: '/reports', body: report }, nothing),
   renewInvite: (id: string): Promise<Result<string>> =>
     call({ method: 'POST', path: `/groups/${id}/invite` }, inviteOf),
   setRole: (id: string, member: string, role: 'admin' | 'member') =>
@@ -201,6 +212,10 @@ export const siteNews = (): Promise<Result<SiteNews>> =>
 /** The site as a whole, for its admin alone. Every change answers with all of it. */
 export const adminApi = {
   read: (): Promise<Result<Overview>> => call({ method: 'GET', path: '/admin' }, parseOverview),
+  reports: (): Promise<Result<KeptReport[]>> =>
+    call({ method: 'GET', path: '/admin/reports' }, parseReports),
+  deleteReport: (id: string): Promise<Result<KeptReport[]>> =>
+    call({ method: 'DELETE', path: `/admin/reports/${id}` }, parseReports),
   setMessage: (message: SiteMessage) =>
     call({ method: 'PUT', path: '/admin/message', body: message }, parseOverview),
   clearMessage: () => call({ method: 'DELETE', path: '/admin/message' }, parseOverview),

@@ -15,7 +15,7 @@ Update it whenever any of these change (CLAUDE.md, section 4).
 | `eurorank:group`                | The group on show, by its id                              |
 | `eurorank:watched`              | The newest final whose ceremony was watched, per group    |
 | `eurorank:sound`                | Whether the applause is heard                             |
-| `eurorank:invites`              | The invitation links this device made, per group          |
+| `eurorank:invites`              | Links kept before the server did, until handed to it      |
 
 Every value read back is parsed and checked (`src/hooks/storage.ts`,
 `src/domain/game.ts`, `parseStoredGame`; `src/domain/plan.ts`, `parsePlan`;
@@ -40,7 +40,7 @@ it loads only when _Privacy_ is pressed. A new host needs a reason, a change to 
 
 The Worker `douze-api` (`worker/`, on Cloudflare; the standard is the template's `SERVER.md`)
 keeps the groups in a D1 database (`worker/migrations/`): each group's name, its members'
-names and roles, the hash of the invitation, the log, its two choices for a year, its
+names and roles, the invitation (its hash, and the secret itself encrypted), the log, its two choices for a year, its
 members' predictions; the official years, the same for every group (their countries, stages,
 when they close and results, a draft of the admin's, and a log of what was changed and when);
 and the accounts, as set out below. No name from Google, no email and no internet address.
@@ -72,9 +72,16 @@ and the accounts, as set out below. No name from Google, no email and no interne
   must delete or hand it over first. The privacy page the owner's sites share (`https://matan0810.github.io/privacy.html`, repository `matan0810.github.io`) says all this to
   the person: a change to what is kept or for how long changes it too.
 - **On the device.** `eurorank:session` holds the session token and the first name;
-  `eurorank:invites` holds, per group, the link its owner made, so the page can show it again.
+  `eurorank:invites` holds links from before the server kept them; nothing is added, and each is handed
+  to the server and removed when a manager opens the group's page.
   A script on the same origin could use the session: the known limit below. Signing out, or a
   session the server no longer knows, clears it.
+- **The invitation's secret** (`worker/src/invites.ts`, `seal.ts`; the owner, 2026-12-26) is kept encrypted,
+  so that every manager can send the link again from any device. AES-GCM with a random nonce each
+  time, under a key made for that group from the Worker secret `ACCOUNT_PEPPER`, which is not in the
+  database: a copy of the database alone opens no group. It is answered to the group's managers only,
+  is never logged, and a new link replaces it and ends the old one. What a presented secret is checked
+  against is still its hash.
 - **Who may do what.** One table of roles and actions, deny by default, checked before
   anything else in every handler (`shared/capabilities.ts`, `worker/src/auth.ts`).
 - **The site's admin** (`worker/src/official.ts`) is one account: the one whose code
@@ -93,6 +100,11 @@ and the accounts, as set out below. No name from Google, no email and no interne
   and the line and column in the published script. The error's words, the address, the device and the
   session are never sent. Anyone may report, since signing in can fail too: 20 an hour from one
   address, and at most 500 different failures kept.
+- **Problem reports** (`shared/reports.ts`, `POST /reports`; the owner, after a privacy review, 2026-12-26):
+  what a signed-in person wrote, up to 300 characters, with the screen, the version and the time, and
+  no link to the account. Five a day: the counter is apart, under a keyed hash of the account, for 24
+  hours. Read by the admin alone, deleted when marked handled and in any case after 90 days, 200 at most.
+  Deleting an account changes nothing in them, since nothing says whose they are.
 - **Counts of use** (`shared/usage.ts`, `POST /uses`): a device tells once a day that the site was opened, and
   that its person is signed in, with no session and nothing that says which device it is. The
   server keeps one sum a day for each, for 400 days, for the admin alone. The device remembers what it
@@ -112,7 +124,8 @@ and the accounts, as set out below. No name from Google, no email and no interne
 - **Answers.** Deny by default: an unknown path is a plain 404, an unknown method a 405.
   CORS answers the site's own origins only (`ALLOWED_ORIGINS` in `wrangler.jsonc`). An
   unexpected error is a plain 500 that names nothing; the log has one line per request,
-  with ids replaced by `:id`, no address, header or body. Every answer is `no-store`,
+  with the address as its line in the closed list of addresses (`ROUTES`), never as it was sent; no
+  internet address, header or body. Failures are counted by the same line. Every answer is `no-store`,
   `nosniff` and sent with no referrer.
 - **The seeded archive group.** The archive (public data) is put in the database as a
   standard group once (`worker/seed/archive.sql`, which marks itself done), so a later deploy never
@@ -130,35 +143,37 @@ and the accounts, as set out below. No name from Google, no email and no interne
   database's size and the account's daily totals, and opens issues with those numbers alone. The
   daily totals need _Account Analytics: Read_ on the token; without it that part is left out.
   The same run reads the failures above and opens issues with those lines alone, stripped to plain
-  text; the repository is public, and there is nothing of a person in them.
+  text; the repository is public, and there is nothing of a person in them. Of a problem report it says only the day one
+  came, never its words.
 
 ## Threats and what answers them
 
-| Threat                             | Answer                                                                                                | Checked by                                                 |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Script injection (XSS)             | Text is rendered as React text; CSP allows only the site's own files; Trusted Types on                | e2e: CSP present, no violations                            |
-| Tampered saved choices             | Parsed and checked; a bad value means the default                                                     | unit (`storage.test.ts`, `game.test.ts`, `games.test.ts`)  |
-| A disguised download name          | ASCII names only, no path or direction characters                                                     | unit (`download.test.ts`), e2e                             |
-| A compromised dependency           | Few runtime dependencies; `npm audit` blocks high advisories; no install scripts                      | CI                                                         |
-| A compromised workflow step        | Read-only permissions by default; checkouts keep no token                                             | review                                                     |
-| A forged release                   | Releases only from the deploy workflow; version, commit and date checked                              | unit (`changelog.test.ts`)                                 |
-| A request the server should refuse | Deny by default; origin, size and method checked; errors name nothing                                 | unit (`worker/src/app.test.ts`), the real runtime          |
-| A guessed or leaked secret         | 256-bit tokens, hashes only stored, constant-time comparison                                          | unit (`shared/server.test.ts`)                             |
-| A role doing too much              | One table of capabilities, deny by default, walked cell by cell                                       | unit (`shared/server.test.ts`)                             |
-| Seeing predictions before closing  | Others' predictions are left out of every answer until the close time has passed                      | unit (`worker/src/years.test.ts`), e2e                     |
-| Changing a prediction after it     | The server refuses a prediction once its stage has closed, by its own clock                           | unit (`worker/src/years.test.ts`)                          |
-| A deleted person coming back       | The archive's group is seeded once; a second run changes nothing                                      | unit (`worker/src/seed.test.ts`)                           |
-| A manager rewriting predictions    | Moving in from a device only fills what is missing, never a name its person holds; it is logged       | unit (`worker/src/years.test.ts`)                          |
-| Someone else changing the year     | Every official and admin endpoint refuses all but the admin's account, groups' own managers too       | unit (`worker/src/official.test.ts`, `admin.test.ts`), e2e |
-| A change losing predictions        | Official changes never write to predictions; each is fitted to the year when read                     | unit (`worker/src/official.test.ts`, `years.test.ts`)      |
-| The admin learning who is where    | Numbers only; a group is handed over by a code its member gives                                       | unit (`worker/src/admin.test.ts`)                          |
-| A flood of new people              | New groups and sign-in can be paused; the admin still gets in                                         | unit (`worker/src/admin.test.ts`, `google.test.ts`)        |
-| A stranger in a group              | An invitation secret; a new link ends the old; joins and wrong secrets capped                         | unit (`worker/src/groups.test.ts`), e2e                    |
-| Taking someone's name              | A name an account holds is never offered or claimed; only a free name is claimed                      | unit (`worker/src/groups.test.ts`), e2e                    |
-| A forged or replayed sign-in       | Single-use state; issuer, audience, expiry, nonce and verified email checked; return only to the site | unit (`worker/src/google.test.ts`)                         |
-| A session token in an address      | Only a two-minute one-time code travels there; it becomes a session once, then is gone                | unit (`worker/src/google.test.ts`), e2e                    |
-| Flooding the server                | Sizes, counts and rates capped in the database                                                        | unit (`worker/src/groups.test.ts`)                         |
-| A secret left in the address bar   | The invitation address is replaced once joined; tokens never travel in an address                     | e2e                                                        |
+| Threat                             | Answer                                                                                                | Checked by                                                   |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Script injection (XSS)             | Text is rendered as React text; CSP allows only the site's own files; Trusted Types on                | e2e: CSP present, no violations                              |
+| Tampered saved choices             | Parsed and checked; a bad value means the default                                                     | unit (`storage.test.ts`, `game.test.ts`, `games.test.ts`)    |
+| A disguised download name          | ASCII names only, no path or direction characters                                                     | unit (`download.test.ts`), e2e                               |
+| A compromised dependency           | Few runtime dependencies; `npm audit` blocks high advisories; no install scripts                      | CI                                                           |
+| A compromised workflow step        | Read-only permissions by default; checkouts keep no token                                             | review                                                       |
+| A forged release                   | Releases only from the deploy workflow; version, commit and date checked                              | unit (`changelog.test.ts`)                                   |
+| A request the server should refuse | Deny by default; origin, size and method checked; errors name nothing                                 | unit (`worker/src/app.test.ts`), the real runtime            |
+| A guessed or leaked secret         | 256-bit tokens, constant-time comparison; only hashes stored, and the invitation encrypted            | unit (`shared/server.test.ts`, `worker/src/invites.test.ts`) |
+| A report that tells who wrote it   | No account, address or name is kept with it; the day's counter is apart and ends                      | unit (`worker/src/reports.test.ts`)                          |
+| A role doing too much              | One table of capabilities, deny by default, walked cell by cell                                       | unit (`shared/server.test.ts`)                               |
+| Seeing predictions before closing  | Others' predictions are left out of every answer until the close time has passed                      | unit (`worker/src/years.test.ts`), e2e                       |
+| Changing a prediction after it     | The server refuses a prediction once its stage has closed, by its own clock                           | unit (`worker/src/years.test.ts`)                            |
+| A deleted person coming back       | The archive's group is seeded once; a second run changes nothing                                      | unit (`worker/src/seed.test.ts`)                             |
+| A manager rewriting predictions    | Moving in from a device only fills what is missing, never a name its person holds; it is logged       | unit (`worker/src/years.test.ts`)                            |
+| Someone else changing the year     | Every official and admin endpoint refuses all but the admin's account, groups' own managers too       | unit (`worker/src/official.test.ts`, `admin.test.ts`), e2e   |
+| A change losing predictions        | Official changes never write to predictions; each is fitted to the year when read                     | unit (`worker/src/official.test.ts`, `years.test.ts`)        |
+| The admin learning who is where    | Numbers only; a group is handed over by a code its member gives                                       | unit (`worker/src/admin.test.ts`)                            |
+| A flood of new people              | New groups and sign-in can be paused; the admin still gets in                                         | unit (`worker/src/admin.test.ts`, `google.test.ts`)          |
+| A stranger in a group              | An invitation secret; a new link ends the old; joins and wrong secrets capped                         | unit (`worker/src/groups.test.ts`), e2e                      |
+| Taking someone's name              | A name an account holds is never offered or claimed; only a free name is claimed                      | unit (`worker/src/groups.test.ts`), e2e                      |
+| A forged or replayed sign-in       | Single-use state; issuer, audience, expiry, nonce and verified email checked; return only to the site | unit (`worker/src/google.test.ts`)                           |
+| A session token in an address      | Only a two-minute one-time code travels there; it becomes a session once, then is gone                | unit (`worker/src/google.test.ts`), e2e                      |
+| Flooding the server                | Sizes, counts and rates capped in the database                                                        | unit (`worker/src/groups.test.ts`)                           |
+| A secret left in the address bar   | The invitation address is replaced once joined; tokens never travel in an address                     | e2e                                                          |
 
 ## Known limits, accepted
 

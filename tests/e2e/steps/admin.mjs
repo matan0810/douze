@@ -54,6 +54,23 @@ export async function run(site) {
   assert.equal(answered.request().headers().authorization, undefined);
   await page.reload();
   await page.getByText(`admin · RangeError · ${version} · 12:34`).waitFor();
+  // A person's own words, sent from the screen they are on, are read here until handled.
+  await page.getByText('אין דיווחים שמחכים.').waitFor();
+  await account(page).click();
+  await menu.getByRole('button', { name: 'דיווח על תקלה' }).click();
+  const form = page.getByRole('dialog', { name: 'דיווח על תקלה' });
+  await form.getByText('נא לא לכתוב פרטים אישיים.').waitFor();
+  await form.getByLabel('מה השתבש?').fill('הכפתור לא נלחץ');
+  await site.accessible(page, 'the problem report');
+  await form.getByRole('button', { name: 'שליחת הדיווח' }).click();
+  await page.getByText('הדיווח נשלח. תודה!').waitFor();
+  await page.reload();
+  const reports = page.getByRole('region', { name: 'דיווחים על תקלות' });
+  await reports.getByText('הכפתור לא נלחץ').waitFor();
+  await reports.getByText(`admin · ${version}`).waitFor();
+  await reports.getByRole('button', { name: 'טופל' }).click();
+  await reports.getByText('אין דיווחים שמחכים.').waitFor();
+  step('admin: a problem report is sent from the menu, read, and deleted once handled');
   await page.getByLabel('בעברית').fill('הגמר הערב בעשר');
   await page.getByRole('button', { name: '3 ימים' }).click();
   await page.getByRole('button', { name: 'פרסום ההודעה' }).click();

@@ -4,19 +4,21 @@ import { routeHash } from '../../domain/routes';
 import { useI18n } from '../../i18n/context';
 import { useAsk } from '../../ui/askContext';
 import { api } from '../../net/api';
-import { inviteOf, rememberInvite } from '../../state/invites';
+import { Failed } from '../../ui/Failed';
 import { Icon } from '../../ui/Icon';
 import { useToast } from '../../ui/toastContext';
 import styles from './Groups.module.css';
+import { useInvite } from './useInvite';
 
-/** The invitation: the link to pass on, and for the owner, a new one in its place. */
-export function InviteBox({ view, onRenewed }: { view: GroupView; onRenewed: () => void }) {
+/** The invitation, for the managers: the link to pass on, and for the owner, a new one in its place. */
+export function InviteBox({ view }: { view: GroupView }) {
   const { t } = useI18n();
   const ask = useAsk();
   const toast = useToast();
-  const invite = inviteOf(view.id);
-  const link = invite
-    ? `${location.origin}${import.meta.env.BASE_URL}${routeHash({ name: 'join', id: view.id, secret: invite })}`
+  const { invite, retry, renewed } = useInvite(view.id);
+  const secret = invite.kind === 'ready' ? invite.secret : null;
+  const link = secret
+    ? `${location.origin}${import.meta.env.BASE_URL}${routeHash({ name: 'join', id: view.id, secret })}`
     : null;
 
   const canShare = 'share' in navigator;
@@ -25,8 +27,7 @@ export function InviteBox({ view, onRenewed }: { view: GroupView; onRenewed: () 
     if (!(await ask({ text: t.group.renewConfirm, yes: t.group.renew }))) return;
     const answer = await api.renewInvite(view.id);
     if (!answer.ok) return toast(t.errors[answer.error]);
-    rememberInvite(view.id, answer.value);
-    onRenewed();
+    renewed(answer.value);
   };
 
   return (
@@ -34,13 +35,17 @@ export function InviteBox({ view, onRenewed }: { view: GroupView; onRenewed: () 
       <h2 id="invite" className="section-label">
         {t.group.invite}
       </h2>
-      <p className={styles.muted}>
-        {link
-          ? t.group.inviteHint
-          : can(view.me.role, 'invite.rotate')
-            ? t.manage.makeLinkHint
-            : t.group.noInvite}
-      </p>
+      {invite.kind === 'failed' && <Failed error={invite.error} onRetry={retry} />}
+      {invite.kind === 'loading' && <p className={styles.muted}>{t.group.loading}</p>}
+      {invite.kind === 'ready' && (
+        <p className={styles.muted}>
+          {link
+            ? t.group.inviteHint
+            : can(view.me.role, 'invite.rotate')
+              ? t.manage.makeLinkHint
+              : t.group.noInvite}
+        </p>
+      )}
       {link && (
         <>
           <p className={styles.link} dir="ltr">
@@ -75,7 +80,7 @@ export function InviteBox({ view, onRenewed }: { view: GroupView; onRenewed: () 
           </div>
         </>
       )}
-      {can(view.me.role, 'invite.rotate') && (
+      {invite.kind === 'ready' && can(view.me.role, 'invite.rotate') && (
         <div className={styles.actions}>
           <button
             type="button"

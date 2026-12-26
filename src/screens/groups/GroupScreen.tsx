@@ -90,7 +90,7 @@ export function GroupScreen({ id }: { id: string }) {
         lead={manager ? t.manage.lead : t.groups.as(memberName(view.me, language))}
       />
       <div className={styles.stack}>
-        {manager && <InviteBox view={view} onRenewed={() => void reload()} />}
+        {manager && <InviteBox view={view} />}
         <MemberList view={view} onChange={show} />
         {source?.group.id === id ? (
           <>

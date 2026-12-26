@@ -11,7 +11,8 @@ function placeOf(stack: string, site: string): string | undefined {
   return undefined;
 }
 
-function screenAt(hash: string): Screen {
+/** The screen an address opens, by its name alone: never whose it is. */
+export function screenAt(hash: string): Screen {
   const route = parseRoute(hash);
   return route.name === 'final' ? route.view : route.name;
 }

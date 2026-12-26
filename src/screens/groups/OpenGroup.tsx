@@ -4,7 +4,6 @@ import { navigate } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
 import { api } from '../../net/api';
 import { useAccount } from '../../state/account';
-import { rememberInvite } from '../../state/invites';
 import { Icon } from '../../ui/Icon';
 import styles from './Groups.module.css';
 
@@ -33,8 +32,7 @@ export function OpenGroup() {
       setBusy(false);
       return setError(t.errors[made.error]);
     }
-    const { group: view, invite } = made.value;
-    if (invite) rememberInvite(view.id, invite);
+    const { group: view } = made.value;
     choose(view.id);
     await reload();
     navigate(alone ? { name: 'mine' } : { name: 'group', id: view.id });

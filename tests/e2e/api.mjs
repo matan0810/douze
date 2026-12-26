@@ -105,6 +105,8 @@ export async function startApi() {
     signInAs: (email, name) => {
       next = { email, name, sub: `sub-${email}` };
     },
+    /** The groups as they were before the server kept their links. */
+    forgetInvites: () => env.DB.raw.exec('UPDATE groups SET invite_sealed = NULL'),
     /** Names the site's admin by the code their account menu shows, as the owner does. */
     nameAdmin: (code) => {
       env.ADMIN_ACCOUNT = code;

@@ -44,6 +44,7 @@ describe('who may do what', () => {
     'member.approve': ['owner', 'admin'],
     'audit.read': ['owner', 'admin'],
     'admin.manage': ['owner'],
+    'invite.read': ['owner', 'admin'],
     'invite.rotate': ['owner'],
     'group.handover': ['owner'],
     'group.export': ['owner'],
