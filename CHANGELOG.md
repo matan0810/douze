@@ -30,6 +30,8 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ### Changed
 
+- The group's page is in a better order: a pencil beside the name to change it, the invitation in a card at
+  the top, then the players, the years, the log, and deleting at the end.
 - Everything that can be pressed answers in one way: it glows under a mouse, and gives way under a finger
   at once. On a phone nothing stays lit after a tap.
 - The menus are in order: a tap on the group's name holds all that is about groups, and your own circle holds

@@ -30,7 +30,7 @@ export function InviteBox({ view, onRenewed }: { view: GroupView; onRenewed: () 
   };
 
   return (
-    <section className={styles.section} aria-labelledby="invite">
+    <section className={`${styles.section} ${styles.invite}`} aria-labelledby="invite">
       <h2 id="invite" className="section-label">
         {t.group.invite}
       </h2>

@@ -56,11 +56,11 @@ export async function run(site) {
   await page.reload();
   // The name is a manager's to change; deleting is folded away and marked.
   await page.getByRole('button', { name: 'שינוי שם הקבוצה' }).click();
-  await page.getByLabel('שם הקבוצה').fill('המשרד החדש');
+  await page.getByRole('textbox', { name: 'שם הקבוצה' }).fill('המשרד החדש');
   await page.getByRole('button', { name: 'שמירת השם' }).click();
   await page.getByRole('heading', { level: 1, name: 'המשרד החדש' }).waitFor();
   await page.getByRole('button', { name: 'שינוי שם הקבוצה' }).click();
-  await page.getByLabel('שם הקבוצה').fill('החברים');
+  await page.getByRole('textbox', { name: 'שם הקבוצה' }).fill('החברים');
   await page.getByRole('button', { name: 'שמירת השם' }).click();
   await page.getByRole('heading', { level: 1, name: 'החברים', exact: true }).waitFor();
   assert.equal(await page.getByRole('button', { name: 'מחיקת הקבוצה' }).count(), 0);

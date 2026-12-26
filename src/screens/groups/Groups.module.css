@@ -92,8 +92,18 @@
   gap: 6px;
 }
 
+.invite {
+  padding: 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  background: var(--card);
+}
+
+/* One line of it: it is there to be sent and copied, not read. */
 .link {
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   padding: 10px 12px;
   border: 1px dashed var(--line-strong);
   border-radius: var(--radius);

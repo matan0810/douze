@@ -7,6 +7,32 @@
   text-align: center;
 }
 
+/* The name stays in the middle of the page; what is beside it takes no room from it. */
+.name {
+  position: relative;
+  max-width: 100%;
+  padding-inline: 52px;
+}
+
+.name:not(:has(> button)) {
+  width: 100%;
+  padding-inline: 0;
+}
+
+.name > button {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  margin-block: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--card);
+}
+
 .lead {
   max-width: 48ch;
   font-weight: 600;

@@ -201,9 +201,10 @@ the whole site is their group.
   closed ones too, and a name the group does not know waits for its person. The group's own
   predictions always win. Then the person chooses to keep the copy or delete it, told first
   whose predictions are only there.
-- **Managing** (`#/group/<id>`; the owner, 2026-12-23): the group's one page. A manager sees the
-  invitation to send, the newest year with the group's own two choices in it (jokers, until the
-  final closes, and the season table), the players, with who has still to sign in, and the log.
+- **Managing** (`#/group/<id>`; the owner, 2026-12-23): the group's one page, from what is needed most
+  to what is needed least (2026-12-26): the name, with a pencil beside it for a manager; the
+  invitation to send; the players, with who has still to sign in; the newest year with the group's own
+  two choices in it (jokers, until the final closes, and the season table); the log; leaving or deleting.
   What may be done to a player is behind their _⋯_. A player sees the years and who is in.
 - **The official year** (`#/admin`, `yearSetup.ts`, `shared/official.ts`; issue #10, the owner,
   2026-12-23): a year is entered once, by the site's _admin_, and is the same in every group: a

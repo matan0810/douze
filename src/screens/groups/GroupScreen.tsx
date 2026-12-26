@@ -86,11 +86,12 @@ export function GroupScreen({ id }: { id: string }) {
     <div className={styles.page}>
       <PageTitle
         title={view.name}
+        beside={manager && <GroupName view={view} onRenamed={show} />}
         lead={manager ? t.manage.lead : t.groups.as(memberName(view.me, language))}
       />
       <div className={styles.stack}>
         {manager && <InviteBox view={view} onRenewed={() => void reload()} />}
-        {manager && <GroupName view={view} onRenamed={show} />}
+        <MemberList view={view} onChange={show} />
         {source?.group.id === id ? (
           <>
             <ManageYear source={source} />
@@ -101,7 +102,6 @@ export function GroupScreen({ id }: { id: string }) {
         ) : (
           <p className={styles.muted}>{t.group.loading}</p>
         )}
-        <MemberList view={view} onChange={show} />
         {can(view.me.role, 'audit.read') && <AuditLog group={id} />}
         {view.me.role !== 'owner' && (
           <div>
