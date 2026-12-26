@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { failureLine, fresh, reminder, type Told } from './failures';
+import { testDatabase } from '../worker/test/sqlite';
+import { FAILURES, failureLine, fresh, reminder, type Told } from './failures';
 
 const a = 'device · reveal · TypeError · 0.13.2 · 1:20';
 const b = 'server · GET /groups/:id · Bad stored data';
@@ -55,5 +56,22 @@ describe('the reminder', () => {
   it('is not sent when all was handled, a past reminder left open included', () => {
     const old = issue('- #40', true, 'Failures not handled yet, 2027-01');
     expect(reminder([issue('x', false), old], '2027-07-01')).toBeUndefined();
+  });
+});
+
+describe('a report a person wrote', () => {
+  it('is told in public as its day alone: no words, screen, version or hour', () => {
+    const db = testDatabase();
+    const at = Date.UTC(2026, 11, 26, 14, 35);
+    const add = db.raw.prepare(
+      'INSERT INTO reports (id, words, screen, version, at) VALUES (?, ?, ?, ?, ?)',
+    );
+    add.run('one', 'my words', 'group', '0.14.0', at);
+    add.run('two', 'more words', 'mine', '0.14.0', at + 60_000);
+    const told = db.raw
+      .prepare(FAILURES)
+      .all()
+      .map(({ what }) => what);
+    expect(told).toEqual(['report · 2026-12-26']);
   });
 });

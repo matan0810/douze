@@ -54,7 +54,7 @@ export function reminder(told: readonly Told[], day: string) {
   return { title, body: open.map(({ number }) => `- #${number}`).join('\n') };
 }
 
-const FAILURES = `
+export const FAILURES = `
   SELECT 'server · ' || path || ' · ' || kind AS what, last_at FROM server_errors
   UNION ALL
   SELECT 'device · ' || screen || ' · ' || kind || ' · ' || version || ' · ' || place, last_at

@@ -37,6 +37,16 @@ it('keeps the secret sealed, for its own group, and shows a new one once renewed
   expect(await unseal(env, 'a', `${sealed.slice(0, -4)}AAA=`)).toBeUndefined();
 });
 
+it('goes with its group: once deleted, nothing of the link is left', async () => {
+  const { group, token } = await create();
+  const kept = () =>
+    env.DB.raw.prepare('SELECT invite_sealed FROM groups WHERE id = ?').all(group.id);
+  expect(kept()).toHaveLength(1);
+  const body = { confirm: group.name };
+  expect((await call('DELETE', `/groups/${group.id}`, { token, body })).status).toBe(204);
+  expect(kept()).toEqual([]);
+});
+
 it('takes a link from before it was kept, from a device that has it', async () => {
   const { group, invite, token } = await create();
   env.DB.raw.prepare('UPDATE groups SET invite_sealed = NULL').run();
