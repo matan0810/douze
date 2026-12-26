@@ -1,6 +1,6 @@
 import { routeHash, semiView, type FinalView } from '../domain/routes';
 import { useI18n } from '../i18n/context';
-import styles from './StageTabs.module.css';
+import { StageNav } from './StageNav';
 
 interface Props {
   year: number;
@@ -14,30 +14,19 @@ interface Props {
 /** The stages of a year's game: the final, each semi, and the season that adds them up. */
 export function StageTabs({ year, semis, season, view }: Props) {
   const { t } = useI18n();
-  const stages: { view: FinalView; label: string }[] = [
-    { view: 'table', label: t.stage.final },
-    ...Array.from({ length: semis }, (_, i) => ({
-      view: semiView(i),
-      label: t.season.semi(i + 1),
-    })),
-    ...(semis && season ? [{ view: 'season' as const, label: t.stage.season }] : []),
-  ];
   if (!semis) return null;
+  const link = (to: FinalView, label: string) => ({
+    label,
+    href: routeHash({ name: 'final', year, view: to }),
+    on: to === view,
+  });
   return (
-    <nav aria-label={t.stage.label}>
-      <ul className={styles.tabs}>
-        {stages.map((s) => (
-          <li key={s.view}>
-            <a
-              href={routeHash({ name: 'final', year, view: s.view })}
-              className={s.view === view ? `${styles.tab} ${styles.on}` : styles.tab}
-              aria-current={s.view === view ? 'page' : undefined}
-            >
-              {s.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <StageNav
+      final={link('table', t.stage.final)}
+      others={[
+        ...Array.from({ length: semis }, (_, i) => link(semiView(i), t.season.semi(i + 1))),
+        ...(season ? [link('season', t.stage.season)] : []),
+      ]}
+    />
   );
 }

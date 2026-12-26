@@ -804,7 +804,6 @@ const he = {
     points: 'נקודות',
   },
   stats: {
-    ofFinal: 'הגמר בלבד',
     waiting: 'הסטטיסטיקה תופיע כשיהיו תוצאות וניחוש מלא אחד לפחות.',
     learned: 'מה למדנו',
     next: 'ומה עוד?',
@@ -1689,7 +1688,6 @@ const en: Strings = {
     points: 'Points',
   },
   stats: {
-    ofFinal: 'The final only',
     waiting: 'Statistics appear once there is a result and at least one complete prediction.',
     learned: 'What we learned',
     next: 'What else?',

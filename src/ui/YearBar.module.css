@@ -6,9 +6,3 @@
   justify-content: center;
   gap: 10px 14px;
 }
-
-.about {
-  color: var(--text);
-  font-size: 0.95rem;
-  font-weight: 700;
-}

@@ -27,7 +27,7 @@ the deploy runs: the one state of `master` that reached the live site as a worki
   handled; none is kept more than 90 days.
 - _Rules and scoring_: one tap from home, your prediction and the results.
 - A semi-final says whether its points count in a season table or it is a game of its own, and the
-  statistics say they are of the final.
+  statistics carry the final's mark.
 - _About_: what the site is, its version, privacy, and thanks.
 - The admin's _The site in numbers_ also has the visits of the last 7 and 30 days, each device once a day,
   with nothing of whose they are. A browser that asks not to be followed is not counted.
@@ -36,8 +36,8 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ### Changed
 
-- The year and its stages, above the results, are two clear controls: the year alone, and beside it the final,
-  the semi-finals and the season.
+- The year and its stages, above the results, are two clear controls: the year alone, and beside it the
+  stages. The final comes first, by itself, large and in gold.
 - Every manager of a group can send its invitation link, from any device. The link already sent goes on
   working.
 - The group's page is in a better order: a pencil beside the name to change it, the invitation in a card at

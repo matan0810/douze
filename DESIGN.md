@@ -381,7 +381,9 @@ the whole site is their group.
 - **The year and its stages** (`YearBar`; the owner, 2026-12-26): over the ball, the year alone in one control,
   and beside it, in a year with semis, the stages in another: _Final · Semi 1 · Semi 2 · Season_. On a
   narrow phone they may take two lines. A semi says under its table whether its points count in a season
-  table or it is a game of its own; the statistics of a year with semis say they are of the final only.
+  table or it is a game of its own; the statistics of a year with semis carry the final's mark. The
+  final is first among unequals: it stands by itself, in the stage's lettering and in gold, and
+  the others follow it small and plain (`StageNav`).
 - **Semi-final** (per year and semi): its champion on the ball, everyone after them in a row, and the
   semi's countries: who qualified and who stayed out, the most believed in first, each with whoever
   had named it (`believers`; me first, up to four and then a number), a gold _11_ on whoever

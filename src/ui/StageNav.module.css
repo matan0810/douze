@@ -1,0 +1,60 @@
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* First among unequals: the stage's own lettering, in the gold of first place. */
+.final {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 2px 20px;
+  border: 2px solid var(--gold);
+  border-radius: var(--pill);
+  background: rgb(7 4 15 / 45%);
+  color: var(--mark-gold);
+  font-family: var(--font-stage);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.final.on {
+  background: linear-gradient(180deg, #fff4c7, var(--gold));
+  box-shadow: 0 0 22px rgb(245 196 90 / 45%);
+  color: var(--velvet);
+}
+
+.others {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.other {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 9px;
+  border-radius: var(--pill);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.other.on {
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 7px;
+}
+
+@media (hover: hover) {
+  .other:not(.on):hover {
+    background: rgb(255 255 255 / 10%);
+  }
+}
