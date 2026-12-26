@@ -15,6 +15,8 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-26
+
 ### Added
 
 - A manager can add someone who has not signed in, by a nickname alone. They choose it when they come in

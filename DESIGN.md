@@ -458,7 +458,8 @@ the whole site is their group.
     predictions stay in the group, free to claim again; so do those of someone taken out, also when they
     delete their account later, and of an account deleted for being idle. A name that never predicted is
     deleted. "Delete my account" removes the predictions in the groups the person is still in.
-  - There is no handing over between members (the owner, 2026-12-26).
+  - There is no handing over between members. The site's admin can hand a group whose owner is lost to a
+    member, and that stays (the owner, 2026-12-26).
   - **An account nobody used for 8 years is deleted** (`IDLE_YEARS`, `worker/src/idle.ts`; the owner,
     2026-12-26), and the settings say so. Only the site's admin is not. A group it owned passes to an
     admin, the first who joined; with none, to a player signed in, at random; with nobody else signed in
