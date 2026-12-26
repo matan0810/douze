@@ -15,6 +15,8 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-26
+
 ### Added
 
 - _How to play_: the evening in four steps, how scoring works, and answers about the joker, the
