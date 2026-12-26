@@ -26,9 +26,11 @@
     transform 0.08s ease;
 }
 
-button.chip:hover {
-  border-color: var(--line-strong);
-  color: var(--text);
+@media (hover: hover) {
+  button.chip:hover {
+    border-color: var(--line-strong);
+    color: var(--text);
+  }
 }
 
 button.chip:active {

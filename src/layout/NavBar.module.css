@@ -54,9 +54,11 @@
   font-weight: 700;
 }
 
-.group:hover,
-.language:hover {
-  border-color: rgb(249 168 212 / 50%);
+@media (hover: hover) {
+  .group:hover,
+  .language:hover {
+    border-color: rgb(249 168 212 / 50%);
+  }
 }
 
 .rehearsal {
@@ -91,15 +93,23 @@
   transition: color 0.2s ease;
 }
 
-.link:hover {
-  color: var(--text);
+@media (hover: hover) {
+  .link:hover {
+    color: var(--text);
+  }
 }
 
 /* The screen shown: its link in full light, over a small lamp. */
-.on,
-.on:hover {
+.on {
   color: var(--text);
   font-weight: 700;
+}
+
+@media (hover: hover) {
+  .on:hover {
+    color: var(--text);
+    font-weight: 700;
+  }
 }
 
 .on::after {

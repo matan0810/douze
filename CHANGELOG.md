@@ -19,6 +19,9 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 - _How to play_: the evening in four steps, how scoring works, and answers about the joker, the
   semi-finals, inviting friends and ties. Scoring moved there from the foot of the home page.
+- _Download the data_: a year from the foot of its results, and every year of all your groups from the
+  settings, as a spreadsheet for Excel or as JSON. The file is made on your device and holds only what the
+  site shows you now; a final whose ceremony you have not watched is not given away.
 - _About_: what the site is, its version, privacy, and thanks.
 - The admin's _The site in numbers_ also has the visits of the last 7 and 30 days, each device once a day,
   with nothing of whose they are. A browser that asks not to be followed is not counted.
@@ -27,6 +30,8 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ### Changed
 
+- Everything that can be pressed answers in one way: it glows under a mouse, and gives way under a finger
+  at once. On a phone nothing stays lit after a tap.
 - The menus are in order: a tap on the group's name holds all that is about groups, and your own circle holds
   how to play, the settings, the language, about and signing out.
 - Each player's ball on the podium turns at its own pace, and no longer with the big ball. Dragging one

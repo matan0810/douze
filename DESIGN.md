@@ -42,6 +42,10 @@ of settings or text has no ball, only its name, large, in the light the ball lef
 - **Nothing small is a mirror ball**: under about 40 px mirrors turn to noise. A small flag
   (`Flag`) and a small player (`Token`) are round and glossy instead, like a lens.
 - **Dark only**: an exemption from the owner's standard (`CLAUDE.md`, section 13).
+- **What can be pressed** glows softly under a mouse, like a mirror that catches the light, and gives way
+  under a finger or a click at once: a little smaller and dimmer (`src/styles/global.css`, one rule for
+  every button and link; a stronger answer of its own, as of a key that goes down, is added to it). Hover
+  is only for a real mouse, so nothing stays lit after a tap. With reduced motion only the light changes.
 - **A screen that throws** says so in its place and offers the way home; the bar stays, another
   screen gets its chance, and the admin hears of it (`src/ui/ErrorBoundary.tsx`).
 - **Telling people apart, in a group of up to 40** (`marks.ts`): an initial and a colour. From
@@ -239,6 +243,11 @@ the whole site is their group.
   - **Which years a group plays**: those still open when the group was made, and those it has
     something of. A final that was over before the group existed is not its history.
   - The year after next May's is offered from June (`comingYear`).
+- **Taking the data home** (`src/export/`; the owner's choice of places, 2026-12-26): one year from a quiet
+  line at the foot of its results, and every year of all the account's groups from the settings. A
+  spreadsheet or JSON, made on the device: the tables, the predictions and the official results, by names.
+  It holds what the site shows this person now, so a year whose ceremony waits has neither its final's
+  end nor its season in the file.
 - **The site's admin** (`#/admin`, `shared/site.ts`, `worker/src/admin.ts`; issue #10) also sees and
   steers the site as a whole, under the years:
   - **Numbers only**: groups, accounts, the groups predicting the newest published year, and its

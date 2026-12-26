@@ -70,3 +70,19 @@
   font-size: min(0.95rem, 4vw);
   font-weight: 800;
 }
+
+/* Quiet, at the foot of the page: there for whoever looks for it. */
+.download {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+  margin-block-start: 22px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.download button {
+  min-width: var(--tap);
+  min-height: var(--tap);
+}

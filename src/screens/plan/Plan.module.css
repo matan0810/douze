@@ -158,9 +158,14 @@ button.band:active {
   font-weight: 800;
 }
 
-.slot:hover,
 .slot:active {
   background: rgb(255 255 255 / 25%);
+}
+
+@media (hover: hover) {
+  .slot:hover {
+    background: rgb(255 255 255 / 25%);
+  }
 }
 
 .song {

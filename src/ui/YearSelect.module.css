@@ -15,8 +15,10 @@
   cursor: pointer;
 }
 
-.select:hover {
-  border-color: rgb(249 168 212 / 50%);
+@media (hover: hover) {
+  .select:hover {
+    border-color: rgb(249 168 212 / 50%);
+  }
 }
 
 .select option {

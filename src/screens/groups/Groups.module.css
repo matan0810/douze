@@ -37,8 +37,10 @@
   background: var(--card);
 }
 
-a.card:hover {
-  border-color: var(--brand-pink);
+@media (hover: hover) {
+  a.card:hover {
+    border-color: var(--brand-pink);
+  }
 }
 
 .name {

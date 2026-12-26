@@ -37,7 +37,9 @@ button.row {
   border-block-start: 1px solid var(--line);
 }
 
-:is(a, button).row:hover,
-summary.row:hover {
-  background: rgb(255 255 255 / 6%);
+@media (hover: hover) {
+  :is(a, button).row:hover,
+  summary.row:hover {
+    background: rgb(255 255 255 / 6%);
+  }
 }

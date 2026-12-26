@@ -60,8 +60,10 @@
   text-underline-offset: 3px;
 }
 
-.clear:hover {
-  color: var(--text);
+@media (hover: hover) {
+  .clear:hover {
+    color: var(--text);
+  }
 }
 
 .menu {
@@ -159,8 +161,10 @@
   touch-action: none;
 }
 
-.handle:hover {
-  color: var(--text);
+@media (hover: hover) {
+  .handle:hover {
+    color: var(--text);
+  }
 }
 
 .handle:active {
@@ -193,8 +197,10 @@
   color: var(--faint);
 }
 
-.remove:hover {
-  color: var(--brand-pink);
+@media (hover: hover) {
+  .remove:hover {
+    color: var(--brand-pink);
+  }
 }
 
 @media (max-width: 480px) {
@@ -222,8 +228,10 @@
   color: var(--faint);
 }
 
-.joker:hover {
-  color: var(--brand-gold);
+@media (hover: hover) {
+  .joker:hover {
+    color: var(--brand-gold);
+  }
 }
 
 .jokerOn {
@@ -231,6 +239,8 @@
   color: var(--on-piece);
 }
 
-.jokerOn:hover {
-  color: var(--on-piece);
+@media (hover: hover) {
+  .jokerOn:hover {
+    color: var(--on-piece);
+  }
 }

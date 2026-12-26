@@ -28,8 +28,10 @@
   background: rgb(0 0 0 / 45%);
 }
 
-.year:hover {
-  border-color: var(--line-strong);
+@media (hover: hover) {
+  .year:hover {
+    border-color: var(--line-strong);
+  }
 }
 
 .year .number {

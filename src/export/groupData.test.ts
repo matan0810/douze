@@ -8,7 +8,7 @@ import { xlsx } from './xlsx';
 
 const NOW = new Date('2027-01-02T03:04:05Z');
 const games = archive.editions.map((e) => gameFromEdition(e, archive.players));
-const all = groupData('החברים', games, undefined, 'he', NOW);
+const all = groupData([{ name: 'החברים', games: games }], 'he', NOW);
 
 describe('what may be taken home of a group', () => {
   it('is every table, prediction and result of the real years, by names', () => {
@@ -34,7 +34,7 @@ describe('what may be taken home of a group', () => {
   });
 
   it('never tells how a final ended before its ceremony', () => {
-    const data = groupData('החברים', games, 2026, 'he', NOW);
+    const data = groupData([{ name: 'החברים', games: games, waiting: 2026 }], 'he', NOW);
     const told = [...data.tables, ...data.results].filter((r) => r.year === 2026);
     expect(told.length).toBeGreaterThan(0);
     expect(told.every((r) => r.part === 'semi-1' || r.part === 'semi-2')).toBe(true);
@@ -43,8 +43,24 @@ describe('what may be taken home of a group', () => {
     expect(others(data)).toEqual(others(all));
   });
 
+  it('tells the groups apart, and the official results once', () => {
+    const two = groupData(
+      [
+        { name: 'א', games, waiting: 2026 },
+        { name: 'ב', games },
+      ],
+      'he',
+      NOW,
+    );
+    // Watched in one of them, so its end is known here; the table is still that group's own.
+    expect(two.results).toHaveLength(all.results.length);
+    const finals = two.tables.filter((r) => r.year === 2026 && r.part === 'final');
+    expect(new Set(finals.map((r) => r.group))).toEqual(new Set(['ב']));
+    expect(two.predictions).toHaveLength(2 * all.predictions.length);
+  });
+
   it('holds names and no ids, of people or of countries', () => {
-    const english = JSON.stringify(groupData('Friends', games, undefined, 'en', NOW));
+    const english = JSON.stringify(groupData([{ name: 'Friends', games: games }], 'en', NOW));
     for (const { id } of archive.countries.filter((c) => c.id !== c.name.en))
       expect(english).not.toContain(`"${id}"`);
     for (const { id } of archive.players) expect(english).not.toContain(`"${id}"`);
@@ -86,7 +102,7 @@ describe('the spreadsheet', () => {
   });
 
   it('is a file with one empty table for a group that has nothing yet', () => {
-    const none = sheetsOf(groupData('x', [], undefined, 'he', NOW), STRINGS.he);
+    const none = sheetsOf(groupData([{ name: 'x', games: [] }], 'he', NOW), STRINGS.he);
     expect(none).toHaveLength(1);
     expect(unzip(xlsx(none, true)).size).toBe(6);
   });

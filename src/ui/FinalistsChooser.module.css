@@ -36,9 +36,11 @@
   flex: 1;
 }
 
-.chip:hover {
-  border-color: var(--line-strong);
-  color: var(--text);
+@media (hover: hover) {
+  .chip:hover {
+    border-color: var(--line-strong);
+    color: var(--text);
+  }
 }
 
 /* Chosen: the ball's light around it. */

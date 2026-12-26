@@ -32,9 +32,11 @@
     color 0.15s ease;
 }
 
-.tab:hover {
-  border-color: rgb(249 168 212 / 50%);
-  color: var(--text);
+@media (hover: hover) {
+  .tab:hover {
+    border-color: rgb(249 168 212 / 50%);
+    color: var(--text);
+  }
 }
 
 .on {
@@ -43,6 +45,8 @@
   color: var(--velvet);
 }
 
-.on:hover {
-  color: var(--velvet);
+@media (hover: hover) {
+  .on:hover {
+    color: var(--velvet);
+  }
 }

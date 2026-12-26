@@ -73,8 +73,10 @@
   font-weight: 700;
 }
 
-.option:hover {
-  border-color: rgb(249 168 212 / 50%);
+@media (hover: hover) {
+  .option:hover {
+    border-color: rgb(249 168 212 / 50%);
+  }
 }
 
 .on {

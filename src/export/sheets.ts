@@ -13,15 +13,16 @@ export function sheetsOf(data: GroupData, t: Strings): Sheet[] {
   };
   const tables: Sheet = {
     name: t.download.tables,
-    head: [c.year, c.part, c.place, c.player, c.points],
-    rows: data.tables.map((r) => [r.year, parts[r.part], r.place, r.player, r.points]),
+    head: [c.group, c.year, c.part, c.place, c.player, c.points],
+    rows: data.tables.map((r) => [r.group, r.year, parts[r.part], r.place, r.player, r.points]),
   };
   const all: Sheet[] = [
     tables,
     {
       name: t.download.predictions,
-      head: [c.year, c.part, c.player, c.place, c.country, c.joker],
+      head: [c.group, c.year, c.part, c.player, c.place, c.country, c.joker],
       rows: data.predictions.map((p) => [
+        p.group,
         p.year,
         parts[p.part],
         p.player,

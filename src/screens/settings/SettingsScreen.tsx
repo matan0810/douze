@@ -4,6 +4,7 @@ import { useAccount } from '../../state/account';
 import { useSession } from '../../state/session';
 import { PageTitle } from '../../ui/PageTitle';
 import { DeleteAccount } from './DeleteAccount';
+import { DownloadAll } from './DownloadAll';
 import { SignOutButton } from './SignOutButton';
 import styles from './Settings.module.css';
 
@@ -30,6 +31,7 @@ export function SettingsScreen() {
         )}
         <SignOutButton />
       </section>
+      {state.kind === 'ready' && state.groups.length > 0 && <DownloadAll groups={state.groups} />}
       <DeleteAccount />
     </div>
   );

@@ -24,6 +24,7 @@ import * as manage from './steps/manage.mjs';
 import * as goodbye from './steps/goodbye.mjs';
 import * as outside from './steps/outside.mjs';
 import * as crash from './steps/crash.mjs';
+import * as download from './steps/download.mjs';
 import * as screens from './steps/screens.mjs';
 
 /** In order: each goes on from where the ones before it left the site. */
@@ -41,6 +42,7 @@ const STEPS = [
   goodbye,
   outside,
   crash,
+  download,
   screens,
 ];
 

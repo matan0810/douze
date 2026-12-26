@@ -38,9 +38,14 @@
   text-align: start;
 }
 
-.item:hover,
 .item[aria-current] {
   background: rgb(255 255 255 / 8%);
+}
+
+@media (hover: hover) {
+  .item:hover {
+    background: rgb(255 255 255 / 8%);
+  }
 }
 
 .name {

@@ -12,6 +12,7 @@ import { StageTabs } from '../../ui/StageTabs';
 import { YearSelect } from '../../ui/YearSelect';
 import { Comparison } from './Comparison';
 import { compared } from './compared';
+import { DownloadYear } from './DownloadYear';
 import { PlayerCard } from './PlayerCard';
 import { ResultsActions } from './ResultsActions';
 import { Standings } from './Standings';
@@ -99,6 +100,7 @@ export function ResultsScreen({ year, open }: Props) {
             mark={mark}
           />
         )}
+        {table.length > 0 && <DownloadYear game={game} />}
       </StagePage>
       <PlayerCard
         game={game}

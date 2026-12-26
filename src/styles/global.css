@@ -179,6 +179,19 @@ button:disabled {
   cursor: not-allowed;
 }
 
+/* One way for everything that can be pressed (DESIGN.md, section 2): it lights up under a mouse,
+   and under a finger or a click it gives way at once. What has a stronger answer of its own keeps it. */
+@media (hover: hover) {
+  :where(button, a, summary, select):where(:not(:disabled)):hover {
+    filter: brightness(1.1) drop-shadow(0 0 9px rgb(255 255 255 / 45%));
+  }
+}
+
+:where(button, a, summary, select):where(:not(:disabled)):active {
+  opacity: 0.75;
+  scale: 0.97;
+}
+
 :focus-visible {
   outline: 1px solid var(--brand-pink);
   outline-offset: 3px;
@@ -299,10 +312,6 @@ button:disabled {
     box-shadow 0.08s ease;
 }
 
-.btn:not(:disabled):hover {
-  filter: brightness(1.1);
-}
-
 /* A button is a key: it stands on its shadow, and goes down when pressed. */
 .btn:not(:disabled):active {
   transform: translateY(3px);
@@ -347,9 +356,10 @@ button:disabled {
   color: var(--text);
 }
 
-.btn-line:not(:disabled):hover {
-  border-color: rgb(249 168 212 / 50%);
-  filter: none;
+@media (hover: hover) {
+  .btn-line:not(:disabled):hover {
+    border-color: rgb(249 168 212 / 50%);
+  }
 }
 
 /* What cannot be undone. */
@@ -371,9 +381,10 @@ button:disabled {
   text-underline-offset: 4px;
 }
 
-.btn-quiet:not(:disabled):hover {
-  color: var(--text);
-  filter: none;
+@media (hover: hover) {
+  .btn-quiet:not(:disabled):hover {
+    color: var(--text);
+  }
 }
 
 .btn-quiet:not(:disabled):active {
@@ -526,5 +537,11 @@ button:disabled {
     animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  /* Still answered, by the light alone. */
+  :where(button, a, summary, select):active {
+    scale: none;
+    transform: none;
   }
 }
