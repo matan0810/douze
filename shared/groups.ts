@@ -73,6 +73,16 @@ export function parseSetRole(value: unknown): SetRole | undefined {
   return role === 'admin' || role === 'member' ? { role } : undefined;
 }
 
+export interface Offer {
+  /** The member the owner offers the group to. */
+  to: string;
+}
+
+export function parseOffer(value: unknown): Offer | undefined {
+  const to = record(value, ['to'])?.to;
+  return isId(to) ? { to } : undefined;
+}
+
 export interface DeleteGroup {
   /** The group's name, typed again: a deletion is never one tap. */
   confirm: string;
@@ -100,6 +110,8 @@ export interface GroupView {
   name: string;
   me: Member;
   members: Member[];
+  /** The member the owner offered the group to; told to these two alone. */
+  offered?: string;
 }
 
 function parseMember(value: unknown): Member | undefined {
@@ -121,13 +133,16 @@ function parseMember(value: unknown): Member | undefined {
 }
 
 export function parseGroupView(value: unknown): GroupView | undefined {
-  const json = record(value, ['id', 'name', 'me', 'members']);
+  const json = record(value, ['id', 'name', 'me', 'members', 'offered']);
   const name = parseName(json?.name);
   const me = parseMember(json?.me);
   if (!json || !isId(json.id) || !name || !me || !Array.isArray(json.members)) return undefined;
   if (json.members.length > LIMITS.membersPerGroup) return undefined;
   const members = json.members.map(parseMember);
-  return members.every((m): m is Member => !!m) ? { id: json.id, name, me, members } : undefined;
+  if (json.offered !== undefined && !isId(json.offered)) return undefined;
+  return members.every((m): m is Member => !!m)
+    ? { id: json.id, name, me, members, ...(json.offered ? { offered: json.offered } : {}) }
+    : undefined;
 }
 
 /** Everything a member may see of a group at once: who is in it, and every year it plays. */
@@ -224,7 +239,9 @@ export const AUDIT_ACTIONS = [
   'member.claim',
   'member.leave',
   'member.release',
+  'member.remove',
   'role.change',
+  'owner.offer',
   'owner.change',
   'invite.rotate',
   'stage.set',

@@ -15,6 +15,18 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ## [Unreleased]
 
+### Added
+
+- A group can be handed over: whoever has it offers it to another player, from _⋯_ beside their name, and it
+  passes once they accept on the group's page.
+- A manager can take a player out of the group. Their predictions stay in the tables.
+
+### Fixed
+
+- A group whose owner has not signed in for two years passes to a manager, or to the player who has been in
+  it longest. Until now the owner's account was kept for good.
+- When two people claimed one name at the same moment, the second took it from the first.
+
 ## [0.14.0] - 2026-12-26
 
 ### Added

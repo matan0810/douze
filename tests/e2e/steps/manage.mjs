@@ -39,6 +39,28 @@ export async function run(site) {
   await phoneC.close();
   step('groups: a renewed link replaces the old one, which stops working');
 
+  // Handing over takes two; it goes to a friend and comes back.
+  const hand = async (from, to, name) => {
+    await site.settled(from);
+    await from.reload();
+    await from.getByRole('button', { name: `פעולות: ${name}` }).click();
+    await site.accessible(from, 'what may be done to a member');
+    await from.getByRole('dialog').getByRole('button', { name: 'העברת הקבוצה' }).click();
+    await from.getByRole('heading', { name: `הקבוצה הוצעה ל${name}` }).waitFor();
+    await site.settled(to);
+    await to.reload();
+    await to.getByRole('button', { name: 'קבלת הקבוצה' }).click();
+    await to.getByText('הקבוצה עברה אליכם').waitFor();
+  };
+  await pill(adi, 'החברים').click();
+  await inMenu(adi, /הקבוצה$/).click();
+  await hand(page, adi, 'עדי');
+  await site.noOverflow(adi, 'the group page of its new owner');
+  await hand(adi, page, 'מתן');
+  await site.settled(adi);
+  await adi.reload();
+  step('groups: the owner hands the group over, once the other accepts, and gets it back');
+
   // The prediction left behind waits with its name for whoever's it is.
   await pill(adi, 'החברים').click();
   await inMenu(adi, /הקבוצה$/).click();
@@ -50,9 +72,19 @@ export async function run(site) {
   await dana.getByRole('button', { name: /עדי.*ניחושים מ-2027/ }).click();
   await dana.getByRole('heading', { level: 1, name: 'החברים' }).waitFor();
   await dana.getByRole('button', { name: 'החשבון של עדי' }).waitFor();
-  await phoneD.close();
   step('groups: a player leaves; their name waits, and is taken back with one tap');
 
+  await site.settled(page);
+  await page.reload();
+  await page.getByRole('button', { name: 'פעולות: עדי' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'הוצאה מהקבוצה' }).click();
+  await adiRow.getByText('עוד לא התחבר/ה · השם שמור').waitFor();
+  await dana.reload();
+  await dana.getByText('אתם עוד לא בקבוצה').waitFor();
+  await phoneD.close();
+  step('groups: a manager takes a player out; the name and its predictions stay');
+
+  await site.settled(page);
   await page.reload();
   // The name is a manager's to change; deleting is folded away and marked.
   await page.getByRole('button', { name: 'שינוי שם הקבוצה' }).click();

@@ -275,17 +275,42 @@ describe('deleting what has had its time', () => {
     expect(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM predictions').get()).toEqual({ n: 1 });
   });
 
-  it('keeps an idle account that owns a group others are in', async () => {
-    const made = await create();
-    await joinAs(made.group.id, made.invite, 'עדי');
+  it("passes an idle owner's group to an admin, or to whoever has been in it longest", async () => {
     const now = Date.now();
-    env.DB.raw
-      .prepare('UPDATE accounts SET last_seen_at = ? WHERE id = ?')
-      .run(now - 800 * 24 * 60 * 60 * 1000, made.account);
+    const idle = (id: string) =>
+      env.DB.raw
+        .prepare('UPDATE accounts SET last_seen_at = ? WHERE id = ?')
+        .run(now - 800 * 24 * 60 * 60 * 1000, id);
+    const made = await create();
+    const path = `/groups/${made.group.id}`;
+    addPrediction(made.group.id, made.group.me.id);
+    const adi = await joined(made.group.id, made.invite, 'עדי');
+    const ori = await joined(made.group.id, made.invite, 'אורי');
+    await call('PUT', `${path}/members/${ori.group.me.id}/role`, {
+      token: made.token,
+      body: { role: 'admin' },
+    });
+    const roles = () =>
+      env.DB.raw
+        .prepare(
+          'SELECT name, role, account_id IS NULL AS free FROM members ORDER BY joined_at, id',
+        )
+        .all()
+        .map((m) => `${String(m.name)} ${String(m.role)} ${String(m.free)}`)
+        .sort();
+
+    idle(made.account);
     await cleanUp(env, now);
-    expect(
-      env.DB.raw.prepare('SELECT COUNT(*) AS n FROM accounts WHERE id = ?').get(made.account),
-    ).toEqual({ n: 1 });
+    expect(roles()).toEqual(['אורי owner 0', 'מתן member 1', 'עדי member 0'].sort());
+    idle(ori.account);
+    await cleanUp(env, now);
+    expect(roles()).toEqual(['מתן member 1', 'עדי owner 0'].sort());
+    // Nobody signed in is left to have it: the group and what was predicted stay, whole.
+    idle(adi.account);
+    await cleanUp(env, now);
+    expect(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM accounts').get()).toEqual({ n: 0 });
+    expect(roles()).toEqual(['מתן member 1']);
+    expect(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM predictions').get()).toEqual({ n: 1 });
   });
 });
 

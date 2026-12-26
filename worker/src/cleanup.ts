@@ -2,7 +2,8 @@ import { REPORT_DAYS } from '../../shared/reports';
 import { ERROR_DAYS } from '../../shared/site';
 import { dayOfUse, USE_KEEP_DAYS } from '../../shared/usage';
 import type { Env } from './env';
-import { forgetIdleAccount, idleAccounts, ownsGroupWithOthers } from './account';
+import { idleAccounts } from './account';
+import { forgetIdleAccount } from './handover';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -14,9 +15,8 @@ export const IDLE_ACCOUNT_MS = 730 * DAY_MS;
  * minutes), so nothing waits on a request to go and nobody has to remember it: expired
  * sessions, sign-ins under way and one-time codes, rate-limit counters when their window
  * ends, what the admin said once it is over, old errors of the server and the site, old
- * problem reports, old
- * days' counts of use, and accounts idle for 24 months (never one that owns a group others are in);
- * its names and predictions stay in its groups.
+ * problem reports, old days' counts of use, and accounts idle for 24 months, whose names and
+ * predictions stay in the groups others are in.
  */
 export async function cleanUp(env: Env, now: number = Date.now()): Promise<void> {
   const sql = env.DB;
@@ -32,5 +32,5 @@ export async function cleanUp(env: Env, now: number = Date.now()): Promise<void>
     sql.prepare('DELETE FROM uses WHERE day < ?1').bind(dayOfUse(now - USE_KEEP_DAYS * DAY_MS)),
   ]);
   for (const id of await idleAccounts(sql, now - IDLE_ACCOUNT_MS))
-    if (!(await ownsGroupWithOthers(sql, id))) await sql.batch(forgetIdleAccount(sql, id));
+    await sql.batch(await forgetIdleAccount(sql, id));
 }

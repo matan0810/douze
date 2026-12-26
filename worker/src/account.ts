@@ -44,6 +44,13 @@ export function forgetAccount(sql: Sql, accountId: string): Statement[] {
   ];
 }
 
+/** An offer of a group is a person's, not a name's: whoever claims the name later has none. */
+export const withdrawOffers = (sql: Sql): Statement =>
+  sql.prepare(
+    `UPDATE groups SET offered_to = NULL WHERE offered_to IN
+       (SELECT id FROM members WHERE account_id IS NULL)`,
+  );
+
 /**
  * Parts names from their accounts and keeps what they predicted: the group's history stays
  * whole, and the person can claim the name again with an invitation. A name that never
@@ -62,19 +69,7 @@ export function partFromGroups(
       )
       .bind(value),
     sql.prepare(`UPDATE members SET account_id = NULL, role = 'member' WHERE ${where}`).bind(value),
-  ];
-}
-
-/**
- * An account idle too long: the groups it is alone in, its sessions and itself. Nobody asked
- * for this deletion, so its names and predictions stay in the groups others are in.
- */
-export function forgetIdleAccount(sql: Sql, accountId: string): Statement[] {
-  const [ownGroups, ...rest] = forgetAccount(sql, accountId);
-  return [
-    ...(ownGroups ? [ownGroups] : []),
-    ...partFromGroups(sql, 'account_id = ?1', accountId),
-    ...rest,
+    withdrawOffers(sql),
   ];
 }
 

@@ -1,4 +1,3 @@
-import { can } from '../../../shared/capabilities';
 import type { GroupView, Member } from '../../../shared/groups';
 import { memberName } from '../../domain/groupYear';
 import { useI18n } from '../../i18n/context';
@@ -7,7 +6,7 @@ import { api } from '../../net/api';
 import { Dialog } from '../../ui/Dialog';
 import { useToast } from '../../ui/toastContext';
 import styles from './Groups.module.css';
-import { mayManage, mayRelease } from './memberRules';
+import { mayManage, mayOffer, mayPart } from './memberRules';
 
 interface Props {
   view: GroupView;
@@ -37,7 +36,7 @@ export function MemberActions({ view, member, onChange, onClose }: Props) {
       header={<h2 className={styles.moveTitle}>{name}</h2>}
     >
       <div className={styles.section}>
-        {can(view.me.role, 'admin.manage') && mayManage(view, member) && (
+        {mayManage(view, member) && (
           <>
             <button
               type="button"
@@ -51,7 +50,7 @@ export function MemberActions({ view, member, onChange, onClose }: Props) {
             <p className={styles.muted}>{t.manage.adminHint}</p>
           </>
         )}
-        {mayRelease(view, member) && (
+        {mayPart(view, member) && (
           <>
             <button
               type="button"
@@ -64,6 +63,34 @@ export function MemberActions({ view, member, onChange, onClose }: Props) {
               {t.group.release}
             </button>
             <p className={styles.muted}>{t.manage.releaseHint}</p>
+          </>
+        )}
+        {mayOffer(view, member) && view.offered !== member.id && (
+          <>
+            <button
+              type="button"
+              className="btn btn-line"
+              onClick={() => void act(() => api.offerGroup(view.id, member.id))}
+            >
+              {t.offer.make}
+            </button>
+            <p className={styles.muted}>{t.offer.makeHint}</p>
+          </>
+        )}
+        {mayPart(view, member) && (
+          <>
+            <button
+              type="button"
+              className="btn btn-danger"
+              onClick={async () => {
+                const sure = { text: t.manage.removeConfirm(name), yes: t.manage.remove };
+                if (await ask({ ...sure, danger: true }))
+                  void act(() => api.removeMember(view.id, member.id));
+              }}
+            >
+              {t.manage.remove}
+            </button>
+            <p className={styles.muted}>{t.manage.removeHint}</p>
           </>
         )}
       </div>

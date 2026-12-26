@@ -6,8 +6,13 @@ export function mayManage(view: GroupView, m: Member): boolean {
   return can(view.me.role, 'admin.manage') && m.role !== 'owner' && !m.waiting;
 }
 
-/** Whether the viewer may free this member's name for another account to claim. */
-export function mayRelease(view: GroupView, m: Member): boolean {
+/** Whether the viewer may offer this member the group. */
+export function mayOffer(view: GroupView, m: Member): boolean {
+  return can(view.me.role, 'group.handover') && m.role !== 'owner' && !m.waiting;
+}
+
+/** Whether the viewer may part this member from their name: free it, or take them out. */
+export function mayPart(view: GroupView, m: Member): boolean {
   return (
     !m.waiting &&
     m.id !== view.me.id &&

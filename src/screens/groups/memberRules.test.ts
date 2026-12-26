@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GroupView, Member } from '../../../shared/groups';
-import { mayManage, mayRelease } from './memberRules';
+import { mayManage, mayOffer, mayPart } from './memberRules';
 
 const person = (id: string, role: Member['role'], waiting?: true): Member => ({
   id,
@@ -24,9 +24,14 @@ describe('what may be done to a member', () => {
     expect(allowed(player, mayManage)).toEqual([]);
   });
 
-  it('a manager frees a held name, not their own, nor one nobody holds', () => {
-    expect(allowed(owner, mayRelease)).toEqual(['admin', 'player']);
-    expect(allowed(admin, mayRelease)).toEqual(['player']);
-    expect(allowed(player, mayRelease)).toEqual([]);
+  it('the group is offered by its owner alone, to someone who has joined', () => {
+    expect(allowed(owner, mayOffer)).toEqual(['admin', 'player']);
+    expect(allowed(admin, mayOffer)).toEqual([]);
+  });
+
+  it('a manager frees a held name or takes its person out, not their own, nor one nobody holds', () => {
+    expect(allowed(owner, mayPart)).toEqual(['admin', 'player']);
+    expect(allowed(admin, mayPart)).toEqual(['player']);
+    expect(allowed(player, mayPart)).toEqual([]);
   });
 });

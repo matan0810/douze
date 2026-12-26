@@ -364,7 +364,9 @@ const he = {
       'member.claim': 'תפס את השם שלו',
       'member.leave': 'יצא מהקבוצה',
       'member.release': 'ניתק את',
+      'member.remove': 'הוציא מהקבוצה את',
       'role.change': 'שינה תפקיד:',
+      'owner.offer': 'הציע את הקבוצה ל:',
       'owner.change': 'הקבוצה עברה אל',
       'invite.rotate': 'חידש את קישור ההזמנה',
       'stage.set': 'קבע שלב',
@@ -380,6 +382,19 @@ const he = {
     loading: 'טוען…',
     retry: 'ניסיון נוסף',
   },
+  /** Handing the group over to another member, in two steps. */
+  offer: {
+    make: 'העברת הקבוצה',
+    makeHint: 'ההעברה קורית רק אחרי אישור מהצד השני, בעמוד הקבוצה. אתם נשארים מנהלים.',
+    waits: (name: string) => `הקבוצה הוצעה ל${name}`,
+    waitsHint: 'ההעברה מחכה לאישור בעמוד הקבוצה. עד אז היא שלכם.',
+    cancel: 'ביטול ההצעה',
+    toMe: 'הקבוצה הוצעה לכם',
+    toMeHint: 'מי שמקבל את הקבוצה ממנה מנהלים, מחדש את קישור ההזמנה ויכול למחוק אותה.',
+    accept: 'קבלת הקבוצה',
+    accepted: 'הקבוצה עברה אליכם',
+    decline: 'לא תודה',
+  },
   /** The group's one page, as a manager sees it. */
   manage: {
     lead: 'כאן מנהלים את הקבוצה: ההזמנה, השחקנים ואיך משחקים.',
@@ -393,6 +408,10 @@ const he = {
     actions: (name: string) => `פעולות: ${name}`,
     adminHint: "מנהל מזמין חברים ובוחר אם משחקים עם ג'וקר ועם טבלת עונה.",
     releaseHint: 'לתיקון טעות: אם מישהו אחר תפס את השם. הניחושים נשארים בקבוצה.',
+    remove: 'הוצאה מהקבוצה',
+    removeConfirm: (name: string) =>
+      `להוציא את ${name} מהקבוצה? ניחושים שכבר נשמרו נשארים בטבלאות, עם השם.`,
+    removeHint: 'מי שיש בידיו את קישור ההזמנה יכול לחזור. כדי למנוע את זה יוצרים קישור חדש.',
   },
 
   /** Opening a year in the group, and changing it. */
@@ -614,7 +633,8 @@ const he = {
     typeWord: (word: string) => `כדי לאשר, כתבו "${word}":`,
     failed: 'המחיקה לא הצליחה, ושום דבר לא נמחק. נסו שוב.',
     signedOut: 'ההתחברות כבר לא בתוקף, ושום דבר לא נמחק עכשיו. כדי למחוק, התחברו שוב.',
-    ownerStays: 'פתחתם קבוצה שיש בה עוד אנשים. מחקו אותה קודם, בדף הקבוצה. שום דבר לא נמחק.',
+    ownerStays:
+      'יש קבוצה שלכם עם עוד אנשים. קודם מעבירים או מוחקים אותה, בעמוד שלה. שום דבר לא נמחק.',
     done: 'החשבון נמחק',
   },
   privacy: 'פרטיות',
@@ -644,7 +664,7 @@ const he = {
     'service-full': 'אין כרגע מקום לקבוצות חדשות.',
     'rate-limited': 'יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.',
     'confirm-wrong': 'השם שהוקלד לא תואם.',
-    'owner-stays': 'מי שפתח את הקבוצה לא יכול לעזוב אותה, רק למחוק.',
+    'owner-stays': 'הקבוצה שלכם. קודם מעבירים אותה למישהו אחר, או מוחקים אותה.',
     locked: 'השלב כבר נסגר: אי אפשר לשנות אותו.',
     'in-use': 'כבר יש ניחושים לשנה הזו: אי אפשר להסיר אותה.',
     'year-over': 'השנה הסתיימה: אי אפשר לשנות אותה.',
@@ -1242,7 +1262,9 @@ const en: Strings = {
       'member.claim': 'claimed their name',
       'member.leave': 'left the group',
       'member.release': 'signed out',
+      'member.remove': 'took out of the group',
       'role.change': 'changed a role:',
+      'owner.offer': 'offered the group to',
       'owner.change': 'the group went to',
       'invite.rotate': 'renewed the invitation link',
       'stage.set': 'set a stage',
@@ -1258,6 +1280,18 @@ const en: Strings = {
     loading: 'Loading…',
     retry: 'Try again',
   },
+  offer: {
+    make: 'Hand the group over',
+    makeHint: "It happens only once they accept, on the group's page. You stay a manager.",
+    waits: (name) => `The group was offered to ${name}`,
+    waitsHint: "It waits for them to accept on the group's page. Until then it is yours.",
+    cancel: 'Call it off',
+    toMe: 'The group was offered to you',
+    toMeHint: 'Whoever has the group names managers, renews the invitation link and can delete it.',
+    accept: 'Accept the group',
+    accepted: 'The group is yours now',
+    decline: 'No, thanks',
+  },
   manage: {
     lead: 'The group is managed here: the invitation, the players and how you play.',
     makeLink: 'Make an invitation link',
@@ -1271,6 +1305,10 @@ const en: Strings = {
     adminHint: 'A manager invites people, and chooses whether there are jokers and a season table.',
     releaseHint:
       'To fix a mistake: when someone else took the name. The predictions stay in the group.',
+    remove: 'Take out of the group',
+    removeConfirm: (name) =>
+      `Take ${name} out of the group? If they have predictions here, those and the name stay in the tables.`,
+    removeHint: 'Whoever has the invitation link can come back. To prevent that, make a new link.',
   },
 
   admin: {
@@ -1497,7 +1535,7 @@ const en: Strings = {
     signedOut:
       'You are no longer signed in, and nothing was deleted now. To delete, sign in again.',
     ownerStays:
-      'You opened a group with other people in it. Delete it first, on its page. Nothing was deleted.',
+      'A group with other people in it is yours. Hand it over or delete it first, on its page. Nothing was deleted.',
     done: 'The account was deleted',
   },
   privacy: 'Privacy',
@@ -1527,7 +1565,7 @@ const en: Strings = {
     'service-full': 'There is no room for new groups right now.',
     'rate-limited': 'Too many tries. Try again in a few minutes.',
     'confirm-wrong': "The name typed doesn't match.",
-    'owner-stays': "Whoever opened the group can't leave it, only delete it.",
+    'owner-stays': 'The group is yours. Hand it over to someone else first, or delete it.',
     locked: 'This stage has closed: it can no longer change.',
     'in-use': 'There are predictions for this year already: it cannot be taken back.',
     'year-over': 'This year is over: it can no longer change.',

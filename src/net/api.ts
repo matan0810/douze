@@ -158,6 +158,14 @@ export const api = {
     ),
   release: (id: string, member: string) =>
     call({ method: 'DELETE', path: `/groups/${id}/members/${member}/claim` }, parseGroupView),
+  removeMember: (id: string, member: string) =>
+    call({ method: 'DELETE', path: `/groups/${id}/members/${member}` }, parseGroupView),
+  offerGroup: (id: string, to: string) =>
+    call({ method: 'PUT', path: `/groups/${id}/offer`, body: { to } }, parseGroupView),
+  dropOffer: (id: string) =>
+    call({ method: 'DELETE', path: `/groups/${id}/offer` }, parseGroupView),
+  acceptGroup: (id: string) =>
+    call({ method: 'POST', path: `/groups/${id}/owner` }, parseGroupView),
   leave: (id: string): Promise<Result<null>> =>
     call({ method: 'DELETE', path: `/groups/${id}/members/me` }, nothing),
   renameGroup: (id: string, name: string): Promise<Result<GroupView>> =>

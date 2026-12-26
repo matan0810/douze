@@ -41,6 +41,7 @@ describe('who may do what', () => {
     'settings.write': ['owner', 'admin'],
     'live.drive': ['owner', 'admin'],
     'member.release': ['owner', 'admin'],
+    'member.remove': ['owner', 'admin'],
     'member.approve': ['owner', 'admin'],
     'audit.read': ['owner', 'admin'],
     'admin.manage': ['owner'],

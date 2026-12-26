@@ -168,6 +168,8 @@ and the accounts, as set out below. No name from Google, no email and no interne
 | A change losing predictions        | Official changes never write to predictions; each is fitted to the year when read                     | unit (`worker/src/official.test.ts`, `years.test.ts`)        |
 | The admin learning who is where    | Numbers only; a group is handed over by a code its member gives                                       | unit (`worker/src/admin.test.ts`)                            |
 | A flood of new people              | New groups and sign-in can be paused; the admin still gets in                                         | unit (`worker/src/admin.test.ts`, `google.test.ts`)          |
+| A group taken from its owner       | Two steps: the owner offers, that member accepts; an offer ends with its person                       | unit (`worker/src/handover.test.ts`), e2e                    |
+| Two people claiming one name       | The name is taken only while still free, in the same statement                                        | unit (`worker/src/handover.test.ts`)                         |
 | A stranger in a group              | An invitation secret; a new link ends the old; joins and wrong secrets capped                         | unit (`worker/src/groups.test.ts`), e2e                      |
 | Taking someone's name              | A name an account holds is never offered or claimed; only a free name is claimed                      | unit (`worker/src/groups.test.ts`), e2e                      |
 | A forged or replayed sign-in       | Single-use state; issuer, audience, expiry, nonce and verified email checked; return only to the site | unit (`worker/src/google.test.ts`)                           |

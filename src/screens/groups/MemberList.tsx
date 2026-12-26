@@ -7,7 +7,7 @@ import { useI18n } from '../../i18n/context';
 import { Token } from '../../ui/Token';
 import styles from './Groups.module.css';
 import { MemberActions } from './MemberActions';
-import { mayManage, mayRelease } from './memberRules';
+import { mayManage, mayPart } from './memberRules';
 
 interface Props {
   view: GroupView;
@@ -43,7 +43,7 @@ export function MemberList({ view, onChange }: Props) {
                   {t.group.role[m.role]}
                 </span>
               )}
-              {(mayManage(view, m) || mayRelease(view, m)) && (
+              {(mayManage(view, m) || mayPart(view, m)) && (
                 <button
                   type="button"
                   className={`btn btn-quiet ${styles.more}`}
