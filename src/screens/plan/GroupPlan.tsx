@@ -8,6 +8,7 @@ import { useI18n } from '../../i18n/context';
 import { useKept, useRehearsal } from '../../state/rehearsal';
 import { useSongOnStage } from '../../state/site';
 import { useShown } from '../../state/shown';
+import { RulesLink } from '../../ui/RulesLink';
 import { useToast } from '../../ui/toastContext';
 import styles from './Plan.module.css';
 import { PlanBoard } from './PlanBoard';
@@ -87,6 +88,7 @@ export function GroupPlan({ source, year }: { source: GroupGames; year: number }
       }}
     >
       {everyone}
+      <RulesLink />
     </PlanBoard>
   );
 }

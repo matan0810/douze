@@ -49,7 +49,7 @@ export type Route =
   /** The account's own settings: signing out and deleting it. */
   | { name: 'settings' }
   /** How to play, and what the site is: open to everyone, signed in or not. */
-  | { name: 'guide' }
+  | { name: 'guide'; at?: 'scoring' }
   | { name: 'about' };
 
 const isView = (v: unknown): v is FinalView => FINAL_VIEWS.some((view) => view === v);
@@ -76,7 +76,8 @@ export function parseRoute(hash: string): Route {
   if (first === 'join' && isId(second) && isSecret(third))
     return { name: 'join', id: second, secret: third };
   if (first === 'settings') return { name: 'settings' };
-  if (first === 'how-to-play') return { name: 'guide' };
+  if (first === 'how-to-play')
+    return second === 'scoring' ? { name: 'guide', at: 'scoring' } : { name: 'guide' };
   if (first === 'about') return { name: 'about' };
   if (first === 'signed-in' && second && (SIGN_IN_ENDS.includes(second) || isSecret(second)))
     return { name: 'signedIn', code: second };
@@ -128,7 +129,7 @@ export function routeHash(route: Route): string {
     case 'settings':
       return '#/settings';
     case 'guide':
-      return '#/how-to-play';
+      return route.at ? `#/how-to-play/${route.at}` : '#/how-to-play';
     case 'about':
       return '#/about';
   }

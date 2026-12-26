@@ -8,8 +8,8 @@ import { useShown, useShownGame } from '../../state/shown';
 import { useMarks } from '../../state/useMarks';
 import { StageMessage } from '../../ui/StageMessage';
 import { StagePage } from '../../ui/StagePage';
-import { StageTabs } from '../../ui/StageTabs';
-import { YearSelect } from '../../ui/YearSelect';
+import { RulesLink } from '../../ui/RulesLink';
+import { YearBar } from '../../ui/YearBar';
 import { Comparison } from './Comparison';
 import { compared } from './compared';
 import { DownloadYear } from './DownloadYear';
@@ -77,17 +77,7 @@ export function ResultsScreen({ year, open }: Props) {
   return (
     <>
       <StagePage
-        bar={
-          <>
-            <StageTabs
-              year={year}
-              semis={game.semis.length}
-              season={game.options.season}
-              view="table"
-            />
-            <YearSelect year={year} view="table" />
-          </>
-        }
+        bar={<YearBar game={game} view="table" />}
         show={champion && !another ? { kind: 'player', mark: mark(champion) } : { kind: 'brand' }}
         words={words}
       >
@@ -100,6 +90,7 @@ export function ResultsScreen({ year, open }: Props) {
             mark={mark}
           />
         )}
+        {table.length > 0 && <RulesLink />}
         {table.length > 0 && <DownloadYear game={game} />}
       </StagePage>
       <PlayerCard

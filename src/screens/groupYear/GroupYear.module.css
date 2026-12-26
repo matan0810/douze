@@ -122,3 +122,9 @@
   font-weight: 800;
   white-space: nowrap;
 }
+
+.stages {
+  display: flex;
+  justify-content: center;
+  margin-block: -16px 32px;
+}

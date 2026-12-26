@@ -7,8 +7,7 @@ import { useShown, useShownGame } from '../../state/shown';
 import { useMarks } from '../../state/useMarks';
 import { StageMessage } from '../../ui/StageMessage';
 import { StagePage } from '../../ui/StagePage';
-import { StageTabs } from '../../ui/StageTabs';
-import { YearSelect } from '../../ui/YearSelect';
+import { YearBar } from '../../ui/YearBar';
 import { Standings } from '../results/Standings';
 import { PickCard } from './PickCard';
 import { SemiCountries } from './SemiCountries';
@@ -31,20 +30,13 @@ export function SemiScreen({ year, index }: { year: number; index: number }) {
   const [champion, another] = table.filter((s) => s.rank === 1);
   const mine = table.find((s) => s.player === me);
 
+  const place = mine && mine.rank > 3 && t.results.myPlace(mine.rank, table.length, mine.total);
+  const counts = game.options.season ? t.semi.inSeason : t.semi.apart;
+
   return (
     <>
       <StagePage
-        bar={
-          <>
-            <StageTabs
-              year={year}
-              semis={game.semis.length}
-              season={game.options.season}
-              view={view}
-            />
-            <YearSelect year={year} view={view} />
-          </>
-        }
+        bar={<YearBar game={game} view={view} />}
         show={
           champion && !another ? { kind: 'player', mark: mark(champion.player) } : { kind: 'brand' }
         }
@@ -55,7 +47,8 @@ export function SemiScreen({ year, index }: { year: number; index: number }) {
               table={table}
               names={names}
               mark={mark}
-              note={mine && mine.rank > 3 && t.results.myPlace(mine.rank, table.length, mine.total)}
+              note={place}
+              foot={counts}
               onOpen={setOpen}
             />
           ) : (

@@ -44,6 +44,13 @@
   font-weight: 700;
 }
 
+.foot {
+  margin-block-start: 14px;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
 .row {
   display: flex;
   gap: 10px;

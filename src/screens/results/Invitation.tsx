@@ -4,8 +4,7 @@ import { useI18n } from '../../i18n/context';
 import { fit } from '../../stage/fit';
 import { StageBall } from '../../stage/StageBall';
 import { useShown, useShownGame } from '../../state/shown';
-import { StageTabs } from '../../ui/StageTabs';
-import { YearSelect } from '../../ui/YearSelect';
+import { YearBar } from '../../ui/YearBar';
 import styles from './ResultsScreen.module.css';
 
 /** In place of a final's end, until its ceremony is watched here: the way to it, or past it. */
@@ -17,13 +16,7 @@ export function Invitation({ year }: { year: number }) {
   return (
     <div className={styles.page}>
       <div className={styles.bar}>
-        <StageTabs
-          year={year}
-          semis={game.semis.length}
-          season={game.options.season}
-          view="table"
-        />
-        <YearSelect year={year} view="table" />
+        <YearBar game={game} view="table" />
       </div>
       <StageBall show={{ kind: 'brand' }} className={styles.inviteBall} />
       <div className={`${styles.empty} ${styles.invite}`}>

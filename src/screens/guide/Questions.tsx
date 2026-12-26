@@ -10,7 +10,6 @@ export function Questions() {
     [t.guide.joker, t.guide.jokerText],
     [t.guide.semi, t.guide.semiText],
     [t.guide.invite, t.guide.inviteText],
-    [t.guide.tie, t.guide.tieText],
   ];
   return (
     <section aria-label={t.guide.questions} className={rows.box}>

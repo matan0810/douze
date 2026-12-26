@@ -1,52 +1,35 @@
-.bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin-block: -16px 32px;
-}
-
+/* One control: the stages sit in one pill, and the one shown is lit by the ball. */
 .tabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  gap: 2px;
   margin: 0;
-  padding: 0;
+  padding: 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
+  background: rgb(7 4 15 / 45%);
   list-style: none;
 }
 
-/* A stage is a round chip; the one shown is lit by the ball. */
 .tab {
   display: inline-flex;
   align-items: center;
   min-height: 36px;
-  padding: 6px 16px;
-  border: 1px solid var(--line-strong);
+  padding: 6px 13px;
   border-radius: var(--pill);
-  color: var(--muted);
-  font-size: 0.88rem;
+  color: var(--text);
+  font-size: 0.92rem;
   font-weight: 700;
-  transition:
-    border-color 0.15s ease,
-    color 0.15s ease;
+  white-space: nowrap;
+  transition: background 0.15s ease;
 }
 
 @media (hover: hover) {
-  .tab:hover {
-    border-color: rgb(249 168 212 / 50%);
-    color: var(--text);
+  .tab:not(.on):hover {
+    background: rgb(255 255 255 / 10%);
   }
 }
 
 .on {
-  border-color: transparent;
   background: var(--brand);
   color: var(--velvet);
-}
-
-@media (hover: hover) {
-  .on:hover {
-    color: var(--velvet);
-  }
 }

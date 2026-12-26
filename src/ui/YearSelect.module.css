@@ -3,15 +3,17 @@
 }
 
 .select {
-  min-height: 38px;
+  /* As wide as the year it shows, not as the longest of its options. */
+  field-sizing: content;
+  min-height: 44px;
   padding-block: 6px;
-  padding-inline: 14px 10px;
+  padding-inline: 16px 12px;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: transparent;
+  border-radius: var(--pill);
+  background: rgb(7 4 15 / 45%);
   color: var(--text);
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: 0.95rem;
+  font-weight: 700;
   cursor: pointer;
 }
 

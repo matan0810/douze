@@ -14,6 +14,7 @@ describe('addresses', () => {
     ['#/2026/player/matan', { name: 'player', year: 2026, id: 'matan' }],
     ['#/history', { name: 'history' }],
     ['#/how-to-play', { name: 'guide' }],
+    ['#/how-to-play/scoring', { name: 'guide', at: 'scoring' }],
     ['#/about', { name: 'about' }],
   ])('%s round-trips', (hash, route) => {
     expect(parseRoute(hash)).toEqual(route);

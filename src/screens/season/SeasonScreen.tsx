@@ -5,8 +5,7 @@ import { useShown, useShownGame } from '../../state/shown';
 import { useMarks } from '../../state/useMarks';
 import { StageMessage } from '../../ui/StageMessage';
 import { StagePage } from '../../ui/StagePage';
-import { StageTabs } from '../../ui/StageTabs';
-import { YearSelect } from '../../ui/YearSelect';
+import { YearBar } from '../../ui/YearBar';
 import { Standings } from '../results/Standings';
 import { SeasonTable } from './SeasonTable';
 
@@ -24,17 +23,7 @@ export function SeasonScreen({ year }: { year: number }) {
   const mine = table.find((r) => r.player === me);
   return (
     <StagePage
-      bar={
-        <>
-          <StageTabs
-            year={year}
-            semis={game.semis.length}
-            season={game.options.season}
-            view="season"
-          />
-          <YearSelect year={year} view="season" />
-        </>
-      }
+      bar={<YearBar game={game} view="season" />}
       show={
         champion && !another ? { kind: 'player', mark: mark(champion.player) } : { kind: 'brand' }
       }

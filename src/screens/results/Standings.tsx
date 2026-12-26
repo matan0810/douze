@@ -23,6 +23,8 @@ interface Props<T extends Placed> {
   mark: (id: string) => Mark;
   /** Under the first one, such as my own place. */
   note?: ReactNode;
+  /** After everyone: what the table is worth. */
+  foot?: ReactNode;
   /** What stands under a name in the row, beside the place; the points unless said. */
   small?: (row: T) => ReactNode;
   /** A player's page, or what a tap on them does; without either they are only shown. */
@@ -32,7 +34,7 @@ interface Props<T extends Placed> {
 
 /** The first one's name and points under their ball, and everyone else in a row. */
 export function Standings<T extends Placed>(props: Props<T>) {
-  const { over, table, names, mark, note, small, href, onOpen } = props;
+  const { over, table, names, mark, note, foot, small, href, onOpen } = props;
   const { t, language } = useI18n();
   const name = (s: Placed) => names.get(s.player) ?? s.player;
   const first = table.filter((s) => s.rank === 1);
@@ -72,6 +74,7 @@ export function Standings<T extends Placed>(props: Props<T>) {
           ))}
         </ol>
       )}
+      {foot && <p className={styles.foot}>{foot}</p>}
     </section>
   );
 }

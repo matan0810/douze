@@ -210,7 +210,7 @@ function screen(route: Route, known: boolean, { source, waiting }: Shown, admin:
     case 'settings':
       return <SettingsScreen />;
     case 'guide':
-      return <GuideScreen />;
+      return <GuideScreen at={route.at} />;
     case 'about':
       return <AboutScreen />;
     case 'join':

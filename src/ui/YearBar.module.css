@@ -1,0 +1,14 @@
+/* The year is one control and the stages another, with room between the two. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+}
+
+.about {
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 700;
+}

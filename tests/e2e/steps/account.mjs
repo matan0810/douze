@@ -67,12 +67,24 @@ export async function run(site) {
     await atHash(page, '#/how-to-play');
     await page.getByRole('heading', { level: 1, name: 'איך משחקים' }).waitFor();
     await page.getByRole('heading', { name: 'שיטת הניקוד' }).waitFor();
-    const tie = page.getByText('חולקים את המקום');
-    assert.equal(await tie.isVisible(), false, 'an answer waits for a tap');
-    await page.getByText('מה קורה בתיקו?').click();
-    await tie.waitFor();
+    await page.getByText('חולקים את המקום').waitFor();
+    const answer = page.getByText('נספרות פעמיים');
+    assert.equal(await answer.isVisible(), false, 'an answer waits for a tap');
+    await page.getByText('מה זה ג׳וקר?').click();
+    await answer.waitFor();
     await page.getByRole('link', { name: 'לניחוש שלי' }).click();
     await atHash(page, '#/mine');
+    // The rules are one tap from where they matter, and open on the scoring itself.
+    await page.getByRole('link', { name: 'הבית' }).click();
+    await page.getByRole('link', { name: 'חוקים וניקוד' }).click();
+    await atHash(page, '#/how-to-play/scoring');
+    await page.waitForFunction(() => {
+      const heading = [...document.querySelectorAll('h2')].find((h) =>
+        h.textContent.includes('שיטת הניקוד'),
+      );
+      const top = heading?.getBoundingClientRect().top ?? -1;
+      return top >= 0 && top < innerHeight / 2;
+    });
     await account(page).click();
     await menu.getByRole('link', { name: 'אודות' }).click();
     await atHash(page, '#/about');

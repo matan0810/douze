@@ -35,7 +35,7 @@ export async function run(site) {
   await mine.getByRole('button', { name: /שמירת ניחוש/ }).click();
   await page.getByText('מוכן', { exact: true }).waitFor();
   // A semi, picked by tapping, before it closes.
-  await page.getByRole('link', { name: 'חצי גמר 1', exact: true }).click();
+  await page.getByRole('link', { name: 'חצי 1', exact: true }).click();
   await page.getByRole('button', { name: 'הזנת ניחוש' }).click();
   const pick = page.getByRole('dialog', { name: 'הניחוש שלי' });
   const perfect = ['יוון', 'שוודיה', 'נורווגיה', 'מלטה'];

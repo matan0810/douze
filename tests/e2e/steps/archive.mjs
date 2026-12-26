@@ -237,7 +237,7 @@ export async function viewing(site, page) {
   step('reveal: country by country to the winner, then the players, up to the champion');
 
   await page.goto(`${base}/2026/semi-1`);
-  await page.getByRole('link', { name: 'חצי גמר 1', exact: true }).waitFor();
+  await page.getByRole('link', { name: 'חצי 1', exact: true }).waitFor();
   const stage = page.getByRole('main');
   await stage.getByRole('heading', { level: 1, name: 'אורי' }).waitFor();
   await stage.getByText('18', { exact: true }).waitFor();

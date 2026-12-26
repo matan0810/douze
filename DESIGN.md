@@ -186,8 +186,9 @@ the whole site is their group.
   empty between it and the card; a low window keeps the names and gives up the numbers. The
   countdown is with the card.
 - **How to play** (`src/screens/guide/`; the owner, 2026-12-25): the evening in four steps, how
-  scoring works, and answers that open on a tap to what only some need (the joker, a semi, inviting,
-  a tie). **About** (`src/screens/about/`): what the site is, its version, privacy, and thanks; no list of what is new and no
+  scoring works and a tie is settled, and answers that open on a tap to what only some need (the
+  joker, a semi, inviting). _Rules and scoring_ leads straight to the rules (`#/how-to-play/scoring`) from where
+  they matter: home, one's own prediction and the results (`RulesLink`; the owner, 2026-12-26). **About** (`src/screens/about/`): what the site is, its version, privacy, and thanks; no list of what is new and no
   contact row (the owner, 2026-12-25). Both
   open to anyone, signed in or not, so a link to them can be sent.
 - **Predicting on the stage, in the group** (`#/<year>/plan`): one's own, until the final
@@ -261,9 +262,13 @@ the whole site is their group.
   - **Health**: the versions of the site and the server and when each was published, the size of the
     database, and the failures of the last year: the server's own, by address and kind, and the
     site's on people's devices, by screen, kind, version and place in the published script.
+  - **Problem reports** (the owner, 2026-12-26): anyone signed in can write what went wrong, from the menu
+    under their circle, in a window over the screen they are on, which goes along with the version. The
+    admin reads them here and deletes each once handled. Nobody can be answered: nothing says who wrote.
   - **Failures come to the owner** (`scripts/failures.ts`): once a day a workflow opens one issue for the
     failures not told of before, and in January and in July another that lists the ones still open.
-    Closing an issue marks it handled. With no failures nothing is sent.
+    A day on which someone wrote a report is told the same way, without the words. Closing an issue
+    marks it handled. With no failures nothing is sent.
   - **Usage** is measured daily by a workflow (`scripts/usage.ts`), which opens an issue for each line
     crossed: 100, 250, 500, 1,000 and 1,500 groups, then every 100; and 50% and 80% of what is free
     (`shared/free.ts`) in requests, rows read and rows written a day, and in the database's size.
@@ -373,8 +378,10 @@ the whole site is their group.
     not one of the year's is the real group's (`isRehearsed`), and so does a reload. A gold
     pill in place of the group's name leads out; on the full screen there is no bar, as on the evening.
 
-- **Stages**: a year with semis shows chips above the champion, _Final · Semi-final 1 ·
-  Semi-final 2 · Season_.
+- **The year and its stages** (`YearBar`; the owner, 2026-12-26): over the ball, the year alone in one control,
+  and beside it, in a year with semis, the stages in another: _Final · Semi 1 · Semi 2 · Season_. On a
+  narrow phone they may take two lines. A semi says under its table whether its points count in a season
+  table or it is a game of its own; the statistics of a year with semis say they are of the final only.
 - **Semi-final** (per year and semi): its champion on the ball, everyone after them in a row, and the
   semi's countries: who qualified and who stayed out, the most believed in first, each with whoever
   had named it (`believers`; me first, up to four and then a number), a gold _11_ on whoever
@@ -437,8 +444,8 @@ the whole site is their group.
   left) wait as game pieces, each with the years it has predictions from, and a tap and a yes
   take one; _I'm new here_ asks for a new name. A name an account holds is never offered, and
   someone already in the group goes straight to it. On
-  the group's page: the members and their roles, the invitation (copy, or a new link that
-  ends the old one), and what each role may do:
+  the group's page: the members and their roles, the invitation (every manager
+  can send or copy it, from any device; a new link ends the old one), and what each role may do:
   - the owner names and removes _admins_, renews the link and deletes the group, typing
     its name to confirm;
   - an admin _frees_ a player's name (a wrong claim: its person can claim it again) and
@@ -488,7 +495,7 @@ the whole site is their group.
 `#/` home, `#/<year>` results (`#/<year>/results`, once an edit address, opens the same),
 `#/<year>/stats`, `#/<year>/semi-1`, `#/<year>/semi-2`,
 `#/<year>/season`, `#/<year>/reveal`, `#/<year>/plan`, `#/<year>/player/<id>` a player's card over the results,
-`#/history`, `#/how-to-play`, `#/about`, `#/groups`, `#/mine` one's own prediction, `#/group/<id>`, `#/group/<id>/<year>` and `#/group/<id>/<year>/semi-1` a group's year, `#/admin` and `#/admin/<year>` the official years and `#/admin/rehearsal` the dress rehearsal (home for anyone but the admin), `#/join/<id>/<secret>` an invitation (the
+`#/history`, `#/how-to-play` (`/scoring` opens it on the rules), `#/about`, `#/groups`, `#/mine` one's own prediction, `#/group/<id>`, `#/group/<id>/<year>` and `#/group/<id>/<year>/semi-1` a group's year, `#/admin` and `#/admin/<year>` the official years and `#/admin/rehearsal` the dress rehearsal (home for anyone but the admin), `#/join/<id>/<secret>` an invitation (the
 address is replaced by the group's page once joined, so the secret leaves the history). Unknown
 addresses show home and are rewritten, and so does an unknown path under the site: Pages'
 404 page is a copy of the site.

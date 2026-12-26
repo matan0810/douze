@@ -5,7 +5,7 @@ import { useI18n } from '../../i18n/context';
 import { useShown, useShownGame } from '../../state/shown';
 import { useMarks } from '../../state/useMarks';
 import { StagePage } from '../../ui/StagePage';
-import { YearSelect } from '../../ui/YearSelect';
+import { YearBar } from '../../ui/YearBar';
 import { BigFive } from './BigFive';
 import { CountryWall } from './CountryWall';
 import { PersonStats } from './PersonStats';
@@ -33,7 +33,7 @@ export function StatsScreen({ year }: { year: number }) {
     list.findIndex((s) => s.key === told),
   );
   const story = (country && countryStory(country, input)) || list[at];
-  const bar = <YearSelect year={year} view="stats" />;
+  const bar = <YearBar game={game} view="stats" />;
   if (!story)
     return (
       <StagePage

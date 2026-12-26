@@ -41,7 +41,7 @@ export async function run(site) {
   await page.getByText('שיר 2 מתוך 25').waitFor();
   await page.getByRole('link', { name: 'לניחושים של כולם' }).click();
   await page.getByText('בעבודה: 1 מתוך 25').waitFor();
-  await page.getByRole('link', { name: 'חצי גמר 1', exact: true }).click();
+  await page.getByRole('link', { name: 'חצי 1', exact: true }).click();
   await page.getByRole('link', { name: 'לתוצאות' }).waitFor();
   await moves('סגירת הניחושים');
   await moves('הזנת התוצאה');

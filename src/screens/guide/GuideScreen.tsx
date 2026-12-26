@@ -11,7 +11,7 @@ import { ScoringRules } from './ScoringRules';
 const USUAL_FINAL = 25;
 
 /** How to play: the evening in four steps, how scoring works, and what people ask. */
-export function GuideScreen() {
+export function GuideScreen({ at }: { at?: 'scoring' | undefined }) {
   const { t } = useI18n();
   const { group } = useAccount();
   const shown = useShown();
@@ -52,7 +52,7 @@ export function GuideScreen() {
           </li>
         ))}
       </ol>
-      <ScoringRules size={size} />
+      <ScoringRules size={size} here={at === 'scoring'} />
       <Questions />
     </div>
   );

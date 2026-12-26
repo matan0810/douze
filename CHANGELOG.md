@@ -18,10 +18,16 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 ### Added
 
 - _How to play_: the evening in four steps, how scoring works, and answers about the joker, the
-  semi-finals, inviting friends and ties. Scoring moved there from the foot of the home page.
+  semi-finals and inviting friends. How a tie is settled is with the scoring. Scoring moved there from the foot of the home page.
 - _Download the data_: a year from the foot of its results, and every year of all your groups from the
   settings, as a spreadsheet for Excel or as JSON. The file is made on your device and holds only what the
   site shows you now; a final whose ceremony you have not watched is not given away.
+- _Report a problem_, in the menu under your circle: a few words about what went wrong, sent with the screen
+  and the version and with nothing that says who wrote them. The admin reads them and deletes each once
+  handled; none is kept more than 90 days.
+- _Rules and scoring_: one tap from home, your prediction and the results.
+- A semi-final says whether its points count in a season table or it is a game of its own, and the
+  statistics say they are of the final.
 - _About_: what the site is, its version, privacy, and thanks.
 - The admin's _The site in numbers_ also has the visits of the last 7 and 30 days, each device once a day,
   with nothing of whose they are. A browser that asks not to be followed is not counted.
@@ -30,6 +36,10 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 
 ### Changed
 
+- The year and its stages, above the results, are two clear controls: the year alone, and beside it the final,
+  the semi-finals and the season.
+- Every manager of a group can send its invitation link, from any device. The link already sent goes on
+  working.
 - The group's page is in a better order: a pencil beside the name to change it, the invitation in a card at
   the top, then the players, the years, the log, and deleting at the end.
 - Everything that can be pressed answers in one way: it glows under a mouse, and gives way under a finger
@@ -52,6 +62,12 @@ the deploy runs: the one state of `master` that reached the live site as a worki
 - Before an act that matters the site asks in a window of its own, not in the browser's alert: the button
   says what it does, _Cancel_ has the focus, and deleting a group waits for its name.
 - In the reveal ceremony the players' columns only go up, and their balls keep one size.
+
+### Security
+
+- The invitation's secret is kept on the server encrypted, under a key that is not in the database, and is no
+  longer kept on the device.
+- The server's log and its list of failures hold an address only as its line in a closed list.
 
 ### Fixed
 

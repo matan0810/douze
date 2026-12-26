@@ -1,0 +1,10 @@
+.link {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 8px;
+  min-height: var(--tap);
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: 700;
+}

@@ -3,6 +3,7 @@ import { routeHash } from '../../domain/routes';
 import { useI18n } from '../../i18n/context';
 import { useRehearsal } from '../../state/rehearsal';
 import { PageTitle } from '../../ui/PageTitle';
+import { RulesLink } from '../../ui/RulesLink';
 import { useToast } from '../../ui/toastContext';
 import { useGroupView } from '../groups/useGroupView';
 import { LockLine } from './LockLine';
@@ -96,6 +97,7 @@ export function GroupYearScreen({ id, year, stage: wanted }: Props) {
           }
           onSave={save}
         />
+        <RulesLink />
         {!stage.locked && <WhoIsDone stage={stage} members={view.members} />}
         {stage.locked ? (
           <Revealed year={year} stage={stage} members={view.members} me={view.me.id} />

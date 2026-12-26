@@ -16,12 +16,15 @@ export function StageTabs({ year, semis, season, view }: Props) {
   const { t } = useI18n();
   const stages: { view: FinalView; label: string }[] = [
     { view: 'table', label: t.stage.final },
-    ...Array.from({ length: semis }, (_, i) => ({ view: semiView(i), label: t.stage.semi(i + 1) })),
+    ...Array.from({ length: semis }, (_, i) => ({
+      view: semiView(i),
+      label: t.season.semi(i + 1),
+    })),
     ...(semis && season ? [{ view: 'season' as const, label: t.stage.season }] : []),
   ];
   if (!semis) return null;
   return (
-    <nav className={styles.bar} aria-label={t.stage.label}>
+    <nav aria-label={t.stage.label}>
       <ul className={styles.tabs}>
         {stages.map((s) => (
           <li key={s.view}>

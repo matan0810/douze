@@ -6,7 +6,7 @@ import styles from './YearSelect.module.css';
 
 const ALL = 'all';
 
-/** Switches the screen to another year's final, or shows all of them. */
+/** Switches the screen to another year, or shows all of them. */
 export function YearSelect({ year, view }: { year: number; view: FinalView }) {
   const { t } = useI18n();
   const { years } = useShown();
@@ -23,7 +23,7 @@ export function YearSelect({ year, view }: { year: number; view: FinalView }) {
       >
         {years.map((y) => (
           <option key={y} value={y}>
-            {t.final(y)}
+            {y}
           </option>
         ))}
         <option value={ALL}>{t.nav.history}</option>
